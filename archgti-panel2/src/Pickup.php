@@ -107,11 +107,11 @@ final class Pickup {
     private const LIVE = '(expires_at IS NULL OR expires_at > %s)';
     private static function nowUtc(): string { return gmdate('Y-m-d H:i:s'); }
     public static function used(string $date, string $slot): int {
-        global $wpdb; return (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM ' . self::table() . ' WHERE day=%s AND slot=%s AND ' . self::LIVE, $date, $slot, self::nowUtc()));
+        global $wpdb; self::install(); return (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM ' . self::table() . ' WHERE day=%s AND slot=%s AND ' . self::LIVE, $date, $slot, self::nowUtc()));
     }
     /** Reservas por dia e faixa numa única consulta agrupada (relatórios; a reserva em si continua usando used()). @return array<string,int> "dia|faixa" => total */
     public static function usedMap(string $from, string $to): array {
-        global $wpdb; $out = [];
+        global $wpdb; self::install(); $out = [];
         foreach ((array) $wpdb->get_results($wpdb->prepare('SELECT day, slot, COUNT(*) n FROM ' . self::table() . ' WHERE day BETWEEN %s AND %s AND ' . self::LIVE . ' GROUP BY day, slot', $from, $to, self::nowUtc()), ARRAY_A) as $r) $out[$r['day'] . '|' . $r['slot']] = (int) $r['n'];
         return $out;
     }
@@ -132,14 +132,17 @@ final class Pickup {
         return self::used($date, $slot) - ($ignoreOrder && self::held($ignoreOrder, $date, $slot) ? 1 : 0) < $cap;
     }
     public static function held(int $order, string $date, string $slot): bool {
-        global $wpdb; return (bool) $wpdb->get_var($wpdb->prepare('SELECT 1 FROM ' . self::table() . ' WHERE order_id=%d AND day=%s AND slot=%s AND ' . self::LIVE, $order, $date, $slot, self::nowUtc()));
+        global $wpdb; self::install(); return (bool) $wpdb->get_var($wpdb->prepare('SELECT 1 FROM ' . self::table() . ' WHERE order_id=%d AND day=%s AND slot=%s AND ' . self::LIVE, $order, $date, $slot, self::nowUtc()));
     }
 
+    /** Cria ou atualiza o ledger. Atualização por ALTER explícito (o dbDelta não lê colunas de uma definição em linha única); a marca só avança com a coluna presente. */
     public static function install(): void {
         if (get_option('ap2_pick_db') === '2') return;
         global $wpdb; require_once ABSPATH . 'wp-admin/includes/upgrade.php';
-        dbDelta('CREATE TABLE ' . self::table() . " (order_id BIGINT UNSIGNED NOT NULL, day DATE NOT NULL, slot CHAR(5) NOT NULL, created_at DATETIME NOT NULL, expires_at DATETIME DEFAULT NULL, PRIMARY KEY (order_id), KEY day_slot (day, slot)) " . $wpdb->get_charset_collate() . ';');
-        if ($wpdb->get_var('SHOW COLUMNS FROM ' . self::table() . " LIKE 'expires_at'")) update_option('ap2_pick_db', '2', false); // só marca migrado se a coluna existir
+        dbDelta('CREATE TABLE ' . self::table() . " (\n  order_id BIGINT UNSIGNED NOT NULL,\n  day DATE NOT NULL,\n  slot CHAR(5) NOT NULL,\n  created_at DATETIME NOT NULL,\n  expires_at DATETIME DEFAULT NULL,\n  PRIMARY KEY  (order_id),\n  KEY day_slot (day, slot)\n) " . $wpdb->get_charset_collate() . ';');
+        $has = static fn() => (bool) $wpdb->get_var('SHOW COLUMNS FROM ' . self::table() . " LIKE 'expires_at'");
+        if (!$has()) $wpdb->query('ALTER TABLE ' . self::table() . ' ADD COLUMN expires_at DATETIME NULL DEFAULT NULL');
+        if ($has()) update_option('ap2_pick_db', '2', true);
     }
     /**
      * MUNDO-235 · elegibilidade financeira: processing/completed/on-hold (pagamento na retirada ou em análise) seguram a vaga sem prazo;
@@ -263,7 +266,10 @@ final class Pickup {
     public static function take($orderId): void {
         $o = wc_get_order($orderId); if (!$o || !($b = self::raw($o))) return;
         $r = self::reserve((int) $orderId, $b['day'], $b['slot'], self::ttl($o->get_status()));
-        if (is_wp_error($r)) { self::lost($o, $b); return; } // corrida: outra compra pegou a última vaga entre a validação e a gravação
+        if (is_wp_error($r)) { // corrida (vaga ocupada) perde o horário; falha de gravação/trava mantém o pedido para nova tentativa e avisa
+            if (in_array($r->get_error_code(), ['full', 'slot'], true)) self::lost($o, $b); else $o->add_order_note('Horário de retirada não gravado (' . $r->get_error_message() . '). Conferir a agenda.', 0, false);
+            return;
+        }
         if (!empty($b['released'])) { unset($b['released']); $o->update_meta_data(self::META, $b); $o->save_meta_data(); }
         self::scheduled($o, $b);
     }

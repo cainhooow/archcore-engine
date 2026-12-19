@@ -49,6 +49,7 @@ await t('duas reservas simultâneas na última vaga: só uma', async () => {
 });
 await t('mais de 500 pedidos novos não escondem entrega, retirada antiga nem devolução aberta (MUNDO-209/210/218)', () => {
   wipe();
+  const before = Number(wp(`echo ArchGTi\\Panel2\\Incidents::dayUsed("${M}");`));
   const [own, pick, ret] = JSON.parse(wp(`$mk=function($m,$age){$o=wc_create_order(); $i=new WC_Order_Item_Shipping(); $i->set_method_id($m); $o->add_item($i); $o->set_date_created(time()-$age*DAY_IN_SECONDS); $o->set_status("processing"); $o->save(); return $o;};
    $own=$mk("motorista",90); $own->update_meta_data("_ag_deliv_date","${M}"); $own->save();
    $pick=$mk("local_pickup",90); $pick->update_meta_data("_ag_pick",["day"=>"${M}","slot"=>"09:00"]); $pick->set_status("completed"); $pick->save();
@@ -57,7 +58,7 @@ await t('mais de 500 pedidos novos não escondem entrega, retirada antiga nem de
    echo json_encode([$own->get_id(),$pick->get_id(),$ret->get_id()]);`, '1024M'));
   const r = JSON.parse(wp(`ArchGTi\\Panel2\\Registry::load(); $ev=array_column(ap2_ag_events(),"key");
    echo json_encode(["own"=>in_array("d-${own}",$ev),"pick"=>in_array("p-${pick}",$ev),"dup"=>count($ev)-count(array_unique($ev)),"day"=>ArchGTi\\Panel2\\Incidents::dayUsed("${M}"),"ret"=>in_array(${ret},array_map(fn($o)=>$o->get_id(),ap2_ret_orders())),"list"=>in_array(${own},array_map(fn($o)=>$o->get_id(),ap2_deliv_orders()))]);`));
-  const { day, ...flags } = r; assert.ok(day >= 1, 'dayUsed=' + day); assert.deepEqual(flags, { own: true, pick: true, dup: 0, ret: true, list: true });
+  assert.deepEqual(r, { own: true, pick: true, dup: 0, day: before + 1, ret: true, list: true });
 });
 await t('salvar sem mudar preserva todas as pausas e exceções; data impossível é recusada sem gravar (MUNDO-216/172)', () => {
   const r = JSON.parse(wp(`ArchGTi\\Panel2\\Registry::load();
@@ -68,5 +69,13 @@ await t('salvar sem mudar preserva todas as pausas e exceções; data impossíve
    $d["exceptions"][]=["date"=>"2026-02-30","kind"=>"closed"]; $bad=$def["save"]($d);
    echo json_encode([$ok===true,$same,is_wp_error($bad),$slots()==$before,get_option("ap2_pickup_capacity_dates")]);`));
   assert.deepEqual(r, [true, true, true, true, '2026-12-30 3']);
+});
+await t('janela de 7 dias: hoje e hoje+6 entram, hoje+7 e cancelada não; denominador 7×capacidade (MUNDO-209)', () => {
+  const r = JSON.parse(wp(`ArchGTi\\Panel2\\Registry::load(); update_option(ArchGTi\\Panel2\\Incidents::OPT_DCAP,2);
+   $n=function(){ foreach(ap2_log_capacity() as $x) if(str_starts_with($x[0],"Entrega")) return $x[1]; };
+   preg_match("/^(\\d+) entrega\\(s\\) para (\\d+)/",$n(),$a); $today=new DateTimeImmutable("today",wp_timezone());
+   foreach([[0,"processing"],[6,"processing"],[7,"processing"],[3,"cancelled"]] as [$d,$st]){$o=wc_create_order(); $i=new WC_Order_Item_Shipping(); $i->set_method_id("motorista"); $o->add_item($i); $o->update_meta_data("_ag_deliv_date",$today->modify("+$d day")->format("Y-m-d")); $o->set_status($st); $o->save();}
+   preg_match("/^(\\d+) entrega\\(s\\) para (\\d+)/",$n(),$b); echo json_encode([$b[1]-$a[1],(int)$b[2]]);`));
+  assert.deepEqual(r, [2, 14]);
 });
 process.exit(fails ? 1 : 0);

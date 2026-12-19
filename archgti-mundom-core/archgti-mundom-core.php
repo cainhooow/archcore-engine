@@ -2,14 +2,14 @@
 /**
  * Plugin Name: ArchGTi MundoM Core
  * Description: Design System, componentes e configuração visual versionada para o Mundo Masculino.
- * Version: 1.2.0-alpha.36
+ * Version: 1.2.0-alpha.37
  * Author: ArchGTi / Cainhooow
  * Requires at least: 6.6
  * Requires PHP: 8.1
  * License: GPL-2.0-or-later
  */
 defined('ABSPATH') || exit;
-define('ARCHGTI_MUNDOM_VERSION', '1.2.0-alpha.36');
+define('ARCHGTI_MUNDOM_VERSION', '1.2.0-alpha.37');
 define('ARCHGTI_MUNDOM_FILE', __FILE__);
 define('ARCHGTI_MUNDOM_DIR', __DIR__ . '/');
 spl_autoload_register(static function ($class) {

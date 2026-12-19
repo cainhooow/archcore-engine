@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ArchPanel 2.0
  * Description: Plataforma administrativa independente sobre WordPress e WooCommerce, por ArchGTi.
- * Version: 2.0.0-rc.42
+ * Version: 2.0.0-rc.43
  * Author: ArchGTi / Cainhooow
  * Requires at least: 6.6
  * Requires PHP: 8.2
@@ -10,7 +10,7 @@
  * Text Domain: archgti-panel2
  */
 defined('ABSPATH') || exit;
-define('ARCHPANEL2_VERSION', '2.0.0-rc.42');
+define('ARCHPANEL2_VERSION', '2.0.0-rc.43');
 define('ARCHPANEL2_DIR', __DIR__ . '/');
 define('ARCHPANEL2_URL', plugin_dir_url(__FILE__));
 
