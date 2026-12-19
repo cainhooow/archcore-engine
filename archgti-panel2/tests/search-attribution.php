@@ -79,4 +79,16 @@ $x=agce_ja_report(7,1)["totals"];
 $ok("pedido ligado a dois termos conta uma vez; conversão por visitante",$x["orders"]===1 && $x["paid"]===1 && $x["terms"]===3 && $x["searched"]===2 && $x["carted"]===1 && $x["bought"]===1 && $x["carts"]===1, json_encode($x));
 ob_start(); $blocks=ap2_search_blocks(["periodo"=>7]); ob_end_clean();
 $ok("tela mostra — quando não há período anterior registrado",$blocks[0]["items"][1]["value"]==="—",json_encode($blocks[0]["items"][1]));
+// MUNDO-180: receita vem de pedidos pagos reais (sintéticos), menos reembolso; CSV respeita o aparelho e não corta termos.
+$wpdb->query("DELETE FROM $t");
+$ro=wc_create_order(); $ro->set_total(200); $ro->set_status("processing"); $ro->save();
+$add(0,"receita",1,"m","search","s9"); $add(0,"receita",0,"m","paid","s9",$ro->get_id()); $add(0,"receita",0,"m","paid","s9",$ro->get_id()); $add(0,"mesa",1,"d","search","s8");
+$rep=agce_ja_report(7,100)["totals"]; $ok("receita do pedido pago conta uma vez",$rep["revenue"]==200.0,json_encode($rep));
+wc_create_refund(["order_id"=>$ro->get_id(),"amount"=>50]); $ok("reembolso é descontado",agce_ja_report(7,100)["totals"]["revenue"]==150.0);
+for($i=0;$i<1100;$i++) $add(0,"massa$i",1,"m");
+wp_set_current_user($adm); ArchGTi\Panel2\Registry::load(); $run=ArchGTi\Panel2\Registry::get("buscas-clientes")["actions"]; $run=(is_callable($run)?$run():$run)["exportar"]["run"];
+$csv=fn($dev)=>base64_decode($run(["periodo"=>7,"dispositivo"=>$dev])["download"]["base64"]);
+$m=$csv("m"); $d=$csv("d"); $ok("CSV filtra por aparelho",str_contains($d,'"mesa"') && !str_contains($d,'"receita"') && !str_contains($m,'"mesa"'));
+$ok("CSV não corta em 1000 termos",substr_count($m,"\n")===1102,(string)substr_count($m,"\n"));
+wp_set_current_user(0); $ro->delete(true);
 $o->delete(true); $wpdb->query("DELETE FROM $t"); echo $fails?"$fails falha(s)\n":"tudo ok\n";

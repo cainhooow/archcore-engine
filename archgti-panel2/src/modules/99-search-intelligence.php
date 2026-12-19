@@ -29,7 +29,7 @@ function ap2_search_blocks(array $p): array {
     $blocks[] = ['type' => 'table', 'title' => 'Demanda não atendida (busca sem nenhum resultado)', 'columns' => ['Termo', 'Buscas', 'Pessoas (sessões)'],
         'rows' => array_map(static fn($x) => ['cells' => [$x['query_text'], (string) $x['searches'], (string) $x['sessions']]], $r['unmet']),
         'empty' => 'Nenhum termo ficou sem resultado no período. Considere cadastrar o item, um sinônimo ou uma coleção.'];
-    $blocks[] = ['type' => 'table', 'title' => 'Termos mais buscados', 'columns' => ['Termo', 'Buscas', 'Sem resultado', 'Cliques', 'Taxa de clique', 'Carrinhos', 'Pedidos', 'Pagos'],
+    $blocks[] = ['type' => 'table', 'title' => $n['terms'] > count($q) ? 'Termos mais buscados (' . count($q) . ' de ' . $n['terms'] . '; o CSV traz todos)' : 'Termos mais buscados', 'columns' => ['Termo', 'Buscas', 'Sem resultado', 'Cliques', 'Taxa de clique', 'Carrinhos', 'Pedidos', 'Pagos'],
         'rows' => array_map(static fn($x) => ['cells' => [$x['query_text'], (string) $x['searches'], (string) $x['zero'], (string) $x['clicks'], $x['searches'] > 0 ? round(100 * $x['clicks'] / $x['searches']) . '%' : '—', (string) $x['carts'], (string) $x['orders'], (string) $x['paid']]], $q), 'empty' => 'Nenhuma busca no período.'];
     [$minSearches, $maxProducts] = ap2_search_thresholds($p);
     $low = ap2_search_low_stock($q, $minSearches, $maxProducts);
@@ -80,12 +80,15 @@ archpanel2_view(['id' => 'buscas-clientes', 'label' => 'Buscas dos clientes', 'm
         ['key' => 'dispositivo', 'label' => 'Dispositivo', 'options' => archpanel2_options(['m' => 'Celular', 'd' => 'Computador'])],
         ['key' => 'min_buscas', 'label' => 'Mínimo de buscas (pouco estoque)', 'options' => archpanel2_options(['2' => '2', '3' => '3', '5' => '5', '10' => '10'])],
         ['key' => 'max_produtos', 'label' => 'Máx. produtos disponíveis', 'options' => archpanel2_options(['0' => '0', '1' => '1', '2' => '2', '3' => '3', '5' => '5'])]],
-    'actions' => static fn() => ['exportar' => ['label' => 'Exportar CSV (sem dados pessoais)', 'cap' => 'manage_woocommerce', 'fields' => [['key' => 'periodo', 'label' => 'Período (dias)', 'type' => 'select', 'options' => archpanel2_options(['7' => '7', '30' => '30', '90' => '90'])]],
+    'actions' => static fn() => ['exportar' => ['label' => 'Exportar CSV (sem dados pessoais)', 'cap' => 'manage_woocommerce', 'fields' => [['key' => 'periodo', 'label' => 'Período (dias)', 'type' => 'select', 'options' => archpanel2_options(['7' => '7', '30' => '30', '90' => '90'])],
+            ['key' => 'dispositivo', 'label' => 'Dispositivo (vazio: todos)', 'type' => 'select', 'options' => archpanel2_options(['m' => 'Celular', 'd' => 'Computador'])]],
         'run' => static function ($d) {
             if (!function_exists('agce_ja_report')) return archpanel2_error('Conversion Engine ausente.', 422);
             $esc = static fn($v) => '"' . str_replace('"', '""', preg_match('/^[=+\-@\t\r]/', (string) $v) ? "'" . $v : (string) $v) . '"';
             $out = "termo,buscas,sem_resultado,cliques,carrinhos,pedidos,pagos\n";
-            foreach (agce_ja_report(max(1, min(90, (int) ($d['periodo'] ?? 30))), 1000)['queries'] as $x) $out .= implode(',', [$esc($x['query_text']), (int) $x['searches'], (int) $x['zero'], (int) $x['clicks'], (int) $x['carts'], (int) $x['orders'], (int) $x['paid']]) . "\n";
+            $dev = in_array($d['dispositivo'] ?? '', ['m', 'd'], true) ? $d['dispositivo'] : '';
+            // Sem corte: a exportação leva todos os termos do período (a retenção é de 90 dias).
+            foreach (agce_ja_report(max(1, min(90, (int) ($d['periodo'] ?? 30))), PHP_INT_MAX, $dev)['queries'] as $x) $out .= implode(',', [$esc($x['query_text']), (int) $x['searches'], (int) $x['zero'], (int) $x['clicks'], (int) $x['carts'], (int) $x['orders'], (int) $x['paid']]) . "\n";
             return ['message' => 'Exportação gerada.', 'download' => ['name' => 'buscas-' . gmdate('Ymd') . '.csv', 'mime' => 'text/csv', 'base64' => base64_encode("\xEF\xBB\xBF" . $out)]];
         }]],
     'blocks' => 'ap2_search_blocks']);

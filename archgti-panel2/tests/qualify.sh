@@ -37,7 +37,7 @@ group() { # group <id> : executes the suites of that group sequentially (each in
     d) run studio hpos bash -c 'tests/lab-plugins.sh && timeout 590 node tests/studio.mjs; r=$?; node tests/baseui.mjs || r=1; exit $r' || rc=1
        run studio-suites hpos bash -c 'r=0; for t in studio-pro studio-parity studio-library studio-zoom studio-viewports native-header-footer; do timeout 280 node tests/$t.cjs || r=1; done; exit $r' || rc=1 ;;
     e) run screens hpos bash -c 'timeout 590 node tests/screens.mjs' || rc=1
-       run notify-stock hpos bash -c 'node tests/notify-delivery.mjs && docker cp tests/shared-stock.php "$LAB_NAME-web:/tmp/s.php" && docker exec -u www-data "$LAB_NAME-web" php /tmp/s.php && docker cp tests/search-attribution.php "$LAB_NAME-web:/tmp/a.php" && docker exec -u www-data "$LAB_NAME-web" php /tmp/a.php | tee /tmp/$LAB_NAME-search.log && grep -q "^tudo ok" /tmp/$LAB_NAME-search.log' || rc=1
+       run notify-stock hpos bash -c 'node tests/notify-delivery.mjs && docker cp tests/shared-stock.php "$LAB_NAME-web:/tmp/s.php" && docker exec -u www-data "$LAB_NAME-web" php /tmp/s.php && docker cp tests/search-attribution.php "$LAB_NAME-web:/tmp/a.php" && docker exec -u www-data "$LAB_NAME-web" php /tmp/a.php | tee /tmp/$LAB_NAME-search.log && grep -q "^tudo ok" /tmp/$LAB_NAME-search.log && docker cp tests/notify-prefs.php "$LAB_NAME-web:/tmp/np.php" && docker exec -u www-data "$LAB_NAME-web" php /tmp/np.php' || rc=1
        run lifecycle hpos node tests/pickup-lifecycle.mjs || rc=1
        run lifecycle-cpt cpt node tests/pickup-lifecycle.mjs || rc=1
        run risk hpos bash -c 'node tests/pickup-upgrade.mjs && docker cp tests/risk.php "$LAB_NAME-web:/tmp/risk.php" && docker exec -u www-data "$LAB_NAME-web" php /tmp/risk.php' || rc=1
