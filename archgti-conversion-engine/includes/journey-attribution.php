@@ -82,21 +82,41 @@ function agce_ja_paid($order): void
 add_action('agme_order_paid', 'agce_ja_paid', 40, 1);
 add_action('woocommerce_payment_complete', static function ($id): void { if (!function_exists('agme_record_order')) agce_ja_paid($id); }, 40, 1);
 
-/** Resumo por consulta: buscas, sem resultado, carrinhos, pedidos e pagos atribuídos (associação por sessão). */
+/** Janela em datas locais da loja, semiaberta [since, until): períodos consecutivos não se sobrepõem. */
+function agce_ja_range(int $days, int $offset_days = 0): array
+{
+    $until = (new DateTimeImmutable('today', wp_timezone()))->modify((1 - $offset_days) . ' days');
+    return ['since' => $until->modify(-$days . ' days')->format('Y-m-d'), 'until_exclusive' => $until->format('Y-m-d'), 'timezone' => wp_timezone_string()];
+}
+
+/**
+ * Resumo da jornada (associação por sessão). `queries` e `unmet` são listas limitadas;
+ * `totals` é calculado sobre todo o período, independente desses limites.
+ */
 function agce_ja_report(int $days = 30, int $limit = 100, string $device = '', int $offset_days = 0): array
 {
     global $wpdb;
     $t = $wpdb->prefix . 'agce_journey';
-    $since = wp_date('Y-m-d', time() - ($days + $offset_days) * DAY_IN_SECONDS);
-    $until = wp_date('Y-m-d', time() - $offset_days * DAY_IN_SECONDS + DAY_IN_SECONDS);
+    $range = agce_ja_range($days, $offset_days);
     $dev = in_array($device, ['m', 'd'], true) ? $wpdb->prepare(' AND device=%s', $device) : '';
-    $rows = (array) $wpdb->get_results($wpdb->prepare(
-        "SELECT query_text, SUM(event_type='search') searches, SUM(event_type='search' AND result_count=0) zero, COUNT(DISTINCT CASE WHEN event_type='search' THEN session_hash END) sessions,
-                SUM(event_type='cart') carts, COUNT(DISTINCT CASE WHEN event_type='click' THEN CONCAT(session_hash,'|',product_id) END) clicks, COUNT(DISTINCT CASE WHEN event_type IN ('order','paid') THEN order_id END) orders, COUNT(DISTINCT CASE WHEN event_type='paid' THEN order_id END) paid
-         FROM $t WHERE day >= %s AND day < %s$dev GROUP BY query_text HAVING searches > 0 ORDER BY searches DESC LIMIT %d", $since, $until, $limit), ARRAY_A);
-    $total = (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $t WHERE day >= %s AND day < %s$dev AND event_type='search'", $since, $until));
-    $unmet = array_values(array_filter($rows, static fn($r) => (int) $r['zero'] > 0 && (int) $r['zero'] === (int) $r['searches']));
-    return ['schema' => 1, 'days' => $days, 'total_searches' => $total, 'queries' => $rows, 'unmet' => array_slice($unmet, 0, 25),
+    $where = $wpdb->prepare('day >= %s AND day < %s', $range['since'], $range['until_exclusive']) . $dev;
+    $columns = "query_text, SUM(event_type='search') searches, SUM(event_type='search' AND result_count=0) zero, COUNT(DISTINCT CASE WHEN event_type='search' THEN session_hash END) sessions,
+                SUM(event_type='cart') carts, COUNT(DISTINCT CASE WHEN event_type='click' THEN CONCAT(session_hash,'|',product_id) END) clicks, COUNT(DISTINCT CASE WHEN event_type IN ('order','paid') THEN order_id END) orders, COUNT(DISTINCT CASE WHEN event_type='paid' THEN order_id END) paid";
+    $grouped = "SELECT $columns FROM $t WHERE $where GROUP BY query_text HAVING searches > 0";
+    $rows = (array) $wpdb->get_results($grouped . $wpdb->prepare(' ORDER BY searches DESC, query_text LIMIT %d', $limit), ARRAY_A);
+    $unmet = (array) $wpdb->get_results("SELECT * FROM ($grouped) g WHERE zero = searches ORDER BY searches DESC, query_text LIMIT 25", ARRAY_A);
+    $sum = (array) $wpdb->get_row("SELECT COUNT(*) terms, SUM(searches) searches, SUM(zero) zero, SUM(zero = searches) unmet_terms, SUM(clicks) clicks FROM ($grouped) g", ARRAY_A);
+    // Carrinhos e pedidos contados uma vez no total, mesmo quando um pedido é ligado a mais de um termo.
+    $events = (array) $wpdb->get_row("SELECT SUM(event_type='cart') carts, COUNT(DISTINCT CASE WHEN event_type IN ('order','paid') THEN order_id END) orders, COUNT(DISTINCT CASE WHEN event_type='paid' THEN order_id END) paid FROM $t WHERE $where", ARRAY_A);
+    $sessions = (array) $wpdb->get_row("SELECT COUNT(*) searched, SUM(c > 0) carted, SUM(p > 0) bought FROM (SELECT session_hash, SUM(event_type='search') s, SUM(event_type='cart') c, SUM(event_type='paid') p FROM $t WHERE $where GROUP BY session_hash HAVING s > 0) x", ARRAY_A);
+    $revenue = 0.0;
+    foreach ((array) $wpdb->get_results("SELECT DISTINCT order_id FROM $t WHERE $where AND event_type='paid'", ARRAY_A) as $paid) {
+        $order = function_exists('wc_get_order') ? wc_get_order((int) $paid['order_id']) : null;
+        if ($order) $revenue += max(0, (float) $order->get_total() - (float) $order->get_total_refunded());
+    }
+    $first = (string) $wpdb->get_var("SELECT MIN(day) FROM $t");
+    $totals = array_map('intval', $sum + $events + $sessions) + ['revenue' => round($revenue, 2)];
+    return ['schema' => 2, 'days' => $days, 'range' => $range, 'tracked_since' => $first, 'total_searches' => $totals['searches'], 'totals' => $totals, 'queries' => $rows, 'unmet' => $unmet,
         'basis' => 'Consentimento de análises; sessão pseudônima; atribuição = última busca até 30 min antes do carrinho. Associação, não causalidade.'];
 }
 add_action('rest_api_init', static function (): void {

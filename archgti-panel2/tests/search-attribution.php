@@ -62,4 +62,21 @@ $ok("limite de buscas configurável",ap2_search_low_stock($row,6,2)===[]);
 $ok("limite de produtos configurável",ap2_search_low_stock($row,3,1)===[] && count(ap2_search_low_stock($row,3,5))===1);
 $ok("limites lidos dos filtros (e padrão 3/2)",ap2_search_thresholds([])===[3,2] && ap2_search_thresholds(["min_buscas"=>"5","max_produtos"=>"0"])===[5,0]);
 $p1->delete(true); $p2->delete(true); foreach(get_posts(["post_type"=>"product","s"=>"zzlow","numberposts"=>-1,"post_status"=>"any"]) as $zz) wp_delete_post($zz->ID,true);
+// R3 (MUNDO-180): janelas consecutivas semiabertas em datas locais; cada dia pertence a um único período.
+$wpdb->query("DELETE FROM $t"); $n=0;
+$add=function($age,$q,$count,$dev="m",$type="search",$session="s1",$order=0) use($wpdb,$t,&$n){ $wpdb->insert($t,["day"=>(new DateTimeImmutable("today",wp_timezone()))->modify("-$age days")->format("Y-m-d"),"created_at"=>gmdate("Y-m-d H:i:s"),"event_type"=>$type,"event_key"=>"r3".(++$n),"session_hash"=>$session,"query_text"=>$q,"result_count"=>$count,"device"=>$dev,"order_id"=>$order]); };
+foreach([6,7,13,14] as $age) $add($age,"d$age",1);
+$names=function($offset){ $x=array_column(agce_ja_report(7,100,"",$offset)["queries"],"query_text"); sort($x); return $x; };
+$ok("período atual vai de hoje a D-6",$names(0)===["d6"],json_encode($names(0)));
+$ok("período anterior vai de D-7 a D-13",$names(7)===["d13","d7"],json_encode($names(7)));
+$ok("intervalo e fuso informados",agce_ja_range(7)["since"]===agce_ja_range(7,7)["until_exclusive"] && agce_ja_range(7)["timezone"]===wp_timezone_string());
+// R3 (MUNDO-181): totais independentes do limite das listas.
+foreach([0,25,26,101] as $qty){ $wpdb->query("DELETE FROM $t"); $add(0,"misto",0); $add(0,"misto",1); for($i=0;$i<$qty;$i++) $add(0,"zero$i",0);
+  $a=agce_ja_report(7,100,"m"); $d=agce_ja_report(7,100,"d")["totals"];
+  $ok("totais com $qty termos sem resultado",$a["totals"]["unmet_terms"]===$qty && $a["totals"]["terms"]===$qty+1 && $a["totals"]["searches"]===$qty+2 && count($a["unmet"])===min(25,$qty) && $d["unmet_terms"]===0 && $d["searches"]===0, json_encode($a["totals"])); }
+$wpdb->query("DELETE FROM $t"); $add(0,"a",1); $add(0,"b",1); $add(0,"a",0,"m","cart"); $add(0,"a",0,"m","paid","s1",999999999); $add(0,"b",0,"m","paid","s1",999999999); $add(0,"c",1,"m","search","s2");
+$x=agce_ja_report(7,1)["totals"];
+$ok("pedido ligado a dois termos conta uma vez; conversão por visitante",$x["orders"]===1 && $x["paid"]===1 && $x["terms"]===3 && $x["searched"]===2 && $x["carted"]===1 && $x["bought"]===1 && $x["carts"]===1, json_encode($x));
+ob_start(); $blocks=ap2_search_blocks(["periodo"=>7]); ob_end_clean();
+$ok("tela mostra — quando não há período anterior registrado",$blocks[0]["items"][1]["value"]==="—",json_encode($blocks[0]["items"][1]));
 $o->delete(true); $wpdb->query("DELETE FROM $t"); echo $fails?"$fails falha(s)\n":"tudo ok\n";

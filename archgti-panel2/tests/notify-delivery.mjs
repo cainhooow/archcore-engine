@@ -63,6 +63,18 @@ await t('410 remove o aparelho e não repete; aviso lido não é enviado', async
   assert.deepEqual(sent(), []);
 });
 
+await t('marcar como lido antes da fila não cancela o aviso oculto no painel', async () => {
+  for (const [mode, body] of [['all', '["all"=>true]'], ['one', '["id"=>$id]']]) {
+    devices(); codes({});
+    const hidden = notice(`hidden${mode}${run}`, prefs({ in_app: false, push: true }));
+    const visible = notice(`visible${mode}${run}`, prefs(base));
+    const out = wp(`${prefs({ in_app: false, push: true })} foreach([${hidden},${visible}] as $id){ $r=new WP_REST_Request("POST"); $r->set_header("content-type","application/json"); $r->set_body(wp_json_encode(${body})); N::read($r); }
+      $read=fn($i)=>(int)$wpdb->get_var("SELECT read_at IS NOT NULL FROM ".N::table()." WHERE id=$i"); echo json_encode([$read(${hidden}),$read(${visible})]); ${transport()} Push::deliver($admin,${hidden},1); Push::deliver($admin,${hidden},2);`);
+    assert.deepEqual(JSON.parse(out), [0, 1], mode);
+    assert.deepEqual(sent(), ['a 201', 'b 201'], mode);
+  }
+});
+
 await t('execuções simultâneas enviam uma vez por aparelho', async () => {
   codes({});
   const id = notice(`race${run}`, prefs(base));

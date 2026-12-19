@@ -133,13 +133,14 @@ final class Notifications {
         $body = (array) $r->get_json_params();
         $t = self::table();
         $now = current_time('mysql', true);
+        // Ler só vale para o que aparece na central: uma linha oculta continua pendente para o aviso no aparelho.
         if (!empty($body['all'])) {
-            $wpdb->query($wpdb->prepare("UPDATE $t SET read_at=%s WHERE user_id=%d AND read_at IS NULL", $now, get_current_user_id()));
+            $wpdb->query($wpdb->prepare("UPDATE $t SET read_at=%s WHERE user_id=%d AND in_app=1 AND read_at IS NULL", $now, get_current_user_id()));
         } else {
             $id = (int) ($body['id'] ?? 0);
             if ($id < 1) return \archpanel2_error('Aviso inválido.', 422);
             $value = ($body['read'] ?? true) ? $wpdb->prepare('%s', $now) : 'NULL';
-            $wpdb->query($wpdb->prepare("UPDATE $t SET read_at=$value WHERE id=%d AND user_id=%d", $id, get_current_user_id()));
+            $wpdb->query($wpdb->prepare("UPDATE $t SET read_at=$value WHERE id=%d AND user_id=%d AND in_app=1", $id, get_current_user_id()));
         }
         return ['ok' => true];
     }

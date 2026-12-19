@@ -3,22 +3,28 @@
 defined('ABSPATH') || exit;
 
 function ap2_search_blocks(array $p): array {
-    if (!function_exists('agce_ja_report') || !agce_ja_ready()) return [['type' => 'text', 'title' => 'Sem dados ainda', 'text' => 'O registro de buscas precisa do Conversion Engine 0.12 e do consentimento de análises do visitante. Nada foi coletado até agora.']];
+    if (!function_exists('agce_ja_range') || !agce_ja_ready()) return [['type' => 'text', 'title' => 'Sem dados ainda', 'text' => 'O registro de buscas precisa do Conversion Engine 0.12.10 e do consentimento de análises do visitante. Nada foi coletado até agora.']];
     $days = max(1, min(90, (int) ($p['periodo'] ?? 30)));
     $dev = in_array($p['dispositivo'] ?? '', ['m', 'd'], true) ? $p['dispositivo'] : '';
     $r = agce_ja_report($days, 100, $dev);
-    $prev = agce_ja_report($days, 1, $dev, $days)['total_searches'];
-    $q = $r['queries']; $unmetN = count($r['unmet']);
-    $carts = array_sum(array_column($q, 'carts')); $paid = array_sum(array_column($q, 'paid')); $orders = array_sum(array_column($q, 'orders'));
+    $before = agce_ja_report($days, 1, $dev, $days);
+    // Sem registro cobrindo o período anterior inteiro, o número não existe: mostrar "—" em vez de zero.
+    $comparable = $r['tracked_since'] !== '' && $r['tracked_since'] <= $before['range']['since'];
+    $q = $r['queries']; $n = $r['totals'];
+    $rate = static fn(int $part, int $whole): string => $whole > 0 ? number_format_i18n(100 * $part / $whole, 1) . '%' : '—';
     $blocks = [['type' => 'stats', 'items' => [
-        ['label' => 'Buscas registradas', 'value' => (string) $r['total_searches'], 'note' => 'Só visitantes que aceitaram análises.'],
-        ['label' => 'Período anterior', 'value' => (string) $prev, 'note' => 'Mesma duração, imediatamente antes.'],
-        ['label' => 'Cliques em resultados', 'value' => (string) array_sum(array_column($q, 'clicks')), 'note' => 'Taxa de clique = cliques ÷ buscas (sessão e produto únicos).'],
-        ['label' => 'Termos diferentes', 'value' => (string) count($q)],
-        ['label' => 'Termos que nunca acharam produto', 'value' => (string) $unmetN],
-        ['label' => 'Carrinhos depois de buscar', 'value' => (string) $carts],
-        ['label' => 'Pedidos ligados a buscas', 'value' => (string) $orders],
-        ['label' => 'Com pagamento confirmado', 'value' => (string) $paid, 'note' => 'Associação por sessão, não prova que a busca causou a compra.'],
+        ['label' => 'Buscas registradas', 'value' => (string) $n['searches'], 'note' => 'Só visitantes que aceitaram análises.'],
+        ['label' => 'Período anterior', 'value' => $comparable ? (string) $before['total_searches'] : '—', 'note' => $comparable ? 'Mesma duração, imediatamente antes.' : 'Ainda não há registro do período anterior inteiro.'],
+        ['label' => 'Buscas sem resultado', 'value' => $rate($n['zero'], $n['searches']), 'note' => $n['zero'] . ' de ' . $n['searches'] . ' buscas.'],
+        ['label' => 'Cliques em resultados', 'value' => (string) $n['clicks'], 'note' => 'Sessão e produto únicos por termo.'],
+        ['label' => 'Termos diferentes', 'value' => (string) $n['terms']],
+        ['label' => 'Termos que nunca acharam produto', 'value' => (string) $n['unmet_terms']],
+        ['label' => 'Carrinhos depois de buscar', 'value' => (string) $n['carts']],
+        ['label' => 'Pedidos ligados a buscas', 'value' => (string) $n['orders']],
+        ['label' => 'Com pagamento confirmado', 'value' => (string) $n['paid'], 'note' => 'Associação por sessão, não prova que a busca causou a compra.'],
+        ['label' => 'Da busca ao carrinho', 'value' => $rate($n['carted'], $n['searched']), 'note' => 'Visitantes que buscaram e puseram no carrinho.'],
+        ['label' => 'Da busca à compra', 'value' => $rate($n['bought'], $n['searched']), 'note' => 'Visitantes que buscaram e tiveram pagamento confirmado.'],
+        ['label' => 'Receita confirmada ligada a buscas', 'value' => function_exists('wc_price') ? html_entity_decode(wp_strip_all_tags(wc_price($n['revenue'])), ENT_QUOTES, 'UTF-8') : (string) $n['revenue'], 'note' => 'Total dos pedidos pagos, menos reembolsos.'],
     ]]];
     $blocks[] = ['type' => 'table', 'title' => 'Demanda não atendida (busca sem nenhum resultado)', 'columns' => ['Termo', 'Buscas', 'Pessoas (sessões)'],
         'rows' => array_map(static fn($x) => ['cells' => [$x['query_text'], (string) $x['searches'], (string) $x['sessions']]], $r['unmet']),
