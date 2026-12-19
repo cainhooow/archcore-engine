@@ -10,7 +10,7 @@ A proteção vem **desligada**. Ela só funciona depois das duas chaves no `wp-c
 5. Copie a **Site Key** (pública) e a **Secret Key** (segredo).
 
 ## 2. Onde colocar as chaves
-No arquivo `/home/u447830793/domains/mundomasculino12.com.br/public_html/wp-config.php`, antes da linha `/* That's all, stop editing! */`:
+No arquivo `<public_html>/wp-config.php`, antes da linha `/* That's all, stop editing! */`:
 
 ```php
 define('MUNDOM_TURNSTILE_SITE_KEY', 'cole-a-site-key');
