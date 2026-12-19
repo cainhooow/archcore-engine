@@ -8,7 +8,7 @@ import { api } from '../api';
 import { Icon } from '../ui/core';
 import { IconButton } from '../ui/kit/icon-button';
 import type { Listing, Screen } from '../types';
-import { score, screenPath, workspaceOf } from './nav';
+import { baseId, favoritePath, favoriteTitle, normalize, novo, score, screenPath, workspaceOf } from './nav';
 import { usePreferences } from './preferences';
 
 // Registros são pesquisados no servidor, só nas listas que a conta já pode abrir; nada é pré-carregado.
@@ -32,12 +32,17 @@ export function Palette({ screens, open, onClose }: { screens: Screen[]; open: b
   const byId = (id: string) => screens.find((s) => s.id === id);
   const query = text.trim();
   const matches = query ? screens.map((s) => [score(s, query), s] as const).filter(([n]) => n > 0).sort((a, b) => b[0] - a[0]).slice(0, 8).map(([, s]) => s) : [];
-  const quick: [string, Screen[]][] = [['Favoritos', favorites.map((f) => byId(f.id)).filter((s): s is Screen => !!s)], ['Acessados recentemente', recent.map(byId).filter((s): s is Screen => !!s)]];
-  const resource = (s: Screen, prefix: string) => (
-    <Command.Item key={prefix + s.id} value={prefix + s.id} data-slot="command-item" className={item} onSelect={() => go(screenPath(s.id))}>
-      <Icon name={s.icon} /><span className="min-w-0"><span className="block truncate font-medium">{s.label}</span><small className="block truncate text-muted">{workspaceOf(s).label} / {s.module}</small></span>
+  type Row = { id: string; screen: Screen; to: string; title: string };
+  const asRow = (id: string): Row | undefined => { const screen = byId(baseId(id)); return screen && { id, screen, to: favoritePath(id), title: favoriteTitle(id, screen) }; };
+  const quick: [string, Row[]][] = [['Favoritos', favorites.map((f) => asRow(f.id)).filter((r): r is Row => !!r)], ['Acessados recentemente', recent.map(asRow).filter((r): r is Row => !!r)]];
+  // Ações de criar ("Novo produto") aparecem quando o texto bate com o rótulo; só para telas em que a conta pode criar.
+  const actions: Row[] = query ? screens.filter((x) => x.create).map((x) => asRow(x.id + '/novo')!).filter((r) => normalize(r.title).includes(normalize(query))).slice(0, 5) : [];
+  const row = (r: Row, prefix: string) => (
+    <Command.Item key={prefix + r.id} value={prefix + r.id} data-slot="command-item" className={item} onSelect={() => go(r.to)}>
+      <Icon name={r.screen.icon} /><span className="min-w-0"><span className="block truncate font-medium">{r.title}</span><small className="block truncate text-muted">{workspaceOf(r.screen).label} / {r.screen.module}</small></span>
     </Command.Item>
   );
+  const resource = (s: Screen, prefix: string) => row({ id: s.id, screen: s, to: screenPath(s.id), title: s.label }, prefix);
   const loading = query.length >= 2 && (query !== term || records.some((r) => r.isFetching));
   const failed = records.some((r) => r.isError);
   return (
@@ -54,8 +59,9 @@ export function Palette({ screens, open, onClose }: { screens: Screen[]; open: b
               <IconButton aria-label="Fechar busca" onClick={onClose}><X className="size-5" /></IconButton>
             </div>
             <Command.List className="min-h-0 flex-1 overflow-y-auto p-2">
-              {!query && quick.map(([title, list]) => list.length > 0 && <Command.Group key={title} heading={title} className={heading}>{list.map((s) => resource(s, title + ':'))}</Command.Group>)}
+              {!query && quick.map(([title, list]) => list.length > 0 && <Command.Group key={title} heading={title} className={heading}>{list.map((r) => row(r, title + ':'))}</Command.Group>)}
               {!query && quick.every(([, l]) => !l.length) && <p data-slot="text" className="p-4 text-sm text-muted">Digite o que procura. Ex.: frete, cupom, número do pedido ou SKU.</p>}
+              {actions.length > 0 && <Command.Group heading="Ações" className={heading}>{actions.map((r) => row(r, 'a:'))}</Command.Group>}
               {matches.length > 0 && <Command.Group heading="Recursos" className={heading}>{matches.map((s) => resource(s, 'r:'))}</Command.Group>}
               {query.length >= 2 && query === term && searchable.map((s, n) => (records[n].data?.items.length ?? 0) > 0 && (
                 <Command.Group key={s.id} heading={s.label} className={heading}>
@@ -67,7 +73,7 @@ export function Palette({ screens, open, onClose }: { screens: Screen[]; open: b
                 </Command.Group>))}
               {loading && <p data-slot="text" role="status" className="p-3 text-sm text-muted">Procurando registros…</p>}
               {failed && !loading && <p data-slot="text" role="status" className="p-3 text-sm text-bad">Parte da busca está indisponível agora.</p>}
-              {query && !loading && !matches.length && !records.some((r) => r.data?.items.length) && <p data-slot="text" className="p-4 text-sm text-muted">Nada encontrado para “{query}”.</p>}
+              {query && !loading && !matches.length && !actions.length && !records.some((r) => r.data?.items.length) && <p data-slot="text" className="p-4 text-sm text-muted">Nada encontrado para “{query}”.</p>}
             </Command.List>
           </Command>
         </Dialog.Popup>

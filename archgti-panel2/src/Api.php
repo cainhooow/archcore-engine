@@ -142,14 +142,15 @@ final class Api {
         $screens = [];
         foreach (Registry::all() as $def) {
             if (!self::can($def, 'list')) continue;
-            $screen = ['href' => $def['href'] ?? '', 'id' => $def['id'], 'type' => $def['type'], 'label' => $def['label'], 'module' => $def['module'], 'icon' => $def['icon'], 'nav' => (bool) $def['nav'], 'help' => $def['help'] ?? '', 'component' => $def['component'] ?? '', 'workspace' => self::workspace($def), 'group' => self::navGroup($def)];
+            $screen = ['href' => $def['href'] ?? '', 'id' => $def['id'], 'type' => $def['type'], 'label' => $def['label'], 'module' => $def['module'], 'icon' => $def['icon'], 'nav' => (bool) $def['nav'], 'create' => isset($def['create']) && self::can($def, 'create'), 'singular' => $def['singular'] ?? $def['label'], 'help' => $def['help'] ?? '', 'component' => $def['component'] ?? '', 'workspace' => self::workspace($def), 'group' => self::navGroup($def)];
             $screens[] = $screen;
         }
         $prefs = get_user_meta(get_current_user_id(), 'archpanel2_prefs', true);
         $prefs = is_array($prefs) ? $prefs : [];
         // Preferência nunca amplia acesso: favoritos e recentes de telas hoje proibidas ficam guardados, mas não saem.
         $allowed = array_flip(array_column($screens, 'id'));
-        if (isset($prefs['favorites'])) $prefs['favorites'] = array_values(array_filter((array) $prefs['favorites'], static fn($f) => isset($allowed[$f['id'] ?? ''])));
+        $creatable = array_column($screens, 'create', 'id'); // atalhos de ação ("Novo produto") valem só enquanto a conta puder criar
+        if (isset($prefs['favorites'])) $prefs['favorites'] = array_values(array_filter((array) $prefs['favorites'], static fn($f) => isset($allowed[preg_replace('#/novo$#', '', (string) ($f['id'] ?? ''))]) && (!str_ends_with((string) $f['id'], '/novo') || !empty($creatable[substr($f['id'], 0, -5)]))));
         if (isset($prefs['recent'])) $prefs['recent'] = array_values(array_filter((array) $prefs['recent'], static fn($id) => isset($allowed[$id])));
         return ['screens' => $screens, 'preferences' => (object) $prefs];
     }
@@ -185,7 +186,11 @@ final class Api {
         $clean = Fields::validate([['key' => 'theme', 'type' => 'select', 'options' => \archpanel2_options(['light' => 'Claro', 'dark' => 'Escuro', 'system' => 'Sistema'])], ['key' => 'collapsed', 'type' => 'boolean']], array_diff_key(self::body($r), ['favorites' => 1, 'recent' => 1, 'widgets' => 1]), false);
         if ($clean instanceof \WP_Error) return $clean;
         $body = self::body($r);
-        $permitted = static function ($id): bool { $def = is_string($id) ? Registry::get($id) : null; return $def && self::can($def, 'list'); };
+        $permitted = static function ($id): bool {
+            $action = is_string($id) && str_ends_with($id, '/novo'); // atalho de ação: tela + /novo
+            $def = is_string($id) ? Registry::get($action ? substr($id, 0, -5) : $id) : null;
+            return $def && self::can($def, 'list') && (!$action || (isset($def['create']) && self::can($def, 'create')));
+        };
         if (isset($body['favorites'])) {
             if (!is_array($body['favorites']) || count($body['favorites']) > 24) return \archpanel2_error('Use no máximo 24 favoritos.', 422);
             $clean['favorites'] = [];

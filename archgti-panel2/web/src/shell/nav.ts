@@ -63,3 +63,12 @@ export function score(screen: Screen, query: string): number {
   if (q.length >= 4) { let at = 0; for (const char of label) if (char === q[at]) at++; if (at === q.length) return 20; }
   return 0;
 }
+
+/** Rótulo da ação de criar ("Novo produto", "Nova campanha"). */
+export const novo = (nome: string) => `${/^(\S+(ção|dade|gem)|campanha|lista|categoria|tag|página|zona|classe|alíquota|marca)(\s|$)/i.test(nome) ? 'Nova' : 'Novo'} ${nome.toLowerCase()}`;
+/** Favoritos guardam a tela (`produtos`) ou o atalho de criar (`produtos/novo`). */
+export const ACTION = '/novo';
+export const isAction = (id: string) => id.endsWith(ACTION);
+export const baseId = (id: string) => (isAction(id) ? id.slice(0, -ACTION.length) : id);
+export const favoriteTitle = (id: string, screen: Screen) => (isAction(id) ? novo(screen.singular ?? screen.label) : screen.label);
+export const favoritePath = (id: string) => (id === 'inicio' ? '/' : '/' + id);

@@ -13,6 +13,8 @@ import { Form } from '../ui/form';
 import { Wizard } from '../ui/wizard';
 import { listPath, rememberList } from '../ui/mobile';
 import s from '../ui/ui.module.css';
+import { novo } from '../shell/nav';
+import { ActionStar } from '../shell/Favorites';
 
 function Head({ title, help, children }: { title: string; help?: string; children?: React.ReactNode }) {
   useEffect(() => { document.title = `${title} · ArchPanel`; }, [title]);
@@ -20,7 +22,6 @@ function Head({ title, help, children }: { title: string; help?: string; childre
 }
 
 // Concordância de gênero dos substantivos usados pelas telas.
-const novo = (nome: string) => `${/^(\S+(ção|dade|gem)|campanha|lista|categoria|tag|página|zona|classe|alíquota|marca)(\s|$)/i.test(nome) ? 'Nova' : 'Novo'} ${nome.toLowerCase()}`;
 
 export function ListScreen({ screen }: { screen: Screen }) {
   const [params, setParams] = useSearchParams();
@@ -69,6 +70,7 @@ export function ListScreen({ screen }: { screen: Screen }) {
     <>
       <Head title={data.label} help={data.help}>
         {data.upload && <label className={s.upload}>{uploading ? 'Enviando…' : 'Enviar arquivo'}<input type="file" multiple disabled={uploading} onChange={(e) => { send(e.target.files); e.target.value = ''; }} /></label>}
+        {data.can.create && <ActionStar id={`${screen.id}/novo`} label={novo(data.singular)} />}
         {data.can.create && <Button variant="primary" onClick={() => navigate(`/${screen.id}/novo`)}>{novo(data.singular)}</Button>}
       </Head>
       {!!data.summary?.length && (

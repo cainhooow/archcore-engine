@@ -346,6 +346,14 @@ await t('P20', 'cadastro guiado: etapas e criação com variações geradas', as
   assert.equal(bad.status, 422);
 });
 await t('F06', 'preferência de tema persiste', async () => { await must(admin, '/preferences', 'POST', { theme: 'dark' }); assert.equal((await get('/schema')).preferences.theme, 'dark'); await must(admin, '/preferences', 'POST', { theme: 'light' }); });
+await t('F06A', 'favoritos aceitam atalho de criar só onde a conta cria; telas sem criação e ids soltos são recusados', async () => {
+  const schema = await get('/schema'); const prod = schema.screens.find((x) => x.id === 'produtos'); assert.equal(prod.create, true); assert.ok(prod.singular);
+  const cfg = schema.screens.find((x) => x.type === 'settings'); assert.ok(cfg && !cfg.create, 'configuração não cria');
+  await must(admin, '/preferences', 'POST', { favorites: [{ id: 'produtos' }, { id: 'produtos/novo' }] });
+  assert.deepEqual((await get('/schema')).preferences.favorites.map((f) => f.id), ['produtos', 'produtos/novo']);
+  for (const bad of [cfg.id + '/novo', 'inexistente/novo', 'produtos/novo/novo', '/novo']) assert.equal((await admin.api('/preferences', 'POST', { favorites: [{ id: bad }] })).status, 422, bad);
+  await must(admin, '/preferences', 'POST', { favorites: [] });
+});
 
 const merge = fs.existsSync(RESULTS + '/api.json') && process.env.ONLY;
 fs.writeFileSync(RESULTS + '/api.json', JSON.stringify({ url: URL_, at: new Date().toISOString(), results }, null, 1));
