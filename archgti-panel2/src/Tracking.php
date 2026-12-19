@@ -201,7 +201,7 @@ final class Tracking {
     }
     /** E-mails ao cliente: o código de rastreio (e o link) acompanha o resumo do pedido. Nunca vai para e-mails da loja. */
     public static function email($o, $sentToAdmin = false, $plain = false, $email = null): void {
-        if ($sentToAdmin || !self::on() || !self::publicOn() || !$o instanceof \WC_Order) return;
+        if ($sentToAdmin || !self::on() || !self::publicOn() || !$o instanceof \WC_Order || in_array($o->get_status(), ['failed', 'cancelled'], true)) return; // MUNDO-235: sem acompanhamento de um pedido sem pagamento
         $code = self::code($o); $url = self::link($code);
         if ($plain) { echo "\n" . 'Código de rastreio: ' . $code . "\n" . 'Acompanhe: ' . $url . "\n\n"; return; }
         echo '<div style="margin:0 0 24px;padding:16px;border:1px solid #e5e5e5;border-radius:8px"><p style="margin:0 0 4px;font-size:13px;color:#666">Seu código de rastreio</p><p style="margin:0 0 12px;font-size:22px;font-weight:700;letter-spacing:1px">' . esc_html($code) . '</p><a href="' . esc_url($url) . '" style="display:inline-block;padding:10px 18px;background:#1a56db;color:#fff;border-radius:6px;text-decoration:none;font-weight:600">Acompanhar meu pedido</a></div>';

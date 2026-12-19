@@ -53,3 +53,6 @@ out += ['', '## Detalhe', '', '| ID | Área | Capacidade | Crítica | API | Nave
 summary = {'done': done, 'total': total, 'percent': round(pct, 1), 'critical': f'{crit_ok}/{len(critical)}', 'missing': [m['id'] for m in missing]}
 (ev / 'tests/matrix.json').write_text(json.dumps(summary, indent=1))
 print(summary)
+# MUNDO-190: capacidade crítica sem prova reprova a qualificação (falha fechada).
+if crit_ok < len(critical):
+    print('REPROVADO: críticas pendentes:', ', '.join(i for i in summary['missing'] if i in critical)); raise SystemExit(1)

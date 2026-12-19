@@ -63,6 +63,6 @@ wait
 G=p; export LAB_NAME=mm-ap2q-$RUN-p LAB_ENV_FILE=/tmp/mm-ap2q-$RUN-p.env
 [ -z "$RERUN" ] && { run perf hpos node tests/perf.mjs || fail=1; }
 cat "$E"/tests/storage-*.json 2>/dev/null | tr -d '\n' | sed 's/}{/,/g' > "$E/tests/storage.json"; echo >> "$E/tests/storage.json"
-[ -z "$RERUN" ] && { python3 tests/matrix.py || fail=1; }
+python3 tests/matrix.py || fail=1   # também em RERUN: resultado parcial nunca vira aprovação
 (cd "$OUT" && sha256sum -c SHA256SUMS 2>&1 | tail -3) || fail=1
 echo "qualification finished in $(( $(date +%s) - T0 ))s, fail=$fail"; exit $fail
