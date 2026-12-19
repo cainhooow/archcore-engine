@@ -1,0 +1,9 @@
+/* Remix Icon 4.6.0, Apache-2.0. Original full face remains available for every other glyph. */
+@font-face {
+    font-family: "remixicon";
+    src: url("header-icons.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    unicode-range: U+EA4E,U+EB99,U+EC5A,U+ECEF,U+ED6A,U+EE17,U+EE4B,U+EED4,U+EED8,U+EF3E,U+F0CD,U+F11E,U+F120,U+F25E,U+F264,U+F550;
+}

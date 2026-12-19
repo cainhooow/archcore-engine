@@ -1,0 +1,14 @@
+.agme-signup{display:grid;gap:14px;width:100%;max-width:440px;margin:0;color:var(--ag-text,inherit);font-family:var(--ag-font-family,inherit);text-align:left}
+.agme-signup *{box-sizing:border-box}
+.agme-signup-field{display:grid;gap:8px;margin:0;font-size:.875rem}
+.agme-signup .agme-signup-field input{display:block;width:100%;min-height:var(--ag-field-height,48px);margin:0;padding:12px 14px;border:1px solid var(--ag-border,#8f8178);border-radius:var(--ag-field-radius,12px);background:var(--ag-field,#49413d);color:var(--ag-text,#f4efeb);font:inherit;font-size:16px}
+.agme-signup-check{display:flex;gap:10px;align-items:flex-start;margin:0;font-size:.875rem;line-height:1.5}
+.agme-signup .agme-signup-check input{flex:0 0 20px;width:20px;height:20px;margin:1px 0 0;accent-color:var(--ag-primary,#d4c6b4)}
+.agme-signup a{color:inherit;text-decoration:underline}
+.agme-signup button,.agme-signup-open{min-height:var(--ag-button-height,48px);padding:12px var(--ag-button-padding-x,18px);border:1px solid var(--ag-primary,#d4c6b4);border-radius:var(--ag-button-radius,99px);background:var(--ag-primary,#d4c6b4);color:var(--ag-on-primary,#2d2926);font:inherit;cursor:pointer}
+.agme-signup button:hover,.agme-signup-open:hover{background:var(--ag-primary-hover,#e3d6c5);color:var(--ag-on-primary,#2d2926)}
+.agme-signup button:disabled{opacity:.55;cursor:progress}
+.agme-signup :is(input,button,a):focus-visible,.agme-signup-open:focus-visible{outline:3px solid var(--ag-focus,#b8bbff);outline-offset:3px}
+.agme-signup .agme-signup-trap{position:absolute;left:-9999px}
+.agme-signup-status{margin:0;font-size:.875rem}
+.agme-signup-status:empty{display:none}

@@ -1,0 +1,11 @@
+/* Esqueletos por painel enquanto a prévia carrega; larguras do inspetor persistem. */
+const assert=require('assert/strict');const {chromium}=require('../web/node_modules/@playwright/test');
+(async()=>{const {Client,URL_}=await import('./client.mjs');const c=await new Client().login('admin');
+const core=async(r,m='GET',b)=>{const x=await c.raw('/wp-json/archcore/v1'+r,{method:m,headers:{'X-WP-Nonce':c.boot.nonce,'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});return x.json()};
+const id=(await core('/layouts','POST',{title:'QA skel',kind:'section'})).id;await core('/layouts/'+id,'PUT',{document:{schema:1,kind:'section',root:{id:'root',type:'container',props:{},children:[{id:'title',type:'heading',props:{text:'T'},children:[]}]}}});
+const b=await chromium.launch();let fails=0;const t=async(n,f)=>{try{await f();console.log('OK',n)}catch(e){fails++;console.log('FAIL',n,e.message.slice(0,300))}};
+const ctx=await b.newContext({viewport:{width:1400,height:900}});await ctx.addCookies([...c.jar.values()].map(x=>({name:x.name,value:x.value,domain:new URL(URL_).hostname,path:x.path})));const p=await ctx.newPage();
+await t('Esqueleto do canvas e do inspetor com prévia lenta, removidos ao pronto',async()=>{let rel;const g=new Promise(r=>rel=r);await p.route(/\/preview$/,async r=>{await g;r.continue()});await p.goto(URL_+'/dashboard/estudio/layout?id='+id);await p.waitForSelector('.center .sk');await p.waitForSelector('#insp .sk');rel();await p.waitForSelector('html[data-ac-ready="1"]');assert.equal(await p.locator('.sk').count(),0)});
+await t('Largura do inspetor ajustável e persistente',async()=>{await p.unroute(/\/preview$/);await p.evaluate(()=>{localStorage.setItem('acW:rw','380')});await p.reload();await p.waitForSelector('html[data-ac-ready="1"]');const w=await p.evaluate(()=>document.querySelector('#insp').getBoundingClientRect().width);assert(Math.abs(w-380)<3,'largura '+w)});
+await t('Miniaturas nos cartões de entrada',async()=>{await p.goto(URL_+'/dashboard/estudio/layout');await p.waitForSelector('.start .cards button');assert((await p.locator('.start .cards .th').count())>0)});
+await b.close();await core('/layouts/'+id,'DELETE').catch(()=>{});process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(1)});

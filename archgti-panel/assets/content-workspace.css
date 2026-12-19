@@ -1,0 +1,19 @@
+body.ap-enabled.ap-workspace-ready.ap-workspace-content #poststuff #post-body.columns-2{margin:0}
+body.ap-enabled.ap-workspace-ready.ap-workspace-content #poststuff :is(#post-body-content,#postbox-container-1,#postbox-container-2){float:none;width:100%;min-width:0;margin:0}
+body.ap-enabled.ap-workspace-ready.ap-workspace-content #poststuff #post-body #side-sortables{width:100%}
+body.ap-enabled.ap-workspace-ready.ap-workspace-content .ap-content-hidden{display:none!important}
+body.ap-enabled.ap-workspace-content .ap-content-nav button[aria-pressed=true]{background:var(--ap-primary);color:var(--ap-on-primary)}
+body.ap-enabled.ap-workspace-content .ap-content-select{display:none}
+body.ap-enabled.ap-workspace-content .postbox{background:var(--ap-surface);border:1px solid var(--ap-border);border-radius:var(--ap-radius)}
+body.ap-enabled.ap-workspace-content .postbox-header{border-color:var(--ap-border)}
+body.ap-enabled.ap-workspace-content :is(#minor-publishing,#major-publishing-actions){background:var(--ap-surface);border-color:var(--ap-border)}
+body.ap-enabled.ap-workspace-content #submitdiv #delete-action a{color:var(--ap-error)}
+body.ap-enabled.ap-workspace-content #wp-content-editor-tools{background:var(--ap-bg)}
+body.ap-enabled.ap-workspace-content #postdivrich .wp-editor-tabs{display:flex;gap:4px}
+body.ap-enabled.ap-workspace-content #postdivrich .wp-switch-editor{margin:0;color:var(--ap-text);background:var(--ap-elevated);border-color:var(--ap-border);border-radius:6px 6px 0 0;min-height:38px}
+body.ap-enabled.ap-workspace-content #postdivrich :is(.tmce-active .switch-tmce,.html-active .switch-html){color:var(--ap-on-primary);background:var(--ap-primary);border-color:var(--ap-primary)}
+body.ap-enabled.ap-workspace-content #postcustom :is(#newmeta,#list-table,#the-list tr,#newmeta thead th){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+@media(max-width:782px){
+ body.ap-enabled.ap-workspace-content .ap-content-nav{display:none}
+ body.ap-enabled.ap-workspace-content .ap-content-select{display:block;width:100%;margin:0 0 16px}
+}

@@ -1,0 +1,95 @@
+{
+ "canonical_entrypoint": "plugins/.codex-work/cro-claude/deploy/archdeploy.py (signed G3 attestation required)",
+ "entries": {
+  "2026-11-27-core/deploy-native-complete.sh": {
+   "bytes": 833,
+   "evidence_file": "deploy-native-complete.sh.legacy-evidence",
+   "sha256": "42ea16b9f67d88953d3a0d9cbd94d8e55bbad2791eb474c371d1d9eaa70d32a1"
+  },
+  "2026-11-27-core/deploy-native-followup.sh": {
+   "bytes": 833,
+   "evidence_file": "deploy-native-followup.sh.legacy-evidence",
+   "sha256": "3c6c200df8eb109a6207138dd9eb6792de279af77958776c8eb072c07f30160b"
+  },
+  "2026-11-27-core/deploy-native.sh": {
+   "bytes": 830,
+   "evidence_file": "deploy-native.sh.legacy-evidence",
+   "sha256": "c1c2df6e7b464b6bd4f06166fc96c5c138d2739787361de2d0b5de202695d943"
+  },
+  "2026-11-27-core/deploy.sh": {
+   "bytes": 951,
+   "evidence_file": "deploy.sh.legacy-evidence",
+   "sha256": "5bc318df22071bc538d722c6bec9a5d7c738670af6aaab2ebd3f3eb145ef118e"
+  },
+  "2026-11-28-sequential-batch/release.py": {
+   "bytes": 2658,
+   "evidence_file": "release.py.legacy-evidence",
+   "sha256": "5fd70939b8212de70132bbe80a75503a98c92e7a0b6e629bfc1c0a3a3177ab37"
+  },
+  "2026-12-05-claude-completion/archdeploy.py": {
+   "bytes": 24628,
+   "evidence_file": "archdeploy.py.legacy-evidence",
+   "sha256": "42bb5b2f762d3ab956ecf41fb5407060d85dd55af1c99d581c3c045f8f8ddfa4"
+  },
+  "2026-12-08-rc19/archdeploy.py": {
+   "bytes": 24628,
+   "evidence_file": "archdeploy.py.legacy-evidence",
+   "sha256": "42bb5b2f762d3ab956ecf41fb5407060d85dd55af1c99d581c3c045f8f8ddfa4"
+  },
+  "2026-12-08-rc20/archdeploy.py": {
+   "bytes": 24628,
+   "evidence_file": "archdeploy.py.legacy-evidence",
+   "sha256": "42bb5b2f762d3ab956ecf41fb5407060d85dd55af1c99d581c3c045f8f8ddfa4"
+  },
+  "2026-12-08-rc21/archdeploy.py": {
+   "bytes": 24628,
+   "evidence_file": "archdeploy.py.legacy-evidence",
+   "sha256": "42bb5b2f762d3ab956ecf41fb5407060d85dd55af1c99d581c3c045f8f8ddfa4"
+  },
+  "2026-12-08-rc22/archdeploy.py": {
+   "bytes": 24628,
+   "evidence_file": "archdeploy.py.legacy-evidence",
+   "sha256": "42bb5b2f762d3ab956ecf41fb5407060d85dd55af1c99d581c3c045f8f8ddfa4"
+  },
+  "2026-12-08-rc23/archdeploy.py": {
+   "bytes": 24628,
+   "evidence_file": "archdeploy.py.legacy-evidence",
+   "sha256": "42bb5b2f762d3ab956ecf41fb5407060d85dd55af1c99d581c3c045f8f8ddfa4"
+  },
+  "2026-12-09-rc24/archdeploy.py": {
+   "bytes": 24949,
+   "evidence_file": "archdeploy.py.legacy-evidence",
+   "sha256": "87f40bcb23dbc956cd19a75e2b9de0ccbcb5900531cb04d33fdbd2a8d22faed6"
+  },
+  "cro-claude/publish.sh": {
+   "bytes": 1507,
+   "evidence_file": "publish.sh.legacy-evidence",
+   "sha256": "be0a04c7c5662750a5f80cbf415925bafdb3e0fae180dd87fa32aba7cfed0e3e"
+  },
+  "cro-claude/release.py": {
+   "bytes": 2532,
+   "evidence_file": "release.py.legacy-evidence",
+   "sha256": "6c639fc2db5da4c502afa5d39e7d16d855544b787baef671771459e18e3e5090"
+  },
+  "cro-claude/w8/deploy-before/archdeploy.py": {
+   "bytes": 20395,
+   "evidence_file": "archdeploy.py.legacy-evidence",
+   "sha256": "e7d9e061592a7c82cabcd4a267b8e66fa9d96e8087c1d65010c8a9f89bc54b67"
+  },
+  "cro-claude/w8/deploy-before/rehearsal.sh": {
+   "bytes": 5854,
+   "evidence_file": "rehearsal.sh.legacy-evidence",
+   "sha256": "13365b768699c2652026e662baabc6289f8946794e3c2c7d49ca0d044ce9f6d3"
+  },
+  "cro-claude/w9/deploy-before/archdeploy.py": {
+   "bytes": 23828,
+   "evidence_file": "archdeploy.py.legacy-evidence",
+   "sha256": "079a7726dfeffface3ceca471fd96a67d1274294464595f40931e21830009546"
+  },
+  "cro-claude/w9/deploy-before/rehearsal.sh": {
+   "bytes": 6907,
+   "evidence_file": "rehearsal.sh.legacy-evidence",
+   "sha256": "6d76bf298203f7da4966ecbd1829f0582a5996e9afe81b98a98a7d9ab5f4d45d"
+  }
+ }
+}

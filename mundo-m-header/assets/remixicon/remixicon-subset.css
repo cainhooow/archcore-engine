@@ -1,0 +1,35 @@
+/*
+ * Remix Icon v4.6.0 — subset used by Mundo Masculino's custom header.
+ * Original project: https://github.com/Remix-Design/RemixIcon
+ * License: Apache-2.0
+ */
+@font-face {
+  font-family: "remixicon";
+  src: url("remixicon-subset.woff2") format("woff2");
+  font-display: swap;
+}
+
+[class^="ri-"],
+[class*=" ri-"] {
+  font-family: "remixicon" !important;
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.ri-account-circle-2-line::before { content: "\f550"; }
+.ri-arrow-down-s-line::before { content: "\ea4e"; }
+.ri-close-line::before { content: "\eb99"; }
+.ri-download-line::before { content: "\ec5a"; }
+.ri-file-list-3-line::before { content: "\ecef"; }
+.ri-folder-line::before { content: "\ed6a"; }
+.ri-history-line::before { content: "\ee17"; }
+.ri-image-line::before { content: "\ee4b"; }
+.ri-login-box-line::before { content: "\eed4"; }
+.ri-logout-box-line::before { content: "\eed8"; }
+.ri-menu-line::before { content: "\ef3e"; }
+.ri-search-2-line::before { content: "\f0cd"; }
+.ri-shopping-cart-2-line::before { content: "\f11e"; }
+.ri-shopping-cart-line::before { content: "\f120"; }
+.ri-user-add-line::before { content: "\f25e"; }
+.ri-user-line::before { content: "\f264"; }

@@ -1,0 +1,345 @@
+/* ArchGTi/Cainhooow. Somente carrinho e checkout; identidade compartilhada com a conta. */
+.archgti-commerce-shell {
+ --archgti-font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif; --archgti-text:var(--ag-text,#f4efeb); --archgti-muted:var(--ag-muted,#c7bdb6); --archgti-surface:var(--ag-surface,linear-gradient(110deg,#382d2d,#38382e)); --wp-dark-mode-bgimg--archgti-surface:var(--ag-surface,linear-gradient(110deg,#382d2d,#38382e)); --archgti-field:var(--ag-field,#49413d); --archgti-border:var(--ag-border,#8f8178);
+ --fluidcheckout--field--background-color:var(--ag-field,#49413d); --fluidcheckout--field--background-color--focus:var(--ag-field,#49413d); --fluidcheckout--field--text-color:var(--ag-text,#f4efeb); --fluidcheckout--field--border-color:var(--ag-border,#8f8178); --fluidcheckout--field--border-radius:12px;
+ --fluidcheckout--color--dark-grey:var(--ag-muted,#c7bdb6); --fluidcheckout--color--text:var(--ag-text,#f4efeb); --fluidcheckout--color--success:#c4b5a0; --fluidcheckout--border-color:#75665d;
+ --fluidcheckout--section--background-color:transparent; --fluidcheckout--section--border-color:#ffffff0a; --fluidcheckout--section--border-radius:28px; --fluidcheckout--section--highlighted-background-color:transparent; --fluidcheckout--section--highlighted-field-background-color:var(--ag-field,#49413d);
+ --fluidcheckout--option-box--background-color:#ffffff08; --fluidcheckout--option-box--background-color--checked:#ffffff12; --fluidcheckout--option-box--background-color--hover:#ffffff10; --fluidcheckout--option-box--border-color:#77675b; --fluidcheckout--option-box--border-color--hover:#ad9d8e; --fluidcheckout--option-box--border-radius:16px;
+ --fluidcheckout--order-summary--background-color:transparent; --fluidcheckout--order-summary--cell-border-color:#75665d55; --fluidcheckout--order-summary--border-color:#ffffff0a; --fluidcheckout--order-summary--highlighted-total-background-color:#ffffff08; --fluidcheckout--order-summary--image-border-radius:12px;
+ background:transparent; color:var(--archgti-text); width:100%; max-width:var(--ag-commerce-width,1200px); margin:0 auto; padding:48px 24px 64px; font-family:var(--ag-font-family,inherit); font-size:calc(14px * var(--ag-type-scale,1)); line-height:var(--ag-line-height,1.6);
+}
+.archgti-commerce-shell *, .archgti-commerce-shell *::before, .archgti-commerce-shell *::after { box-sizing:border-box; }
+.archgti-commerce-shell .woocommerce { color:var(--archgti-text); background:none; }
+.archgti-commerce-shell a { color:var(--archgti-text); text-decoration:none; }
+.archgti-commerce-shell a:hover { color:#fff; }
+.archgti-commerce-shell button:focus-visible, .archgti-commerce-shell a:focus-visible, .archgti-commerce-shell summary:focus-visible { outline:3px solid var(--ag-focus,#b8bbff); outline-offset:3px; }
+.archgti-commerce-shell .archgti-commerce-heading { margin:0 0 32px; }
+.archgti-commerce-shell .archgti-back-link { display:inline-flex; align-items:center; gap:12px; min-height:44px; margin:0 0 20px; font-size:12px; color:var(--archgti-muted); }
+.archgti-commerce-shell .archgti-back-link > span { font-size:20px; }
+.archgti-commerce-shell .archgti-eyebrow { color:var(--archgti-muted); font-size:10px; letter-spacing:.18em; margin:0 0 10px; font-weight:500; }
+.archgti-commerce-shell h1 { font-family:var(--ag-font-family,inherit); color:var(--archgti-text); font-size:36px; font-weight:500; line-height:1.2; letter-spacing:-.035em; margin:0 0 10px; }
+.archgti-commerce-shell .archgti-commerce-heading > p:last-child { color:var(--archgti-muted); font-size:13px; margin:0; }
+.archgti-commerce-shell .archgti-card, .archgti-commerce-shell .cart_totals, .archgti-commerce-shell .cross-sells { background:var(--archgti-surface); color:var(--archgti-text); border:1px solid #ffffff0a; border-radius:var(--ag-commerce-card-radius,28px); padding:var(--ag-commerce-card-padding,28px); box-shadow:var(--ag-card-shadow,none); }
+.archgti-commerce-shell .archgti-card-heading { display:flex; align-items:center; gap:14px; margin-bottom:24px; }
+.archgti-commerce-shell .archgti-section-index { display:grid; place-items:center; flex:none; width:36px; height:36px; border:1px solid #77695f; border-radius:50%; color:#e0d3c8; font-size:11px; }
+.archgti-commerce-shell h2, .archgti-commerce-shell h3 { color:var(--archgti-text); font-family:var(--ag-font-family,inherit); font-weight:500; letter-spacing:-.02em; line-height:1.3; }
+.archgti-commerce-shell .archgti-card-heading h2 { font-size:22px; margin:0 0 5px; }
+.archgti-commerce-shell .archgti-card-heading p { color:var(--archgti-muted); font-size:12px; margin:0; }
+/* Campos: mesmos tons e foco dos formulários da conta. */
+body.archgti-commerce .archgti-commerce-shell .woocommerce form .form-row input.input-text,
+body.archgti-commerce .archgti-commerce-shell .woocommerce input.input-text,
+body.archgti-commerce .archgti-commerce-shell .woocommerce select,
+body.archgti-commerce .archgti-commerce-shell .woocommerce textarea {
+ background:var(--ag-field,#49413d); color:var(--ag-text,#f4efeb); border:1px solid var(--ag-border,#8f8178); border-radius:12px; padding:12px 14px; min-height:48px; font-family:var(--ag-font-family,inherit); font-weight:400; font-size:14px; line-height:1.5; max-width:100%; box-shadow:none;
+}
+body.archgti-commerce .archgti-commerce-shell .woocommerce input.input-text::placeholder, body.archgti-commerce .archgti-commerce-shell .woocommerce textarea::placeholder { color:#cec1b8; opacity:1; }
+body.archgti-commerce .archgti-commerce-shell .woocommerce input.input-text:focus, body.archgti-commerce .archgti-commerce-shell .woocommerce select:focus, body.archgti-commerce .archgti-commerce-shell .woocommerce textarea:focus { background:var(--ag-field,#49413d); border-color:#c5c7ff; outline:2px solid var(--ag-focus,#b8bbff); outline-offset:2px; box-shadow:none; }
+body.archgti-commerce .archgti-commerce-shell .woocommerce form .form-row label { color:#e9dfd8; font-size:13px; font-weight:400; margin-bottom:9px; line-height:1.5; }
+body.archgti-commerce .archgti-commerce-shell .woocommerce form .form-row .required { color:#e3b5a9; }
+body.archgti-commerce .archgti-commerce-shell .woocommerce form .form-row .description, body.archgti-commerce .archgti-commerce-shell .woocommerce form .form-row .optional { color:var(--ag-muted,#c7bdb6); font-size:11px; font-weight:400; }
+body.archgti-commerce .archgti-commerce-shell .woocommerce input[type=radio], body.archgti-commerce .archgti-commerce-shell .woocommerce input[type=checkbox] { accent-color:#d0c1ad; }
+body.archgti-commerce .archgti-commerce-shell .select2-container .select2-selection, body.archgti-commerce .archgti-commerce-shell .ts-control { background:var(--ag-field,#49413d); border:1px solid var(--ag-border,#8f8178); border-radius:12px; color:var(--ag-text,#f4efeb); min-height:48px; box-shadow:none; }
+body.archgti-commerce .archgti-commerce-shell .select2-container .select2-selection__rendered { color:var(--ag-text,#f4efeb); line-height:46px; padding-left:14px; }
+body.archgti-commerce .archgti-commerce-shell .ts-control input, body.archgti-commerce .archgti-commerce-shell .ts-control .item { color:var(--ag-text,#f4efeb); }
+body.archgti-commerce .archgti-commerce-shell .ts-dropdown { background:var(--ag-field,#49413d); color:var(--ag-text,#f4efeb); border:1px solid var(--ag-border,#8f8178); border-radius:12px; }
+body.archgti-commerce .archgti-commerce-shell .ts-dropdown .active { background:#ffffff12; color:white; }
+/* Ações: pílulas neutras; próximo passo e fechamento têm contraste alto. */
+body.archgti-commerce .archgti-commerce-shell .woocommerce .button, body.archgti-commerce .archgti-commerce-shell .woocommerce button.button, body.archgti-commerce .archgti-commerce-shell .woocommerce input.button {
+ display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:46px; padding:12px 22px; border:1px solid #ffffff12; border-radius:var(--ag-button-radius,99px); background:#ffffff12; color:var(--ag-text,#f4efeb); font-family:var(--ag-font-family,inherit); font-size:12px; font-weight:400; line-height:1.4; text-transform:uppercase; letter-spacing:.025em; text-align:center; box-shadow:none; text-decoration:none; transition:background .15s;
+}
+body.archgti-commerce .archgti-commerce-shell .woocommerce .button:hover { background:#ffffff20; color:white; }
+body.archgti-commerce .archgti-commerce-shell .woocommerce .checkout-button,
+body.archgti-commerce .archgti-commerce-shell .woocommerce .fc-step__next-step,
+body.archgti-commerce .archgti-commerce-shell .woocommerce #place_order,
+body.archgti-commerce .archgti-commerce-shell .woocommerce .archgti-primary-action { background:var(--ag-primary,#d4c6b4); border-color:var(--ag-primary,#d4c6b4); color:var(--ag-on-primary,#2d2926); min-height:48px; }
+body.archgti-commerce .archgti-commerce-shell .woocommerce .checkout-button:hover,
+body.archgti-commerce .archgti-commerce-shell .woocommerce .fc-step__next-step:hover,
+body.archgti-commerce .archgti-commerce-shell .woocommerce #place_order:hover { background:var(--ag-primary-hover,#e3d6c5); color:#262321; }
+body.archgti-commerce .archgti-commerce-shell .woocommerce button:disabled { opacity:.5; }
+/* Carrinho: itens e resumo em superfícies independentes. */
+.archgti-commerce-shell .archgti-cart-layout { display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:20px; align-items:start; }
+body.archgti-commerce .archgti-commerce-shell .woocommerce form.woocommerce-cart-form { float:none; width:100%; min-width:0; margin:0; }
+.archgti-commerce-shell .cart-collaterals.archgti-cart-sidebar { float:none; width:100%; display:flex; flex-direction:column; gap:18px; }
+.archgti-commerce-shell .archgti-cart-sidebar .cart_totals, .archgti-commerce-shell .archgti-cart-sidebar .cross-sells { float:none; width:100%; margin:0; }
+.archgti-commerce-shell .archgti-cart-sidebar .cart_totals { order:0; }
+.archgti-commerce-shell .archgti-cart-sidebar .cross-sells { order:1; }
+.archgti-commerce-shell .cart_totals > h2 { font-size:22px; margin:0 0 24px; }
+body.archgti-commerce .archgti-commerce-shell .woocommerce table.shop_table { border:0; border-collapse:separate; border-spacing:0 8px; background:none; color:var(--archgti-text); font-size:13px; }
+body.archgti-commerce .archgti-commerce-shell .woocommerce table.shop_table th, body.archgti-commerce .archgti-commerce-shell .woocommerce table.shop_table td { border:0; padding:12px 8px; background:none; color:var(--archgti-text); vertical-align:middle; }
+.archgti-commerce-shell .woocommerce-cart-form table.cart thead th { font-size:11px; font-weight:400; color:var(--archgti-muted); }
+.archgti-commerce-shell .woocommerce-cart-form table.cart .cart_item td { background:#ffffff08; }
+.archgti-commerce-shell .woocommerce-cart-form table.cart .product-thumbnail { width:76px; }
+.archgti-commerce-shell .woocommerce-cart-form table.cart .product-thumbnail img { width:64px; min-width:64px; height:78px; object-fit:cover; border-radius:12px; background:#ffffff0b; }
+.archgti-commerce-shell .woocommerce-cart-form table.cart .product-name { font-size:13px; line-height:1.5; }
+.archgti-commerce-shell .woocommerce-cart-form table.cart .product-price { font-size:12px; }
+.archgti-commerce-shell .woocommerce-cart-form table.cart .product-remove { width:28px; padding-left:0; padding-right:0; }
+body.archgti-commerce .archgti-commerce-shell .woocommerce a.remove { display:grid; place-items:center; width:28px; height:32px; border-radius:50%; color:#e7b1a5!important; background:none; font-size:21px; font-weight:400; }
+body.archgti-commerce .archgti-commerce-shell .woocommerce a.remove:hover { background:#ad5f4622; }
+.archgti-commerce-shell .archgti-quantity { display:inline-flex; align-items:center; border:1px solid var(--ag-border,#8f8178); border-radius:99px; overflow:hidden; background:var(--ag-field,#49413d); }
+.archgti-commerce-shell .archgti-quantity button { display:grid; place-items:center; width:30px; height:40px; border:0; padding:0; background:none; color:var(--archgti-text); font-size:17px; cursor:pointer; }
+body.archgti-commerce .archgti-commerce-shell .woocommerce .archgti-quantity input.qty { width:32px; min-height:40px; border:0; border-radius:0; padding:0; appearance:textfield; -moz-appearance:textfield; text-align:center; }
+.archgti-commerce-shell .archgti-quantity input::-webkit-inner-spin-button { -webkit-appearance:none; }
+.archgti-commerce-shell .woocommerce-cart-form .quantity { width:auto; }
+.archgti-commerce-shell .woocommerce-cart-form .actions { padding:22px 0 0!important; }
+.archgti-commerce-shell .woocommerce-cart-form .actions .coupon { float:none; display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px; }
+body.archgti-commerce .archgti-commerce-shell .woocommerce .coupon input#coupon_code { width:190px; min-width:0; flex:1; margin:0; }
+.archgti-commerce-shell .woocommerce-cart-form .actions > button[name=update_cart] { float:right; }
+.archgti-commerce-shell .cart_totals table.shop_table { margin:0 0 18px; }
+.archgti-commerce-shell .cart_totals table.shop_table tr > th { width:33%; font-weight:400; color:var(--archgti-muted); }
+.archgti-commerce-shell .cart_totals table.shop_table tr > td { text-align:right; }
+.archgti-commerce-shell .cart_totals .woocommerce-shipping-totals th { vertical-align:top; }
+.archgti-commerce-shell .cart_totals #shipping_method { margin:0; padding:0; }
+.archgti-commerce-shell .cart_totals #shipping_method li { margin-bottom:14px; font-size:12px; }
+.archgti-commerce-shell .cart_totals #shipping_method label { color:var(--archgti-text); line-height:1.6; }
+.archgti-commerce-shell .cart_totals .woocommerce-shipping-destination { font-size:11px; color:var(--archgti-muted); }
+.archgti-commerce-shell .cart_totals .order-total th, .archgti-commerce-shell .cart_totals .order-total td { border-top:1px solid #77665b55; padding-top:20px; font-size:20px; }
+.archgti-commerce-shell .cart_totals .wc-proceed-to-checkout { padding:0; }
+.archgti-commerce-shell .cart_totals .checkout-button { width:100%; margin:0; }
+.archgti-commerce-shell .archgti-empty-cart { max-width:680px; margin:0 auto; padding:44px 32px; text-align:center; }
+.archgti-commerce-shell .archgti-empty-icon { display:grid; place-items:center; margin:0 auto 24px; width:60px; height:60px; border:1px solid #8a7969; border-radius:50%; color:#e0d3c8; }
+.archgti-commerce-shell .archgti-empty-cart h2 { font-size:25px; margin:0 0 14px; }
+.archgti-commerce-shell .archgti-empty-cart > p { color:var(--archgti-muted); font-size:13px; margin:0 auto 24px; max-width:340px; }
+.archgti-commerce-shell .archgti-empty-native .cart-empty { display:none; }
+/* Checkout Fluid: conserva seus estados, validação, campos e fragmentos AJAX. */
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper { background:none; }
+body.archgti-commerce .archgti-commerce-shell .fc-inside { max-width:100%; }
+body.archgti-commerce .archgti-commerce-shell .fc-checkout-steps { margin:0; }
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper .fc-checkout-step { border-radius:28px; margin:0 0 16px; padding:28px; background:var(--archgti-surface); border:1px solid #ffffff0a; }
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper .fc-step__substep { background:none; border:0; padding:0; margin:0; border-radius:0; }
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper .fc-step__substep + .fc-step__substep { margin-top:24px; border-top:1px solid #77665b55; padding-top:24px; }
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper .fc-step__substep .fc-step__substep-title { display:flex; align-items:center; gap:14px; width:auto; color:var(--archgti-text); font-size:19px; font-weight:500; text-transform:none; letter-spacing:-.02em; line-height:1.4; margin:0 0 24px; padding:0; }
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper .fc-step__substep[data-substep-first] > .fc-step__substep-title::before { content:var(--archgti-step); display:grid; place-items:center; flex:none; width:36px; height:36px; border:1px solid #77695f; border-radius:50%; color:#e0d3c8; font-size:11px; }
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper .fc-step__substep-title::after { display:none; }
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper .fc-step__actions { padding:8px 0 0; background:none; border:0; margin:0; }
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper .fc-step__actions .button { width:100%; }
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper .fc-step__substep-fields { color:var(--archgti-text); }
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper .fc-step__substep-text { color:var(--archgti-muted); background:none; font-size:13px; }
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper .fc-step__substep-edit, body.archgti-commerce .archgti-commerce-shell .fc-wrapper .fc-step__substep-save { color:#e0d3c8; border-color:var(--ag-border,#8f8178); border-radius:99px; min-height:36px; font-size:11px; padding:6px 14px; background:#ffffff09; }
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper .fc-step__substep-edit:before { display:none; }
+body.archgti-commerce .archgti-commerce-shell .fc-progress-bar { margin:0 0 22px; }
+body.archgti-commerce .archgti-commerce-shell .fc-progress-bar .fc-progress-bar__inner { padding:0; background:none; box-shadow:none; }
+body.archgti-commerce .archgti-commerce-shell .fc-progress-bar__count { font-size:10px; font-weight:400; letter-spacing:.1em; color:var(--archgti-muted); text-align:left; margin:0 0 12px; }
+body.archgti-commerce .archgti-commerce-shell .fc-progress-bar__steps { display:flex; flex-wrap:wrap; gap:8px; background:none; height:auto; overflow:visible; }
+body.archgti-commerce .archgti-commerce-shell .fc-progress-bar__step { display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:8px 15px; border:1px solid #75665d; border-radius:99px; background:none; color:var(--archgti-muted); font-size:12px; line-height:1.5; text-indent:0; width:auto; }
+body.archgti-commerce .archgti-commerce-shell .fc-progress-bar__step::before { content:attr(data-step-number); font-size:10px; opacity:.8; }
+body.archgti-commerce .archgti-commerce-shell .fc-progress-bar__step.is-current { background:#ffffff12; color:var(--archgti-text); border-color:#b9a993; }
+body.archgti-commerce .archgti-commerce-shell .fc-progress-bar__step.is-complete { color:#ddd5c9; background:#ffffff06; }
+body.archgti-commerce .archgti-commerce-shell .fc-checkout-order-review .fc-checkout-order-review__inner { background:var(--archgti-surface); border:1px solid #ffffff0a; border-radius:28px; padding:26px 24px; margin:0; width:100%; max-width:100%; box-shadow:none; color:var(--archgti-text); }
+body.archgti-commerce .archgti-commerce-shell .fc-checkout-order-review__head { border:0; padding:0 0 18px; margin:0; }
+body.archgti-commerce .archgti-commerce-shell .fc-checkout-order-review-title { color:var(--archgti-text); font-weight:500; font-size:21px; text-transform:none; letter-spacing:-.02em; }
+body.archgti-commerce .archgti-commerce-shell .fc-checkout-order-review table, body.archgti-commerce .archgti-commerce-shell .fc-checkout-order-review td, body.archgti-commerce .archgti-commerce-shell .fc-checkout-order-review th { color:var(--archgti-text); background:none; border-color:#77665b55; font-size:13px; }
+body.archgti-commerce .archgti-commerce-shell .fc-checkout-order-review .product-name, body.archgti-commerce .archgti-commerce-shell .fc-checkout-order-review .product-name a, body.archgti-commerce .archgti-commerce-shell .fc-checkout-order-review .product-price { color:var(--archgti-text); font-size:13px; font-weight:400; }
+body.archgti-commerce .archgti-commerce-shell .fc-checkout-order-review .product-thumbnail img { border-radius:12px; }
+body.archgti-commerce .archgti-commerce-shell .fc-checkout-order-review .order-total th, body.archgti-commerce .archgti-commerce-shell .fc-checkout-order-review .order-total td { font-size:20px; font-weight:500; }
+body.archgti-commerce .archgti-commerce-shell .fc-checkout-order-review .fc-checkout-order-review__edit-cart { color:var(--archgti-muted); font-size:11px; }
+body.archgti-commerce .archgti-commerce-shell #payment { background:none; color:var(--archgti-text); border:0; }
+body.archgti-commerce .archgti-commerce-shell #payment .payment_methods { border:0; background:none; padding:0; }
+body.archgti-commerce .archgti-commerce-shell #payment .wc_payment_method { background:#ffffff08; color:var(--archgti-text); border:1px solid #77675b; border-radius:16px; padding:16px; margin:0 0 12px; }
+body.archgti-commerce .archgti-commerce-shell #payment .wc_payment_method > label { color:var(--archgti-text); font-size:14px; font-weight:400; line-height:1.6; background:none; }
+body.archgti-commerce .archgti-commerce-shell #payment .wc_payment_method .payment_box { border:0; background:none; color:var(--archgti-muted); font-size:13px; padding:18px 0 0; margin:0; }
+body.archgti-commerce .archgti-commerce-shell #payment .payment_box::before { display:none; }
+body.archgti-commerce .archgti-commerce-shell #payment fieldset { border:0; padding:0; margin:0; }
+body.archgti-commerce .archgti-commerce-shell .woocommerce-privacy-policy-text, body.archgti-commerce .archgti-commerce-shell .woocommerce-terms-and-conditions-wrapper, body.archgti-commerce .archgti-commerce-shell .place-order { color:var(--archgti-muted); background:none; border:0; font-size:12px; line-height:1.8; }
+body.archgti-commerce .archgti-commerce-shell .pagbank-installment-info { border:1px solid #8b7c69; background:#ffffff0b; color:var(--archgti-text); border-radius:14px; font-size:12px; }
+body.archgti-commerce .archgti-commerce-shell .pagbank-installment-info .no-interest, body.archgti-commerce .archgti-commerce-shell .pagbank-installment-info .interest-details { color:#ddd1bf; }
+/* Avisos e erros permanecem visíveis e preservam as ações nativas. */
+body.archgti-commerce .archgti-commerce-shell .woocommerce-error, body.archgti-commerce .archgti-commerce-shell .woocommerce-info, body.archgti-commerce .archgti-commerce-shell .woocommerce-message { background:var(--archgti-surface); color:var(--archgti-text); border:1px solid var(--ag-border,#8f8178); border-radius:20px; padding:20px 22px; margin:0 0 20px; font-size:13px; line-height:1.7; box-shadow:none; }
+body.archgti-commerce .archgti-commerce-shell .woocommerce-error { border-color:#bf8c80; }
+body.archgti-commerce .archgti-commerce-shell .woocommerce-error::before, body.archgti-commerce .archgti-commerce-shell .woocommerce-info::before, body.archgti-commerce .archgti-commerce-shell .woocommerce-message::before { display:none; }
+body.archgti-commerce .archgti-commerce-shell .woocommerce-invalid input.input-text { border-color:#e0aaa5; }
+body.archgti-commerce .archgti-commerce-shell .fc-field-validation-error, body.archgti-commerce .archgti-commerce-shell .woocommerce-NoticeGroup-checkout { color:#efb3a5; }
+body.archgti-commerce .archgti-commerce-shell .blockUI.blockOverlay { background:#302b28!important; }
+body.archgti-commerce .archgti-commerce-shell .fc-checkout__shipping-method-option, body.archgti-commerce .archgti-commerce-shell #shipping_method li { color:var(--archgti-text); }
+/* Checkout padrão e confirmação, caso Fluid Checkout não esteja disponível. */
+body.archgti-commerce .archgti-commerce-shell #customer_details > div { padding:28px; background:var(--archgti-surface); border-radius:28px; margin-bottom:18px; }
+body.archgti-commerce .archgti-commerce-shell #order_review:not(.fc-checkout-order-review) { padding:28px; background:var(--archgti-surface); border-radius:28px; }
+body.archgti-commerce .archgti-commerce-shell .woocommerce-order > section, body.archgti-commerce .archgti-commerce-shell .woocommerce-order-overview { background:var(--archgti-surface); color:var(--archgti-text); border-radius:24px; padding:28px; margin-bottom:18px; }
+@media (max-width:1100px) { .archgti-commerce-shell .archgti-cart-layout { grid-template-columns:minmax(0,1fr) 330px; gap:16px; } .archgti-commerce-shell .archgti-cart-card { padding:24px 18px; } .archgti-commerce-shell .woocommerce-cart-form .product-price { display:none; } }
+@media (max-width:999px) { .archgti-commerce-shell .archgti-cart-layout { grid-template-columns:1fr; } .archgti-commerce-shell .archgti-cart-sidebar .cart_totals { max-width:none; } }
+@media (max-width:749px) {
+ .archgti-commerce-shell { padding:28px 16px 44px; }
+ .archgti-commerce-shell h1 { font-size:29px; }
+ .archgti-commerce-shell .archgti-card, .archgti-commerce-shell .cart_totals, .archgti-commerce-shell .cross-sells { border-radius:23px; padding:24px 20px; }
+ .archgti-commerce-shell .archgti-card-heading h2 { font-size:20px; }
+ body.archgti-commerce .archgti-commerce-shell .woocommerce form.woocommerce-cart-form { padding:24px 18px; }
+ body.archgti-commerce .archgti-commerce-shell .woocommerce-cart-form table.cart thead { display:none; }
+ body.archgti-commerce .archgti-commerce-shell .woocommerce-cart-form table.cart tr.cart_item { display:grid; grid-template-columns:68px minmax(0,1fr) 28px; gap:10px; padding:16px 0; margin-bottom:14px; border-bottom:1px solid #77665b55; background:none; }
+ body.archgti-commerce .archgti-commerce-shell .woocommerce-cart-form table.cart tr.cart_item td { display:block; width:auto; padding:0; text-align:left!important; background:none; border:0; }
+ body.archgti-commerce .archgti-commerce-shell .woocommerce-cart-form table.cart tr.cart_item td::before { display:none; }
+ body.archgti-commerce .archgti-commerce-shell .woocommerce-cart-form table.cart .product-thumbnail { grid-column:1; grid-row:1/3; display:block; }
+ body.archgti-commerce .archgti-commerce-shell .woocommerce-cart-form table.cart .product-name { grid-column:2; grid-row:1; padding-right:2px; }
+ body.archgti-commerce .archgti-commerce-shell .woocommerce-cart-form table.cart .product-remove { grid-column:3; grid-row:1; }
+ body.archgti-commerce .archgti-commerce-shell .woocommerce-cart-form table.cart .product-quantity { grid-column:2; grid-row:2; align-self:center; }
+ body.archgti-commerce .archgti-commerce-shell .woocommerce-cart-form table.cart .product-subtotal { grid-column:2/4; grid-row:3; margin-top:4px; font-size:16px; }
+ body.archgti-commerce .archgti-commerce-shell .woocommerce-cart-form table.cart .product-price { display:none; }
+ .archgti-commerce-shell .woocommerce-cart-form .actions .coupon { flex-direction:column; }
+ body.archgti-commerce .archgti-commerce-shell .woocommerce .coupon input#coupon_code { width:100%; }
+ .archgti-commerce-shell .woocommerce-cart-form .actions > button[name=update_cart] { width:100%; }
+ body.archgti-commerce .archgti-commerce-shell .fc-wrapper .fc-checkout-step { border-radius:23px; padding:24px 20px; }
+ body.archgti-commerce .archgti-commerce-shell .fc-wrapper .fc-checkout-steps { margin:0; }
+ body.archgti-commerce .archgti-commerce-shell .fc-wrapper .fc-step__substep .fc-step__substep-title { font-size:19px; }
+ body.archgti-commerce .archgti-commerce-shell .fc-checkout-order-review .fc-checkout-order-review__inner { border-radius:23px; padding:24px 20px; }
+ body.archgti-commerce .archgti-commerce-shell .fc-progress-bar__steps { display:grid; grid-template-columns:1fr 1fr; }
+ body.archgti-commerce .archgti-commerce-shell .fc-progress-bar__step { padding:8px 12px; font-size:11px; }
+ body.archgti-commerce .archgti-commerce-shell .woocommerce form .form-row { width:100%; float:none; }
+ body.archgti-commerce .archgti-commerce-shell .woocommerce-message .button { float:none; margin-bottom:12px; }
+}
+@media (prefers-reduced-motion:reduce) { .archgti-commerce-shell * { transition:none; scroll-behavior:auto; } }
+/* Neutraliza somente os conflitos legados !important das páginas comerciais. */
+body.archgti-commerce .archgti-commerce-shell .archgti-commerce-heading { width:100%; text-align:center!important; }
+body.archgti-commerce .archgti-commerce-shell .archgti-commerce-heading h1 { width:100%; font-family:var(--ag-font-family,inherit); font-size:36px; font-weight:500; line-height:1.25; margin:0 0 12px; text-align:center!important; }
+body.archgti-commerce .archgti-commerce-shell .archgti-commerce-heading .archgti-eyebrow { font-size:10px!important; font-weight:500!important; letter-spacing:.18em; text-align:center!important; margin:0 0 12px; }
+body.archgti-commerce .archgti-commerce-shell .archgti-commerce-heading > p:last-child:not(.archgti-eyebrow) { font-size:13px!important; font-weight:400!important; text-align:center!important; line-height:1.7; }
+body.archgti-commerce .archgti-commerce-shell > .woocommerce, body.archgti-commerce .archgti-commerce-shell .fc-content.fc-container { width:100%; max-width:none; margin:0; padding:0; }
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper .fc-checkout-step { border-radius:28px!important; }
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper .fc-step__substep,
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper .fc-step__substep-fields,
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper .fc-step__substep-fields-inner,
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper .fc-step__substep-text,
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper .fc-step__substep-text-content,
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper .fc-step__actions { background:transparent!important; border-radius:0!important; color:var(--ag-text,#f4efeb); }
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper .fc-step__substep .fc-step__substep-title { color:var(--ag-text,#f4efeb)!important; font-size:19px!important; font-weight:500!important; text-transform:none!important; }
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper .fc-step__substep-text-content { font-family:var(--ag-font-family,inherit); font-size:13px; line-height:1.8; }
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper .fc-step__next-step,
+body.archgti-commerce .archgti-commerce-shell #place_order { background:var(--ag-primary,#d4c6b4)!important; color:var(--ag-on-primary,#2d2926)!important; border:1px solid var(--ag-primary,#d4c6b4)!important; border-radius:var(--ag-button-radius,99px)!important; padding:14px 22px!important; font-size:12px!important; min-height:48px; box-shadow:none; }
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper .fc-step__substep-save { background:#ffffff12!important; color:var(--ag-text,#f4efeb)!important; border-radius:99px!important; font-size:12px!important; }
+body.archgti-commerce .archgti-commerce-shell .woocommerce-cart-form .product-thumbnail img { width:64px!important; min-width:64px!important; max-width:64px!important; height:78px!important; object-fit:cover; }
+/* Confirmação: resumo, instruções do provedor e detalhes mantêm os hooks nativos. */
+.archgti-commerce-shell .archgti-confirmation-summary { padding:32px; margin-bottom:18px; }
+.archgti-commerce-shell .archgti-confirmation-summary .woocommerce-thankyou-order-received { color:var(--ag-text,#f4efeb); font-size:20px; font-weight:500; margin:0 0 24px; }
+body.archgti-commerce .archgti-commerce-shell .archgti-confirmation-summary ul.order_details { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin:0; padding:0; background:none; border:0; }
+body.archgti-commerce .archgti-commerce-shell .archgti-confirmation-summary ul.order_details li { float:none; width:100%; margin:0; padding:16px; border:0; border-radius:14px; background:#ffffff08; color:var(--ag-muted,#c7bdb6); font-size:11px; text-transform:none; line-height:1.6; overflow-wrap:anywhere; }
+body.archgti-commerce .archgti-commerce-shell .archgti-confirmation-summary ul.order_details li strong { display:block; margin-top:7px; font-size:16px; font-weight:500; color:var(--ag-text,#f4efeb); }
+.archgti-commerce-shell .archgti-confirmation-followup > section, .archgti-commerce-shell .archgti-confirmation-followup > .pagbank-instructions { background:var(--archgti-surface); border:1px solid #ffffff0a; border-radius:28px; padding:28px; margin-bottom:18px; }
+.archgti-commerce-shell .archgti-confirmation-followup img { max-width:100%; height:auto; }
+.archgti-commerce-shell .archgti-confirmation-followup code, .archgti-commerce-shell .archgti-confirmation-followup p { overflow-wrap:anywhere; }
+.archgti-commerce-shell .archgti-confirmation-followup address { font-size:13px; line-height:1.9; font-style:normal; color:var(--archgti-muted); }
+.archgti-commerce-shell .archgti-confirmation-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:12px; margin-top:24px; }
+@media (max-width:749px) {
+ body.archgti-commerce .archgti-commerce-shell .archgti-commerce-heading h1 { font-size:29px; }
+ body.archgti-commerce .archgti-commerce-shell .fc-wrapper .fc-checkout-step { border-radius:23px!important; }
+ body.archgti-commerce .archgti-commerce-shell .archgti-confirmation-summary ul.order_details { grid-template-columns:1fr; }
+ .archgti-commerce-shell .archgti-confirmation-summary { padding:24px 20px; }
+ .archgti-commerce-shell .archgti-confirmation-followup > section { padding:24px 20px; border-radius:23px; }
+}
+body.archgti-commerce .archgti-commerce-shell .archgti-cart-layout > .cart-collaterals { margin:0!important; padding:0!important; align-self:start; }
+body.archgti-commerce .archgti-commerce-shell .archgti-cart-layout > .cart-collaterals::before,
+body.archgti-commerce .archgti-commerce-shell .archgti-cart-layout > .cart-collaterals::after { content:none!important; display:none!important; }
+body.archgti-commerce .archgti-commerce-shell .woocommerce .coupon input#coupon_code { border:1px solid #ffffff12!important; border-radius:99px!important; background:#ffffff12; padding:12px 18px; min-height:46px; }
+body.archgti-commerce .archgti-commerce-shell .woocommerce .coupon input#coupon_code:focus { outline:2px solid var(--ag-focus,#b8bbff); outline-offset:2px; }
+/* Mesma tipografia sem serifa da conta, inclusive nos controles nativos do checkout. */
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper,
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper :is(h2,h3,p,label,input,textarea,select,button),
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper .fc-step__substep-text-content,
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper .fc-step__substep-text-line { font-family:var(--archgti-font)!important; }
+body.archgti-commerce .archgti-commerce-shell .fc-checkout-order-review .fc-checkout-order-review-title { font-family:var(--archgti-font)!important; font-size:21px!important; font-weight:500!important; text-transform:none!important; color:var(--ag-text,#f4efeb)!important; }
+/* Resumos concluídos: três colunas reais, sem offsets absolutos para “Alterar”.
+   Durante a edição, o Fluid mantém seu layout e seus estados de expansão. */
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper :is([data-step-complete],.fc-checkout-step--before-current-step) > .fc-step__substep:not(.is-editing):not(:has(> .fc-step__substep-fields.is-expanded)) {
+ display:grid; grid-template-columns:minmax(130px,.95fr) minmax(0,1.4fr) auto; align-items:center; column-gap:16px;
+}
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper :is([data-step-complete],.fc-checkout-step--before-current-step) > .fc-step__substep:not(.is-editing):not(:has(> .fc-step__substep-fields.is-expanded))::before,
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper :is([data-step-complete],.fc-checkout-step--before-current-step) > .fc-step__substep:not(.is-editing):not(:has(> .fc-step__substep-fields.is-expanded))::after { content:none; display:none; }
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper :is([data-step-complete],.fc-checkout-step--before-current-step) > .fc-step__substep:not(.is-editing):not(:has(> .fc-step__substep-fields.is-expanded)) > .fc-step__substep-title { grid-column:1; float:none; width:auto; margin:0; padding:0 0 0 28px; display:block; font-size:16px!important; }
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper :is([data-step-complete],.fc-checkout-step--before-current-step) > .fc-step__substep:not(.is-editing):not(:has(> .fc-step__substep-fields.is-expanded)) > .fc-step__substep-text { grid-column:2; float:none; width:auto; min-width:0; padding:0; margin:0; overflow-wrap:anywhere; }
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper .fc-step__substep-edit { font-family:var(--archgti-font)!important; text-decoration:none; text-align:center; line-height:1.2; }
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper :is([data-step-complete],.fc-checkout-step--before-current-step) > .fc-step__substep:not(.is-editing):not(:has(> .fc-step__substep-fields.is-expanded)) > .fc-step__substep-edit { grid-column:3; display:inline-flex!important; align-items:center; justify-content:center; position:static; align-self:center; min-width:68px; min-height:44px; margin:0; padding:10px 14px; border:1px solid #ffffff12; }
+/* Cada meio de pagamento tem uma única superfície, sem molduras sobrepostas.
+   Não altera display dos painéis: a seleção e a expansão continuam nativas. */
+body.archgti-commerce .archgti-commerce-shell #payment .payment_methods > li.wc_payment_method { padding:0!important; margin:0 0 12px!important; background:#ffffff08!important; border:1px solid #ffffff16!important; border-radius:18px!important; box-shadow:none!important; }
+body.archgti-commerce .archgti-commerce-shell #payment .payment_methods > li.wc_payment_method:has(> input:checked) { background:#ffffff0d!important; border-color:#b8a58f!important; }
+body.archgti-commerce .archgti-commerce-shell #payment .payment_methods > li.wc_payment_method > label { margin:0!important; min-height:60px; padding:16px 18px 16px 52px!important; background:transparent!important; color:var(--ag-text,#f4efeb)!important; border:0!important; border-radius:18px!important; box-shadow:none!important; font-size:14px!important; font-weight:400!important; }
+body.archgti-commerce .archgti-commerce-shell #payment .payment-method__label-text { color:var(--ag-text,#f4efeb)!important; }
+body.archgti-commerce .archgti-commerce-shell #payment .payment-method__label-icon { color:#e9dfd8; }
+body.archgti-commerce .archgti-commerce-shell #payment .payment-method__label-icon img { opacity:.85; }
+body.archgti-commerce .archgti-commerce-shell #payment .payment_methods > li.wc_payment_method .payment_box { background:transparent!important; color:#e1d6ce!important; border:0!important; border-radius:0 0 18px 18px!important; box-shadow:none!important; padding:4px 18px 20px!important; margin:0!important; width:100%; font-size:13px; }
+body.archgti-commerce .archgti-commerce-shell #payment .payment_box fieldset { background:transparent!important; border:0!important; padding:0!important; margin:0!important; min-width:0; }
+body.archgti-commerce .archgti-commerce-shell #payment .payment_box :is(input.input-text,select,textarea) { background:var(--ag-field,#49413d)!important; color:var(--ag-text,#f4efeb)!important; border:1px solid var(--ag-border,#8f8178)!important; border-radius:12px!important; font-size:14px!important; width:100%; max-width:100%; box-shadow:none!important; }
+body.archgti-commerce .archgti-commerce-shell #payment .payment_box :is(input.input-text,select,textarea):focus { border-color:#c5c7ff!important; outline:2px solid var(--ag-focus,#b8bbff)!important; outline-offset:2px; }
+body.archgti-commerce .archgti-commerce-shell #payment .payment_box :is(label,p,small,.description) { color:#e1d6ce!important; }
+body.archgti-commerce .archgti-commerce-shell #payment .payment_box .pagbank-installment-info { font-family:var(--archgti-font)!important; background:#ffffff08!important; color:#e9dfd8!important; border:1px solid #ffffff16!important; border-radius:12px!important; padding:14px; }
+body.archgti-commerce .archgti-commerce-shell #payment .payment_box .pagbank-installment-info :is(strong,span,div) { color:inherit!important; }
+body.archgti-commerce .archgti-commerce-shell .fc-step__substep-title--payment { width:100%!important; text-align:left!important; justify-content:flex-start; }
+body.archgti-commerce .archgti-commerce-shell #payment input[name=payment_method]:focus-visible + label { outline:2px solid var(--ag-focus,#b8bbff)!important; outline-offset:3px; }
+@media (max-width:999px) {
+ body.archgti-commerce .archgti-commerce-shell .fc-wrapper :is([data-step-complete],.fc-checkout-step--before-current-step) > .fc-step__substep:not(.is-editing):not(:has(> .fc-step__substep-fields.is-expanded)) { grid-template-columns:minmax(0,1fr) auto; row-gap:12px; }
+ body.archgti-commerce .archgti-commerce-shell .fc-wrapper :is([data-step-complete],.fc-checkout-step--before-current-step) > .fc-step__substep:not(.is-editing):not(:has(> .fc-step__substep-fields.is-expanded)) > .fc-step__substep-text { grid-column:1/-1; grid-row:2; padding-left:28px; }
+ body.archgti-commerce .archgti-commerce-shell .fc-wrapper :is([data-step-complete],.fc-checkout-step--before-current-step) > .fc-step__substep:not(.is-editing):not(:has(> .fc-step__substep-fields.is-expanded)) > .fc-step__substep-edit { grid-column:2; grid-row:1; }
+}
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper a { font-family:var(--archgti-font)!important; }
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper #payment ul.wc_payment_methods.payment_methods { padding:0!important; margin:0!important; border:0!important; border-radius:0!important; background:transparent!important; box-shadow:none!important; }
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper .fc-step__substep[data-substep-id=payment] > .fc-step__substep-title { display:block!important; float:none!important; width:100%!important; max-width:none!important; padding:0!important; margin:0 0 20px!important; text-align:left!important; }
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper .fc-step__substep[data-substep-id=payment] > .fc-step__substep-title::before { display:none!important; content:none!important; }
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper #payment .payment_methods > .wc_payment_method > input[name=payment_method] + label::before,
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper #payment .payment_methods > .wc_payment_method > input[name=payment_method] + label::after { top:50%!important; left:16px; transform:translateY(-50%); }
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper #payment .payment_methods > .wc_payment_method > input[name=payment_method] + label::before { border-color:#a79588; }
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper #payment .payment_methods > .wc_payment_method > input[name=payment_method]:checked + label::before { background:var(--ag-primary,#d4c6b4)!important; border-color:var(--ag-primary,#d4c6b4)!important; }
+body.archgti-commerce .archgti-commerce-shell .fc-wrapper #payment .payment_methods > .wc_payment_method > input[name=payment_method]:checked + label::after { color:var(--ag-on-primary,#2d2926)!important; }
+body.archgti-commerce .archgti-commerce-shell #payment .payment-method__label-icon img[src*="/pagbank-for-woocommerce/dist/images/icons/"] { filter:brightness(0) invert(1); opacity:.8; }
+/* Frete usa o mesmo contraste e a mesma seleção das formas de pagamento. */
+body.archgti-commerce .archgti-commerce-shell .woocommerce .fc-wrapper ul#shipping_method { padding:0!important; margin:0!important; background:transparent!important; border:0!important; box-shadow:none!important; }
+body.archgti-commerce .archgti-commerce-shell .woocommerce .fc-wrapper ul#shipping_method .shipping-method__option { margin:0 0 12px!important; padding:0!important; background:#ffffff08!important; border:1px solid #ffffff16!important; border-radius:18px!important; }
+body.archgti-commerce .archgti-commerce-shell .woocommerce .fc-wrapper ul#shipping_method .shipping-method__option:has(input:checked) { background:#ffffff0d!important; border-color:#b8a58f!important; }
+body.archgti-commerce .archgti-commerce-shell .woocommerce .fc-wrapper ul#shipping_method .shipping-method__option .shipping-method__option-label { background:transparent!important; color:var(--ag-text,#f4efeb)!important; border:0!important; border-radius:18px; padding:16px 18px 16px 52px!important; min-height:60px; font-size:13px; line-height:1.7!important; }
+body.archgti-commerce .archgti-commerce-shell .woocommerce .fc-wrapper ul#shipping_method .shipping-method__option-label-wrapper { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; align-items:center; color:var(--ag-text,#f4efeb)!important; }
+body.archgti-commerce .archgti-commerce-shell .woocommerce .fc-wrapper ul#shipping_method :is(.shipping-method__option-label-text,.shipping-method__option-price,.shipping-method__option-price bdi) { color:var(--ag-text,#f4efeb)!important; }
+body.archgti-commerce .archgti-commerce-shell .woocommerce .fc-wrapper ul#shipping_method .shipping-method__option-price { white-space:nowrap; font-size:14px; font-weight:600; }
+body.archgti-commerce .archgti-commerce-shell .woocommerce .fc-wrapper ul#shipping_method .shipping-method__option-label::before,
+body.archgti-commerce .archgti-commerce-shell .woocommerce .fc-wrapper ul#shipping_method .shipping-method__option-label::after { top:50%!important; left:16px; transform:translateY(-50%); }
+body.archgti-commerce .archgti-commerce-shell .woocommerce .fc-wrapper ul#shipping_method .shipping-method__option-label::before { border-color:#a79588; }
+body.archgti-commerce .archgti-commerce-shell .woocommerce .fc-wrapper ul#shipping_method input:checked + .shipping-method__option-label::before { background:var(--ag-primary,#d4c6b4)!important; border-color:var(--ag-primary,#d4c6b4)!important; }
+body.archgti-commerce .archgti-commerce-shell .woocommerce .fc-wrapper ul#shipping_method input:checked + .shipping-method__option-label::after { color:var(--ag-on-primary,#2d2926)!important; }
+body.archgti-commerce .archgti-commerce-shell .woocommerce .fc-wrapper ul#shipping_method input:focus-visible + .shipping-method__option-label { outline:2px solid var(--ag-focus,#b8bbff)!important; outline-offset:3px; }
+body.archgti-commerce .archgti-commerce-shell #payment { background:transparent!important; border:0!important; border-radius:0!important; box-shadow:none!important; }
+/* No celular, os atalhos existentes ficam depois dos cards e não sobre os campos.
+   O JS move os próprios elementos e restaura sua posição original no desktop. */
+.archgti-commerce-utilities[hidden] { display:none; }
+@media (max-width:999px) {
+ .archgti-commerce-utilities { display:flex; align-items:center; justify-content:flex-end; gap:20px; padding:24px 4px 0; min-height:80px; }
+ body.archgti-commerce .archgti-commerce-utilities #mundom-cart-trigger { position:relative!important; inset:auto!important; margin:0!important; flex:none; animation:none!important; }
+ body.archgti-commerce .archgti-commerce-utilities > .elementor-location-floating_buttons { width:auto!important; flex:none; }
+ body.archgti-commerce .archgti-commerce-utilities .elementor-location-floating_buttons :is(.e-con,.e-con-inner,.elementor-widget) { padding:0!important; margin:0!important; width:auto!important; min-height:0!important; }
+ body.archgti-commerce .archgti-commerce-utilities .e-contact-buttons { position:relative!important; inset:auto!important; margin:0!important; }
+}
+/* Instruções após a compra: componentes nativos, inclusive Pix e boleto. */
+body.archgti-commerce .archgti-commerce-shell .archgti-confirmation-followup :is(.pagbank-pix,.pagbank-boleto,.pagbank-paid-confirmation,.pagbank-pay-with-pagbank,.delivery-time-confirmation) { background:var(--archgti-surface)!important; border:1px solid #ffffff0a!important; border-radius:24px!important; color:var(--ag-text,#f4efeb)!important; padding:28px!important; margin:0 0 18px!important; }
+body.archgti-commerce .archgti-commerce-shell .archgti-confirmation-followup :is(.delivery-time-confirmation h3,.delivery-time-confirmation p) { color:var(--ag-text,#f4efeb)!important; }
+.archgti-commerce-shell .archgti-confirmation-followup .pagbank-copy-field { display:flex; flex-wrap:wrap; gap:12px; width:100%; min-width:0; }
+body.archgti-commerce .archgti-commerce-shell .archgti-confirmation-followup .pagbank-copy-field input { flex:1 1 180px; min-width:0; max-width:100%; background:var(--ag-field,#49413d); color:var(--ag-text,#f4efeb); border:1px solid var(--ag-border,#8f8178); border-radius:12px; min-height:48px; padding:12px 14px; font-family:var(--ag-font-family,inherit); font-size:14px; }
+body.archgti-commerce .archgti-commerce-shell .archgti-confirmation-followup .pagbank-copy-field button { flex:0 0 auto; margin:0; }
+.archgti-commerce-shell .archgti-confirmation-followup .pagbank-qrcode { text-align:center; margin:20px 0; }
+.archgti-commerce-shell .archgti-confirmation-followup .pagbank-qrcode img { background:white; border-radius:12px; padding:8px; max-width:180px; }
+.archgti-commerce-shell .archgti-confirmation-followup .pagbank-barcode-display { background:white; border-radius:12px; padding:12px; max-width:100%; overflow:auto; }
+.archgti-commerce-shell .archgti-confirmation-followup .woocommerce-customer-details .col2-set { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+.archgti-commerce-shell .archgti-confirmation-followup .woocommerce-customer-details .col2-set::before,
+.archgti-commerce-shell .archgti-confirmation-followup .woocommerce-customer-details .col2-set::after { content:none; display:none; }
+body.archgti-commerce .archgti-commerce-shell .archgti-confirmation-followup .woocommerce-customer-details .col2-set > div { float:none; width:auto; min-width:0; }
+body.archgti-commerce .archgti-commerce-shell .archgti-confirmation-followup .woocommerce-customer-details address { background:#ffffff08; color:#e1d6ce; border:1px solid #ffffff10; border-radius:16px; padding:20px; overflow-wrap:anywhere; }
+@media (max-width:749px) {
+ .archgti-commerce-shell .archgti-confirmation-followup .woocommerce-customer-details .col2-set { grid-template-columns:1fr; }
+ body.archgti-commerce .archgti-commerce-shell .archgti-confirmation-followup :is(.pagbank-pix,.pagbank-boleto,.pagbank-paid-confirmation,.pagbank-pay-with-pagbank,.delivery-time-confirmation) { padding:24px 20px!important; border-radius:23px!important; }
+ .archgti-commerce-shell .archgti-confirmation-followup .pagbank-copy-field button { width:100%; }
+}
+@media (max-width:999px) {
+ body.archgti-commerce .archgti-commerce-utilities > .elementor-location-floating_buttons,
+ body.archgti-commerce .archgti-commerce-utilities .e-contact-buttons { width:55px!important; max-width:55px!important; min-width:0!important; }
+ body.archgti-commerce .archgti-commerce-utilities .e-contact-buttons__content-wrapper { max-width:calc(100vw - 32px); }
+}
+@media (max-width:999px) {
+ body.archgti-commerce .archgti-commerce-utilities .e-contact-buttons,
+ body.archgti-commerce .archgti-commerce-utilities .e-contact-buttons__chat-button-container { padding:0!important; margin:0!important; justify-content:center; }
+ body.archgti-commerce .archgti-commerce-utilities .e-contact-buttons__chat-button-container { position:relative!important; inset:auto!important; width:55px!important; height:55px!important; }
+ body.archgti-commerce .archgti-commerce-utilities .e-contact-buttons__chat-button { margin:0!important; padding:0!important; width:55px!important; height:55px!important; }
+ body.archgti-commerce .archgti-commerce-utilities .e-contact-buttons__content-wrapper { position:absolute!important; left:auto!important; right:0!important; top:auto!important; bottom:calc(100% + 12px)!important; width:min(340px,calc(100vw - 32px))!important; max-height:calc(100dvh - 100px); overflow:auto; transform:none!important; }
+}
+/* Avisos atuais e legados do WooCommerce mantêm semântica e contraste. */
+body.archgti-commerce .archgti-commerce-shell :is(.woocommerce-error,.woocommerce-info,.woocommerce-message,.wc-block-components-notice-banner,.coupon-error-notice) { background:linear-gradient(110deg,#433333,#3b382e)!important; color:var(--ag-text,#f4efeb)!important; border:1px solid #ffffff20!important; border-radius:18px!important; padding:18px 20px!important; font-family:var(--archgti-font)!important; line-height:1.7; box-shadow:none!important; }
+body.archgti-commerce .archgti-commerce-shell .wc-block-components-notice-banner { display:flex; gap:12px; align-items:flex-start; margin:0 0 20px; }
+body.archgti-commerce .archgti-commerce-shell .wc-block-components-notice-banner > svg { flex:none; width:20px; height:20px; fill:var(--ag-primary,#d4c6b4); margin:3px 0 0; }
+body.archgti-commerce .archgti-commerce-shell .wc-block-components-notice-banner.is-error { border-color:#ad7c72!important; }
+body.archgti-commerce .archgti-commerce-shell .wc-block-components-notice-banner.is-error > svg { fill:#efb3a5; }
+body.archgti-commerce .archgti-commerce-shell .wc-block-components-notice-banner__content { min-width:0; color:var(--ag-text,#f4efeb); overflow-wrap:anywhere; }
+.archgti-commerce-shell .archgti-confirmation-followup h2 { font-size:22px; line-height:1.35; margin:0 0 22px; }
+.archgti-commerce-shell .archgti-confirmation-followup h3 { font-size:18px; line-height:1.4; margin:0 0 14px; }
+body.archgti-commerce .archgti-commerce-shell .fc-inline-error { color:#efb3a5!important; font-size:13px; line-height:1.6; }
+body.archgti-commerce .archgti-commerce-shell .woocommerce .form-row.woocommerce-invalid input.input-text { border-color:#efb3a5!important; }

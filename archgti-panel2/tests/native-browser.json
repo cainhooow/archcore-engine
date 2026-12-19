@@ -1,0 +1,87 @@
+[
+ {
+  "n": "e-mail: iframe com sandbox e conteúdo",
+  "ok": true,
+  "d": ""
+ },
+ {
+  "n": "e-mail: modo celular 375px",
+  "ok": true,
+  "d": ""
+ },
+ {
+  "n": "e-mail: alternativa em texto",
+  "ok": true,
+  "d": ""
+ },
+ {
+  "n": "tela entrega-zonas",
+  "ok": true,
+  "d": "overflow 0"
+ },
+ {
+  "n": "tela entrega-diagnostico",
+  "ok": true,
+  "d": "overflow 0"
+ },
+ {
+  "n": "tela pagamentos",
+  "ok": true,
+  "d": "overflow 0"
+ },
+ {
+  "n": "tela pagamentos-saude",
+  "ok": true,
+  "d": "overflow 0"
+ },
+ {
+  "n": "tela emails-identidade",
+  "ok": true,
+  "d": "overflow 0"
+ },
+ {
+  "n": "tela vendas-situacao",
+  "ok": true,
+  "d": "overflow 0"
+ },
+ {
+  "n": "tela vendas-estoque",
+  "ok": true,
+  "d": "overflow 0"
+ },
+ {
+  "n": "tela vendas-engajamento",
+  "ok": true,
+  "d": "overflow 0"
+ },
+ {
+  "n": "tela atributos",
+  "ok": true,
+  "d": "overflow 0"
+ },
+ {
+  "n": "tela impostos-aliquotas",
+  "ok": true,
+  "d": "overflow 0"
+ },
+ {
+  "n": "tela acoes-agendadas",
+  "ok": true,
+  "d": "overflow 0"
+ },
+ {
+  "n": "tela reembolsos",
+  "ok": true,
+  "d": "overflow 0"
+ },
+ {
+  "n": "zona: formulário com repetidor de formas",
+  "ok": true,
+  "d": ""
+ },
+ {
+  "n": "sem erros de console",
+  "ok": true,
+  "d": ""
+ }
+]

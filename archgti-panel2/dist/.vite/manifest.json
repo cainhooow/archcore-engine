@@ -1,0 +1,131 @@
+{
+  "_blocks-DnQgmvGU.js": {
+    "file": "assets/blocks-DnQgmvGU.js",
+    "name": "blocks",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_card-MaxxvOIe.js": {
+    "file": "assets/card-MaxxvOIe.js",
+    "name": "card",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_chart-LiIswe0P.js": {
+    "file": "assets/chart-LiIswe0P.js",
+    "name": "chart",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_settings-2-Cj2vACDB.js": {
+    "file": "assets/settings-2-Cj2vACDB.js",
+    "name": "settings-2",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "index.html": {
+    "file": "assets/index-BOakYq-v.js",
+    "name": "index",
+    "src": "index.html",
+    "isEntry": true,
+    "dynamicImports": [
+      "src/screens/screens.tsx",
+      "src/screens/season.tsx",
+      "src/screens/telas.tsx",
+      "src/workspaces/Dashboard.tsx",
+      "src/workspaces/Analytics.tsx",
+      "src/workspaces/NotificationCenter.tsx",
+      "src/workspaces/Area.tsx",
+      "src/shell/Palette.tsx"
+    ],
+    "css": [
+      "assets/index-DdvgtCec.css"
+    ]
+  },
+  "src/screens/screens.tsx": {
+    "file": "assets/screens-CKHFTjiK.js",
+    "name": "screens",
+    "src": "src/screens/screens.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "_blocks-DnQgmvGU.js"
+    ]
+  },
+  "src/screens/season.tsx": {
+    "file": "assets/season-vE9xue9I.js",
+    "name": "season",
+    "src": "src/screens/season.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "_card-MaxxvOIe.js"
+    ]
+  },
+  "src/screens/telas.tsx": {
+    "file": "assets/telas-DZ-i9pjV.js",
+    "name": "telas",
+    "src": "src/screens/telas.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html"
+    ]
+  },
+  "src/shell/Palette.tsx": {
+    "file": "assets/Palette-Bbjn-EjZ.js",
+    "name": "Palette",
+    "src": "src/shell/Palette.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html"
+    ]
+  },
+  "src/workspaces/Analytics.tsx": {
+    "file": "assets/Analytics-D2AzB7N4.js",
+    "name": "Analytics",
+    "src": "src/workspaces/Analytics.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "_blocks-DnQgmvGU.js",
+      "_card-MaxxvOIe.js",
+      "_chart-LiIswe0P.js"
+    ]
+  },
+  "src/workspaces/Area.tsx": {
+    "file": "assets/Area-Db9vsBqV.js",
+    "name": "Area",
+    "src": "src/workspaces/Area.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html"
+    ]
+  },
+  "src/workspaces/Dashboard.tsx": {
+    "file": "assets/Dashboard-CHFo1Mfb.js",
+    "name": "Dashboard",
+    "src": "src/workspaces/Dashboard.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "_settings-2-Cj2vACDB.js",
+      "_card-MaxxvOIe.js",
+      "_chart-LiIswe0P.js"
+    ]
+  },
+  "src/workspaces/NotificationCenter.tsx": {
+    "file": "assets/NotificationCenter-n7He_Hn1.js",
+    "name": "NotificationCenter",
+    "src": "src/workspaces/NotificationCenter.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "_settings-2-Cj2vACDB.js",
+      "_card-MaxxvOIe.js"
+    ]
+  }
+}

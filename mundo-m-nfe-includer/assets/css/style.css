@@ -1,0 +1,27 @@
+body .order_data_column.include_nfe_class {
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.5rem !important;
+}
+
+body .include_nfe_class .form-field [type=file] {
+    display: none;
+}
+
+body .include_nfe_class .form-field label {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    padding: 0.8rem 0.8rem !important;
+    width: 200px;
+    background-color: #4a9eff;
+    transition: all 200ms ease-in;
+    cursor: pointer;
+}
+
+body .include_nfe_class .form-field label:hover {
+    transition: all 200ms ease-in-out;
+    background-color: #93c5ff;
+}

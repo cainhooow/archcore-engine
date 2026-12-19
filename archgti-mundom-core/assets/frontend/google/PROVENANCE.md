@@ -1,0 +1,4 @@
+# Google "G" mark
+Source: https://developers.google.com/static/identity/images/signin-assets.zip (listed on https://developers.google.com/identity/branding-guidelines), downloaded 2026-12-13, zip sha256 ba884069e12093b06bcfd776915081254a7c95094b80d50be2c5dc6bac1c1da1.
+File: `Android + Web/SVG/Light/Theme=Light, Show text=No, Shape=Square, Platform=Android+Web.svg`. `google-g.svg` is that file with only the two button-outline `<path>` elements (white fill / #747775 stroke) removed and the viewBox cropped to the G (`10 10 20 20`). The G artwork (mask, gradients, filters) is untouched.
+Button colors, border and typography in `../auth.css` follow the same guidelines (Light: #fff/#1f1f1f/#747775; Dark: #131314/#e3e3e3/#8e918f; Roboto Medium 14px). Label is localized (pt-BR) as the guidelines allow.

@@ -1,0 +1,407 @@
+/* Shared administration theme contract. This stylesheet is loaded after native/vendor UI styles.
+   Content previews, uploaded artwork and editor canvases keep their original rendering. */
+html[data-ap-theme] body.ap-enabled{--wp-components-color-foreground:var(--ap-text);--wp-components-color-background:var(--ap-surface);--wp-components-color-accent:var(--ap-primary);--wp-components-color-accent-inverted:var(--ap-on-primary);--wp-admin-theme-color:var(--ap-primary);--wp-components-color-gray-900:var(--ap-text);--wp-components-color-gray-700:var(--ap-muted);--wp-components-color-gray-100:var(--ap-elevated)}
+html[data-ap-theme] body.ap-enabled p{color:inherit}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(h1,h2,h3,h4,h5,h6,p,label,legend,dt,dd,caption):not(.ag-preview-frame *){color:var(--ap-text)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.description,.howto,.help,.subsubsub,.subsubsub .count,.tablenav,.tablenav-pages,.displaying-num,.plugin-version-author-uri){color:var(--ap-muted)}
+html[data-ap-theme] body.ap-enabled #wpcontent #wpbody-content :where(input[type=text],input[type=email],input[type=url],input[type=search],input[type=number],input[type=password],input[type=date],input[type=time],input[type=datetime-local],textarea,select){color:var(--ap-text);background-color:var(--ap-elevated);border-color:var(--ap-control-border);box-shadow:none}
+html[data-ap-theme] body.ap-enabled #wpcontent #wpbody-content :where(input,textarea)::placeholder{color:var(--ap-muted);opacity:1}
+html[data-ap-theme] body.ap-enabled :where(select option,select optgroup){color:var(--ap-text);background:var(--ap-elevated)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(a:not(.button):not(.ag-admin-button):not(.fc-header__button):not(.fc-settings-button)){color:var(--ap-primary)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.row-actions .delete a,.row-actions .trash a,a.submitdelete,.button-link-delete){color:var(--ap-error)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.button,.button-secondary,.components-button.is-secondary){color:var(--ap-text);background:var(--ap-elevated);border-color:var(--ap-control-border);text-shadow:none;box-shadow:none}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.button-primary,.components-button.is-primary){color:var(--ap-on-primary);background:var(--ap-primary);border-color:var(--ap-primary)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.widefat thead th,.widefat tfoot th,.widefat thead td,.widefat tfoot td){color:var(--ap-muted);background:var(--ap-elevated);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.widefat td,.widefat th,.widefat td p,.widefat td strong){color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.widefat thead th,.widefat tfoot th){color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.postbox,.stuffbox,.card,.welcome-panel,.wp-filter,.health-check-header,.health-check-body,.privacy-settings-header){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border);box-shadow:none}
+html[data-ap-theme] body.ap-enabled :where(.components-popover__content,.components-modal__content,.components-modal__header,.components-menu-group,.components-panel,.components-panel__body,.components-card,.components-card__header,.components-card__body,.components-dropdown-menu__menu){color:var(--ap-text);background:var(--ap-surface);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-enabled :where(.components-popover__content,.components-modal__content) :where(p,span,h1,h2,h3,label,.components-button:not(.is-primary)){color:var(--ap-text)}
+html[data-ap-theme] body.ap-enabled :where(.select2-dropdown,.select2-results,.select2-selection,.select2-search__field){color:var(--ap-text);background:var(--ap-elevated);border-color:var(--ap-control-border)}
+html[data-ap-theme] body.ap-enabled .select2-results__option{color:var(--ap-text)}
+html[data-ap-theme] body.ap-enabled .select2-results__option--highlighted[aria-selected]{color:var(--ap-on-primary)!important;background:var(--ap-primary)!important}
+/* Bridge the Core's administration palette only; its storefront preview remains independent. */
+html[data-ap-theme] body.ap-enabled #ag-core-admin{--a-bg:var(--ap-bg);--a-surface:var(--ap-surface);--a-text:var(--ap-text);--a-muted:var(--ap-muted);--a-primary:var(--ap-primary);--a-border:var(--ap-border);background:var(--ap-bg);color:var(--ap-text);margin:0;padding:20px;border:1px solid var(--ap-border);border-radius:12px}
+html[data-ap-theme] body.ap-enabled #ag-core-admin :where(.ag-admin-toolbar,.ag-editor-card,.ag-field-group,.ag-history-panel,.ag-diagnostic-card){background:var(--ap-surface);border-color:var(--ap-border);color:var(--ap-text)}
+html[data-ap-theme] body.ap-enabled #ag-core-admin .ag-admin-button{color:var(--ap-on-primary);background:var(--ap-primary);border-color:var(--ap-primary)}
+html[data-ap-theme] body.ap-enabled #ag-core-admin .ag-admin-button.secondary{color:var(--ap-text);background:var(--ap-elevated);border-color:var(--ap-control-border)}
+/* Fluid Checkout's settings chrome uses a separate color system. */
+html[data-ap-theme] body.ap-enabled #wpcontent #wpbody-content :where(.fc-header,.fc-header__branding,.fc-settings-sidebar,.fc-settings-sidebar__inner,.fc-settings-sidebar-header,.fc-settings-content,.fc-settings-content__scroll,.fc-settings-actions){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-enabled #wpcontent #wpbody-content :where(.fc-header__logo-text,.fc-dashboard-checklist__label,.fc-settings-section-title,.fc-settings-title){color:var(--ap-text)}
+/* Native WooCommerce states keep their meaning with colors readable in both palettes. */
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content mark.order-status{color:var(--ap-primary);background:var(--ap-elevated)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content mark.status-completed,html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content mark.status-processing{color:var(--ap-success)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content mark.status-pending,html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content mark.status-on-hold{color:var(--ap-warning)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content mark.status-failed,html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content mark.status-cancelled{color:var(--ap-error)}
+/* A few vendor promotions use inline colors; normalize their actionable links, preserving delete semantics. */
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .plugins :where(.row-actions a,.plugin-version-author-uri a){color:var(--ap-primary)!important}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .plugins :where(.delete a,a.submitdelete){color:var(--ap-error)!important}
+html[data-ap-theme] body.ap-enabled .ap-skip{color:var(--ap-on-primary);background:var(--ap-primary)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.subsubsub li,.wc-shipping-zone-heading-help-text,.wc-settings-marketplace-link){color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .wc-shipping-zone-methods li{color:var(--ap-text);background:var(--ap-elevated);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.wc-shipping-zones tfoot td,.wc-shipping-zones tfoot th,.wc-shipping-zone-method-count){background:var(--ap-elevated);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-enabled #wpcontent #wpbody-content :where(.woocommerce-list,.woocommerce-list__item,.woocommerce-list__item-inner,.woocommerce-payments-list__item,.settings-payment-gateways__header){background:var(--ap-surface);border-color:var(--ap-border);color:var(--ap-text)}
+html[data-ap-theme] body.ap-enabled #wpcontent #wpbody-content :where(.woocommerce-list__item-title,.woocommerce-list__item-content,.woocommerce-list .components-text,.woocommerce-list .components-truncate){color:var(--ap-text)}
+html[data-ap-theme] body.ap-enabled #wpcontent #wpbody-content :where(.components-country-select-control__button,.woocommerce-official-extension-badge__container,.woocommerce-pill){background:var(--ap-elevated);color:var(--ap-text);border-color:var(--ap-control-border)}
+html[data-ap-theme] body.ap-enabled #wpcontent #wpbody-content .woocommerce-official-extension-badge__container span{color:var(--ap-muted)}
+html[data-ap-theme] body.ap-enabled #wpcontent #wpbody-content :where(.litespeed-dashboard-unlock,.litespeed-dashboard-qc,.litespeed-postbox .inside,.litespeed-postbox-double-col,.litespeed-tb-dashboard){color:var(--ap-text);background:var(--ap-surface);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-enabled #wpcontent #wpbody-content :where(.litespeed-desc,.litespeed-description,.litespeed-dashboard-unlock-footer){color:var(--ap-muted)}
+html[data-ap-theme] body.ap-enabled #wpcontent #wpbody-content :where(.litespeed-label-success,.litespeed-success){color:var(--ap-success);background:var(--ap-elevated)}
+html[data-ap-theme] body.ap-enabled #wpcontent #wpbody-content :where(.litespeed-label-danger,.litespeed-danger){color:var(--ap-error);background:var(--ap-elevated)}
+html[data-ap-theme] body.ap-enabled #wpcontent #wpbody-content :where(.litespeed-label-warning,.litespeed-warning){color:var(--ap-warning);background:var(--ap-elevated)}
+html[data-ap-theme] body.ap-enabled #wpcontent #wpbody-content :where(.fc-settings-nav-accordion__toggle,.fc-settings-nav-accordion.is-active,.fc-settings-nav-accordion__header){color:var(--ap-text);background:var(--ap-elevated);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-enabled #wpcontent #wpbody-content :where(.fc-settings-nav-accordion__title,.fc-settings-promo__product-name,.fc-settings-promo__tagline){color:var(--ap-text)}
+html[data-ap-theme] body.ap-enabled #ag-core-admin :where(.ag-preview-panel,.ag-preview-title,.ag-preview-controls){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+/* Elementor's library launcher is an administrative action, not uploaded artwork. */
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content a[class^="css-"]{background:var(--ap-elevated);color:var(--ap-primary);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-enabled #wpcontent #wpbody-content :where(.settings-payment-gateways__header-title,.woocommerce-list__item-title){color:var(--ap-text)}
+html[data-ap-theme] body.ap-enabled #wpcontent #wpbody-content :where(.components-country-select-control__label,.d3-chart__empty-message){color:var(--ap-muted)}
+html[data-ap-theme] body.ap-enabled #ag-core-admin .ag-device-controls button{background:var(--ap-elevated);color:var(--ap-text);border-color:var(--ap-control-border)}
+html[data-ap-theme] body.ap-enabled #ag-core-admin .ag-device-controls button.active,html[data-ap-theme] body.ap-enabled #ag-core-admin .ag-device-controls button[aria-pressed=true]{background:var(--ap-primary);color:var(--ap-on-primary)}
+html[data-ap-theme] body.ap-enabled .wc-backbone-modal :where(.wc-backbone-modal-content,.modal-header,.modal-footer,article,footer){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-enabled .wc-backbone-modal :where(p,h1,h2,h3,label,span,th,td){color:var(--ap-text)}
+html[data-ap-theme] body.ap-enabled .wc-backbone-modal :where(input,select,textarea){background:var(--ap-elevated);color:var(--ap-text);border-color:var(--ap-control-border)}
+html[data-ap-theme] body.ap-enabled #wpcontent #wpbody-content .litespeed-title{background:var(--ap-surface);color:var(--ap-text)}
+html[data-ap-theme] body.ap-enabled #wpcontent #wpbody-content .litespeed-success{color:var(--ap-success)!important}
+html[data-ap-theme] body.ap-enabled #wpcontent #wpbody-content :where(.fc-settings-nav__link,.fc-settings-nav-accordion__toggle){background:var(--ap-surface);color:var(--ap-muted)}
+html[data-ap-theme] body.ap-enabled #wpcontent #wpbody-content :where(.fc-settings-nav__item.is-active .fc-settings-nav__link,.fc-settings-nav-accordion.is-active .fc-settings-nav-accordion__toggle){background:color-mix(in srgb,var(--ap-primary) 14%,var(--ap-surface));color:var(--ap-primary)}
+html[data-ap-theme] body.ap-enabled #wpcontent #wpbody-content .fc-settings-nav__label{color:inherit}
+/* Fullscreen editing chrome; the document/preview iframe is intentionally outside these selectors. */
+html[data-ap-theme] body.ap-editor{--e-a-bg-default:var(--ap-surface);--e-a-bg-primary:var(--ap-bg);--e-a-bg-secondary:var(--ap-elevated);--e-a-bg-hover:var(--ap-elevated);--e-a-bg-active:var(--ap-elevated);--e-a-bg-chip:var(--ap-elevated);--e-a-color-txt:var(--ap-text);--e-a-color-txt-muted:var(--ap-muted);--e-a-color-txt-disabled:var(--ap-muted);--e-a-border-color:var(--ap-border);--e-a-border-color-bold:var(--ap-control-border);--e-a-color-primary:var(--ap-primary);--e-a-btn-bg-primary:var(--ap-primary);--e-a-btn-color-primary:var(--ap-on-primary)}
+html[data-ap-theme] body.ap-editor :where(.interface-interface-skeleton__header,.interface-interface-skeleton__sidebar,.interface-interface-skeleton__footer,.interface-interface-skeleton__actions,.editor-header){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-editor :where(.interface-interface-skeleton__header,.interface-interface-skeleton__sidebar) :where(p,label,h1,h2,h3,.components-button,.components-panel__body-toggle,.components-base-control__label){color:var(--ap-text)}
+html[data-ap-theme] body.ap-editor :where(.interface-interface-skeleton__header,.interface-interface-skeleton__sidebar) :where(input,select,textarea,.components-input-control__container,.components-select-control__input){background:var(--ap-elevated);color:var(--ap-text);border-color:var(--ap-control-border)}
+/* Kodee reserves space for WordPress content; reserve the same space for our fixed chrome. */
+@media(min-width:783px){
+html[data-ap-theme] body.ap-enabled.kodee-sidebar-active .ap-topbar{right:var(--kodee-sidebar-width,400px)}
+html[data-ap-theme] body.ap-enabled.kodee-sidebar-active .ap-bottom-nav{right:var(--kodee-sidebar-width,400px)}
+html[data-ap-theme] body.ap-enabled.kodee-sidebar-active .woocommerce-layout__header{width:calc(100% - var(--ap-sidebar-width) - var(--kodee-sidebar-width,400px))}
+html[data-ap-theme] body.ap-enabled.kodee-sidebar-active .ap-dashboard-grid{grid-template-columns:minmax(0,1fr)}
+html[data-ap-theme] body.ap-enabled.kodee-sidebar-active #ag-core-admin .ag-admin-layout{grid-template-columns:minmax(0,1fr)}
+html[data-ap-theme] body.ap-enabled.kodee-sidebar-active #ag-core-admin .ag-admin-nav{position:static;display:flex;flex-wrap:wrap}
+html[data-ap-theme] body.ap-enabled.kodee-sidebar-active #ag-core-admin .ag-preview-panel{position:static}
+}
+html[data-ap-theme] body.ap-enabled #vue-app :where(.chatbot,.chatbot__layout,.chatbot__main,.chatbot-header,.chatbot__footer,.chatbot-messages,.chatbot-input){background-color:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-enabled #vue-app :where(.chatbot-header__text,.chatbot-header__left,.chatbot-header__actions,.chatbot p,.chatbot label){color:var(--ap-text)}
+html[data-ap-theme] body.ap-enabled #vue-app .chatbot-header :where(button,button svg){color:var(--ap-text)}
+html[data-ap-theme] body.ap-enabled .woocommerce-embedded-layout__primary{background:var(--ap-bg);color:var(--ap-text)}
+html[data-ap-theme] body.ap-enabled .woocommerce-embedded-layout__primary :where(p,span){color:var(--ap-muted)}
+html[data-ap-theme] body.ap-enabled .woocommerce-embedded-layout__primary a{color:var(--ap-primary)}
+/* WordPress's source editor is a separate canvas with its own syntax palette. */
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.CodeMirror,.CodeMirror-gutters,.CodeMirror-scroll,.CodeMirror-activeline-background){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .CodeMirror :where(.cm-keyword,.cm-atom,.cm-def,.cm-link){color:var(--ap-primary)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .CodeMirror :where(.cm-string,.cm-string-2){color:var(--ap-success)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .CodeMirror :where(.cm-number,.cm-attribute){color:var(--ap-warning)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .CodeMirror :where(.cm-comment,.CodeMirror-linenumber){color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .CodeMirror-cursor{border-left-color:var(--ap-text)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content #mainform{background:var(--ap-bg)!important;color:var(--ap-text)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .settings-payment-gateways__header-select-container{background:transparent;border-color:var(--ap-control-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .nav-tab{color:var(--ap-muted);background:var(--ap-bg)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .nav-tab-active{color:var(--ap-primary);border-bottom-color:var(--ap-primary)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .subsubsub a{color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .subsubsub a.current{color:var(--ap-text)}
+@media(max-width:1023px){body.ap-enabled .float-btn__wrapper.float-btn--bottom-right{bottom:calc(108px + env(safe-area-inset-bottom))!important;right:12px!important}}
+html[data-ap-theme] body.ap-enabled .kodee-fab{background:var(--ap-primary)!important;color:var(--ap-on-primary)!important}
+@media(max-width:782px){body.ap-enabled .ap-native-table-scroll>.ap-native-wide-table{min-width:640px}}
+/* Legacy notices and the WooCommerce component library do not consistently inherit text color. */
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(div.error,div.updated,.components-notice,.th-warning-message-panel,.th-warning){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(div.error,.notice-error){border-left-color:var(--ap-error)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(div.updated,.notice-success){border-left-color:var(--ap-success)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.notice-warning){border-left-color:var(--ap-warning)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.components-button:not(.is-primary),.components-text,.th-warning-message-panel__inner-text){color:var(--ap-text)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .components-button.is-destructive{color:var(--ap-error)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.promo-text,.promo-cta-link,.chart-legend li,.chart-legend li strong){color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.chart-legend li,.chart-sidebar,.thwcfd-wrap,.th-ct-wrap,.th-ct-tabs){background:var(--ap-surface);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .th-ct-tabs .ct-tab{color:var(--ap-muted);background:var(--ap-elevated);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .th-ct-tabs .ct-tab.active{color:var(--ap-on-primary);background:var(--ap-primary);border-color:var(--ap-primary)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .widefat :where(td,th){background:var(--ap-surface)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .widefat :where(thead,tfoot) :where(td,th){background:var(--ap-elevated)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .wc_status_table :where(mark.error,.error){color:var(--ap-error);background:transparent}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .wc_status_table :where(mark.yes,.success){color:var(--ap-success);background:transparent}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.woocommerce-marketplace,.woocommerce-marketplace__header,.woocommerce-marketplace__header-container,.woocommerce-marketplace__content,.woocommerce-marketplace__product-card,.woocommerce-marketplace__banner,.carousel-slide){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+/* Vendor settings built with common utility classes still follow the administration palette. */
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.bg-white,.bg-gray-50,.bg-slate-50){background-color:var(--ap-surface)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.bg-gray-100,.bg-gray-200,.bg-slate-100){background-color:var(--ap-elevated)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.text-black,.text-gray-900,.text-gray-800,.text-gray-700,.text-cfvswheadingcolor){color:var(--ap-text)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.text-gray-500,.text-gray-600,.text-cfvswtextcolor){color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.border-gray-100,.border-gray-200,.border-gray-300){border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.other-payment-gateways__header,.other-payment-gateways__header__title,.other-payment-gateways__header__title span){color:var(--ap-text)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.woocommerce-setting__help,.woocommerce-setting__help strong,.woocommerce-setting__help span){color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.thpladmin-sections,.thpladmin-sections li){color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.stats_range,.stats_range ul,.stats_range ul li,.chart-container,.chart-placeholder){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .stats_range ul li.active{background:var(--ap-elevated)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .flot-text :where(div){color:var(--ap-muted)!important}
+/* Material UI is also used by Elementor's administration and several integrations. */
+html[data-ap-theme] body.ap-native-page #wpcontent :where(.MuiBox-root,.MuiContainer-root){background-color:transparent;color:var(--ap-text)}
+html[data-ap-theme] body.ap-native-page #wpcontent :where(.MuiPaper-root,.MuiCard-root,.MuiAppBar-root,.MuiDialog-paper,.MuiAlert-root){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border);box-shadow:none}
+html[data-ap-theme] body.ap-native-page #wpcontent :where(.MuiTypography-root,.MuiFormLabel-root,.MuiInputBase-root,.MuiTab-root,.MuiIconButton-root,.MuiListItemText-primary){color:var(--ap-text)}
+html[data-ap-theme] body.ap-native-page #wpcontent :where(.MuiListItemText-secondary,.MuiInputLabel-root){color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent :where(.MuiButton-contained){color:var(--ap-on-primary);background:var(--ap-primary)}
+html[data-ap-theme] body.ap-native-page #wpcontent :where(.MuiButton-outlined,.MuiChip-root){color:var(--ap-text);background:var(--ap-elevated);border-color:var(--ap-control-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent :where(.MuiButton-text,.MuiTab-root.Mui-selected){color:var(--ap-primary)}
+html[data-ap-theme] body.ap-native-page #wpcontent nav.MuiBox-root{position:relative;top:auto;left:auto;right:auto;width:100%;background:var(--ap-surface);border-color:var(--ap-border);z-index:auto}
+html[data-ap-theme] body.ap-native-page #wpcontent :where(.notice,.notice p){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody,body.ap-native-page #wpcontent #wpbody-content,body.ap-native-page #wpcontent #wpbody-content>.wrap{background:var(--ap-bg);color:var(--ap-text)}
+html[data-ap-theme] body.ap-native-page #wpcontent .MuiStack-root{background:var(--ap-surface);color:var(--ap-text)}
+html[data-ap-theme] body:is(.ap-native-page,.ap-editor) :where(.MuiPopover-root,.MuiMenu-root,.MuiDialog-root) :where(.MuiPaper-root,.MuiMenu-list,.MuiTypography-root,.MuiMenuItem-root){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+/* WebP Express embeds an operational file browser; keep its image previews untouched. */
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.splitpanes,.splitpanes__pane,.pane-content,.fileitem,.welcome,.headline){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent .MuiToolbar-root{background:var(--ap-surface);color:var(--ap-text)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .page-title-action{color:var(--ap-primary);background:var(--ap-elevated);border-color:var(--ap-control-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.theme-wrap,.theme-info,.theme-about,.theme-browser .theme,.theme-overlay .theme-wrap){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body:is(.ap-enabled,.ap-editor) :where(.interface-interface-skeleton__header,.interface-interface-skeleton__sidebar,.interface-interface-skeleton__footer,.edit-widgets-header,.edit-site-header){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body:is(.ap-enabled,.ap-editor) .components-button[aria-disabled=true],html[data-ap-theme] body:is(.ap-enabled,.ap-editor) .components-button:disabled{background:var(--ap-elevated)!important;color:var(--ap-muted)!important;border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .wc_status_table mark.no{color:var(--ap-muted);background:transparent}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.woocommerce-marketplace__footer,.woocommerce-marketplace__footer-content,.woocommerce-marketplace__icon-group){background:var(--ap-surface);color:var(--ap-text)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .woocommerce-marketplace__product-card__installed-label{color:var(--ap-success)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.health-check-accordion-trigger .badge,.health-check-accordion-trigger .badge.blue){color:var(--ap-primary);background:var(--ap-elevated);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .log_entries :where(ol,li){color:var(--ap-text)}
+/* Hostinger's design-system variables are independent from WordPress and Elementor. */
+html[data-ap-theme] body.ap-enabled{--neutral--0:var(--ap-surface);--neutral--100:var(--ap-elevated);--neutral--200:var(--ap-border);--neutral--300:var(--ap-control-border);--neutral--600:var(--ap-muted);--neutral--900:var(--ap-text);--dark:var(--ap-text);--gray:var(--ap-elevated);--h-bg-neutral-default:var(--ap-surface);--h-bg-neutral-secondary:var(--ap-elevated);--h-fg-neutral-default:var(--ap-text);--h-fg-neutral-secondary:var(--ap-muted);--h-fg-brand-default:var(--ap-primary);--h-fg-brand-inverse-default:var(--ap-on-primary);--h-stroke-default:var(--ap-border);--h-button-contain-primary-bg:var(--ap-primary);--h-button-contain-primary-color:var(--ap-on-primary);--h-button-contain-primary-border:var(--ap-primary);--h-button-outline-neutral-bg:var(--ap-elevated);--h-button-outline-neutral-border:var(--ap-control-border);--h-button-outline-neutral-color:var(--ap-text);--h-input-area-label-color:var(--ap-text);--h-input-area-helper-text-color:var(--ap-muted);--h-select-label-color:var(--ap-text);--h-select-helper-text-color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.wrapper__header,.card__body,.card__header,.steps-header,.steps__header,.copy-field,.hts-container,.hts-ai-tab-head){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.button-v2,.h-button-v2--outline-neutral,.hts-secondary-btn){color:var(--ap-text);background:var(--ap-elevated);border-color:var(--ap-control-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.h-button-v2--contain-primary,.hts-primary-btn){background:var(--ap-primary);color:var(--ap-on-primary);border-color:var(--ap-primary)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.hub-header__menu-item-text,.copy-field__link){color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .hub-header__menu-item-active .hub-header__menu-item-text{color:var(--ap-primary)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .h-button-v2--disabled{background:var(--ap-elevated);color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .MuiButton-contained{color:var(--ap-on-primary);background:var(--ap-primary)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.header-nav,.nav-list,.nav-item,.nav-dropdown,.settings-navbar,.settings-nav-group,.mintmrm-settings-wrapper,.stat-card,.dashboard-card){color:var(--ap-text);background:var(--ap-surface);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.stat-footer__range-label,.settings-nav-group__label){color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .stat-footer__delta--good{color:var(--ap-success)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .stat-footer__delta--bad{color:var(--ap-error)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.tinvwl-wrap,.tinvwl-panel,.tinvwl-content,.tinvwl-nav,.tinvwl-table,.tinvwl-cell,.half-containers,.tinwl-logo,.tinvwl-status-panel){color:var(--ap-text);background:var(--ap-surface);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .tinvwl-btn{color:var(--ap-on-primary);background:var(--ap-primary);border-color:var(--ap-primary)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .tinvwl-btn.red{color:var(--ap-error);background:var(--ap-elevated);border-color:var(--ap-error)}
+html[data-ap-theme] body.ap-enabled :where(.ap-store,.ap-nav-link,.ap-icon-button,.ap-bottom-item,.ap-brand,.ap-button){transition:none}
+html[data-ap-theme] body.ap-enabled{--jp-white:var(--ap-surface);--jp-white-off:var(--ap-elevated);--jp-black:var(--ap-text);--jp-black-80:var(--ap-text);--jp-gray:var(--ap-border);--jp-gray-0:var(--ap-elevated);--jp-gray-5:var(--ap-border);--jp-gray-10:var(--ap-control-border);--jp-gray-20:var(--ap-muted);--jp-gray-30:var(--ap-muted);--jp-gray-40:var(--ap-muted);--jp-gray-50:var(--ap-muted);--jp-gray-60:var(--ap-text);--jp-gray-70:var(--ap-text);--jp-gray-80:var(--ap-text);--jp-gray-90:var(--ap-text);--jp-gray-100:var(--ap-text)}
+html[data-ap-theme] body.ap-native-page #my-jetpack-container{background:var(--ap-bg);color:var(--ap-text)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.code-snippets-header,.code-snippets-header nav,.code-snippets-menu,.code-snippets-top-menu,.ai1wm-holder,.ai1wm-backups,.ai1wm-backups th,.ai1wm-backups td,.ai1wm-schedules-content,.ai1wm-schedules-content aside,.ai1wm-schedules-content nav,.relevanssi-card){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.snippet-author.is-unknown){color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.code-snippets-changelog-entries .badge){color:var(--ap-primary);background:var(--ap-elevated)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.litespeed-column-left-inside,.litespeed-image-optim-summary,.litespeed-image-optim-summary-footer,.litespeed-cdn-summary-wrapper){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.litespeed-h3,.litespeed-panel-para){color:var(--ap-text)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.litespeed-danger,.litespeed-bg-danger){color:var(--ap-error)!important;background:var(--ap-elevated)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.litespeed-warning,.litespeed-bg-warning){color:var(--ap-warning)!important;background:var(--ap-elevated)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .litespeed-bg-success{color:var(--ap-success)!important;background:var(--ap-elevated)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .litespeed-info{color:var(--ap-primary)!important}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.litespeed-light-code .button,.button.disabled){color:var(--ap-muted)!important;background:var(--ap-elevated)!important;border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .litespeed-switch label{color:var(--ap-text);background:var(--ap-elevated);border-color:var(--ap-control-border);box-shadow:none;text-shadow:none}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .litespeed-switch input:checked+label{color:var(--ap-on-primary);background:var(--ap-primary);border-color:var(--ap-primary);text-shadow:none;box-shadow:none}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.wpme_config_panel,.wpme_token_section,.wpme_token_heading_row,.app-pedidos,.table-box,.table-box th,.table-box td){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .app-pedidos .btn-border{background:var(--ap-primary);color:var(--ap-on-primary);border-color:var(--ap-primary)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.loco-project h2 span,.loco-list small){color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .panel{background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content fieldset.block{background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content fieldset.block :where(td,th){background:var(--ap-elevated);color:var(--ap-text)}
+html[data-ap-theme] body.ap-enabled #ag-core-admin h1{font-size:28px;font-weight:650;line-height:1.25;letter-spacing:-.6px}
+html[data-ap-theme] body.ap-enabled #ag-core-admin :where(.ag-editor-card,.ag-admin-toolbar,.ag-preview-panel){border-radius:12px}
+html[data-ap-theme] body.ap-enabled #ag-core-admin :where(.ag-admin-button,.ag-device-controls button,.ag-field-group){border-radius:8px}
+html[data-ap-theme] body.ap-native-page #wpcontent :where(.MuiButton-root,.h-button-v2,.button-v2,.hts-btn){border-radius:8px}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .woocommerce-marketplace :where(div[class*="woocommerce-marketplace__product-card"],footer[class*="woocommerce-marketplace__product-card"]){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .woocommerce-marketplace :where(.woocommerce-marketplace__product-card__price,.woocommerce-marketplace__product-card__rating,.woocommerce-marketplace__product-card__description){color:var(--ap-text)}
+html[data-ap-theme] body.ap-native-page #my-jetpack-container :where([class*="__header"],[class*="__main"],[class*="__footer"],[class*="__product-card"],.jetpack-footer){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.manage-menus,.menu-edit,.menu-item-handle,.menu-item-settings,.menu-settings,.tabs-panel,.posttype-tabs,.accordion-container){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.item-title,.menu-item-title){color:var(--ap-text)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .item-type{color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.h-card,.steps-item-compact__card-body,.steps-item-substep__card-body){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where([class*="__card-description"],.overview__item>div,.steps-bar__title-text-secondary){color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .steps-bar__title-text-primary{color:var(--ap-primary)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .hub-header__menu-item-status{background:var(--ap-primary);color:var(--ap-on-primary)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.header-nav .nav-link,.mailmint-header,.ca-card,.ca-chart-wrap,.ant-table,.ant-table-container,.ant-table-cell){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .header-nav .nav-item.is-active .nav-link{background:var(--ap-elevated);color:var(--ap-primary)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .upgrade-btn{background:var(--ap-primary);color:var(--ap-on-primary);border-color:var(--ap-primary)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.ant-table-column-title,.ant-table-cell,.mintmrm-campaign-table__col-title,.mintmrm-form-table__col-title,.ca-card__sub,.ca-group-chart-empty){color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.ant-select-selector,.ant-select-dropdown,.ant-select-item){background:var(--ap-elevated);color:var(--ap-text);border-color:var(--ap-control-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.ant-select-selection-placeholder,.ant-empty-description){color:var(--ap-muted);opacity:1}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.stat-footer__delta--neutral,.settings-nav-item span){color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.settings-nav-item.active,.ai-assistant-main,.ai-assistant-locked,.ai-assistant-locked-inner){color:var(--ap-text);background:var(--ap-surface);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-enabled,html[data-ap-theme] body.ap-enabled #wpwrap{background:var(--ap-bg)!important;color:var(--ap-text)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.fc-settings-field__title,.fc-settings-radio-option__label){color:var(--ap-text)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.fc-settings-promo__features li,.fc-settings-preview__dims){color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.fc-settings-sectioned-buttons__option,.fc-settings-radio-option,.ts-control,.ts-dropdown,.ts-dropdown .option){background:var(--ap-elevated);color:var(--ap-text);border-color:var(--ap-control-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.fc-settings-sectioned-buttons__option.is-selected,.fc-settings-radio-option.is-selected){background:var(--ap-primary);color:var(--ap-on-primary);border-color:var(--ap-primary)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.fc-settings-sectioned-buttons__option span,.ts-control .item){color:inherit}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .fc-settings-radio-option.is-selected .fc-settings-radio-option__label{color:var(--ap-on-primary)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content button[id^="tinvwl_save_buttons"]{background:var(--ap-primary);color:var(--ap-on-primary);border-color:var(--ap-primary)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.litespeed-badge,.litespeed-bg-default,.litespeed-bg-success,.litespeed-bg-danger,.litespeed-bg-warning){background:var(--ap-elevated)!important}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .litespeed-bg-default{color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .litespeed-panel-counter{color:var(--ap-primary)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .litespeed-panel-counter-red{color:var(--ap-error)}
+html[data-ap-theme] body.ap-native-page #litespeed_manual_trigger{color:var(--ap-muted)!important;background:var(--ap-elevated)!important}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.me-migrate-card,.me-migrate-card__body,.wpme_modal_card,.wpme_modal_card--loading){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.plugin-card,.plugin-card-top,.plugin-card-bottom,.plugin-group,.plugin-section,.theme-actions){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.plugin-card .num-ratings,.plugin-card .column-updated,.plugin-card .column-downloaded,.plugin-card .compatibility-untested){color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .plugin-card .compatibility-compatible{color:var(--ap-success)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .plugin-card .compatibility-incompatible{color:var(--ap-error)}
+
+/* Native profile and extension token bridges remain inside the administration shell. */
+html[data-ap-theme] body.ap-native-page #wpcontent .color-option{background:var(--ap-surface);color:var(--ap-text)}
+html[data-ap-theme] body.ap-native-page #wpcontent .color-option.selected{background:var(--ap-elevated);border-color:var(--ap-primary)}
+html[data-ap-theme] body.ap-native-page #wpcontent #converters li{background:var(--ap-elevated);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #fluent_mail_app{--fsm-body-bg:var(--ap-bg);--fsm-surface:var(--ap-surface);--fsm-surface-sunk:var(--ap-bg);--fsm-surface-raised:var(--ap-elevated);--fsm-border:var(--ap-border);--fsm-border-strong:var(--ap-control-border);--fsm-field-border:var(--ap-control-border);--fsm-heading:var(--ap-text);--fsm-text:var(--ap-text);--fsm-text-mid:var(--ap-muted);--fsm-text-light:var(--ap-muted);--fsm-link:var(--ap-primary);--fsm-accent:var(--ap-primary);--fsm-accent-contrast:var(--ap-on-primary);--fsm-accent-wash:var(--ap-elevated);--fsm-card-line:var(--ap-border);--fsm-neutral-bg:var(--ap-elevated);--fsm-neutral-fg:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page{--cs-color-accent:var(--ap-primary);--cs-color-accent-hover:var(--ap-primary);--cs-color-text:var(--ap-text);--cs-color-text-secondary:var(--ap-muted);--cs-color-text-muted:var(--ap-muted);--cs-color-text-subtle:var(--ap-muted);--cs-color-text-disabled:var(--ap-muted);--cs-color-surface:var(--ap-surface);--cs-color-surface-subtle:var(--ap-elevated);--cs-color-surface-muted:var(--ap-elevated);--cs-color-surface-info:var(--ap-elevated);--cs-color-surface-warning:var(--ap-elevated);--cs-color-border:var(--ap-control-border);--cs-color-border-subtle:var(--ap-border);--cs-color-success-text:var(--ap-success);--cs-color-error:var(--ap-error)}
+
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.MuiBox-root,.MuiContainer-root){background-color:transparent;color:var(--ap-text)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.widefat th strong,.widefat th strong span){color:var(--ap-text)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.theme-version,.theme-tags span){color:var(--ap-muted)}
+
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.interface-complementary-area-header button,.interface-complementary-area-header button span){color:var(--ap-text)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.accordion-section-content,.posttype-tabs li,.major-publishing-actions,.drag-instructions,.menu-edit .bulk-actions,#menu-management #post-body,#nav-menu-header,#nav-menu-footer){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.is-submenu,.menu-item-depth-0 .item-type){color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.h-card__header,.h-card__body){background:var(--ap-surface);color:var(--ap-text)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .h-button-v2--text-neutral{color:var(--ap-text)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .h-button-v2__text{color:inherit}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.overview__domain,.overview__item-link,.hyperlink-text){color:var(--ap-primary)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.hub-footer__copyright,.hub-footer__powered-by){color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .tab__status-label{color:var(--ap-success)}
+
+/* MailMint cards, table pagination and semantic status chips share the active palette. */
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.rc-tabbed-card,.rc-tabbed-card__header,.rc-tabbed-card__body,.contact-subnav,.contact-export,.single-card,.mintmrm-contact-table__footer,.mintmrm-list-table__footer,.contact-empty-state){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.eps__metric-value,.eps__legend-item,.ant-select-selection-item,.more-item){color:var(--ap-text)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.eps__tab,.eps__metric-label,.eps__metric-sub,.rc-tabbed-card__tab,.mintmrm-contact-table__range,.mintmrm-contact-table__page-total,.mintmrm-list-table__range,.mintmrm-list-table__page-total,.mintmrm-tag-list,.mintmrm-campaign-table__activity-label){color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.eps__tab.is-active,.rc-tabbed-card__tab.is-active){color:var(--ap-primary)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .ant-table-cell :where(.subscribed,.pending,.unsubscribed,.bounced){background:var(--ap-elevated);color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .ant-table-cell .subscribed{color:var(--ap-success)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .ant-table-cell .pending{color:var(--ap-warning)}
+
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(#hts-input-message,.hts-description,.hts-input-description){color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.tools-subnav,.mintmrm-page,.mintmrm-page .site-logo,.template-area-header,.disable-cart-wrapper,.mintmrm-integration-single-card,.mintmrm-integration-card-body,.settings-tab-content,.settings-tab-content .tab-header,.settings-tab-content .form-wrapper,.ai-assistant-locked-feature){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.bs-pill){background:var(--ap-elevated);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .ca-card__title{color:var(--ap-text)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .mintmrm-btn{background:var(--ap-primary);color:var(--ap-on-primary);border-color:var(--ap-primary)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .mintmrm-btn.outline{background:var(--ap-elevated);color:var(--ap-text);border-color:var(--ap-control-border)}
+
+html[data-ap-theme] body.ap-native-page #wpcontent #elementor-mcp-root{background:var(--ap-bg);color:var(--ap-text)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .bulk-select-button{background:var(--ap-elevated);color:var(--ap-text);border-color:var(--ap-control-border)}
+html[data-ap-theme] body.ap-native-page #my-jetpack-dashboard-wp-admin-app :where(.boot-layout,.boot-layout__stage,.jp-admin-page,.jp-admin-page__page,[class*="__header"],.jetpack-footer){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-enabled{--wpds-color-background-surface-neutral:var(--ap-surface);--wpds-color-background-surface-neutral-strong:var(--ap-elevated);--wpds-color-foreground-content-neutral:var(--ap-text);--wpds-color-foreground-content-neutral-weak:var(--ap-muted);--wpds-color-foreground-interactive-neutral-weak:var(--ap-text);--wpds-color-foreground-interactive-neutral-weak-active:var(--ap-primary);--wpds-color-stroke-surface-neutral:var(--ap-border);--wpds-color-stroke-surface-neutral-weak:var(--ap-border);--wpds-color-stroke-interactive-neutral:var(--ap-control-border);--wpds-color-stroke-focus:var(--ap-focus);--wpds-color-foreground-content-error-weak:var(--ap-error);--wpds-color-foreground-content-warning-weak:var(--ap-warning);--wpds-color-background-surface-warning-weak:var(--ap-elevated);--wpds-color-background-surface-error-weak:var(--ap-elevated);--wpds-color-background-interactive-neutral-weak-active:var(--ap-elevated)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .tinvwl-panel :where(h3 span,h1 sup,h2 a span){color:var(--ap-primary)}
+
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .fc-settings-sectioned-buttons__option.is-selected span{color:var(--ap-on-primary)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .fc-settings-preview__dims{background:var(--ap-elevated);color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.mce-container,.mce-panel,.mce-toolbar-grp,.mce-btn,.mce-btn button){background:var(--ap-elevated);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.mce-txt,.mce-ico){color:var(--ap-text)}
+
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .code-snippets-articles .item-category{background:var(--ap-elevated);color:var(--ap-primary)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .CodeMirror :where(.cm-variable,.cm-variable-2,.cm-variable-3,.cm-property,.cm-builtin){color:var(--ap-text)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.ai1wm-sidebar,.ai1wm-segment,.ai1wm-schedules-content nav a.active,.relevanssi-info-box,.relevanssi-notice){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .relevanssi-card h3{color:var(--ap-text)!important}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .relevanssi-card :where(p,li span){color:var(--ap-muted)!important}
+
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .litespeed-primary{color:var(--ap-primary)!important}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.litespeed-toggle-on,.litespeed-toggle-off,.litespeed-toggle-active){background:var(--ap-elevated)!important;color:var(--ap-text)!important;border-color:var(--ap-control-border)!important}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .litespeed-toggle-on{background:var(--ap-primary)!important;color:var(--ap-on-primary)!important}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .litespeed-badge.litespeed-bg-primary{background:var(--ap-elevated)!important;color:var(--ap-primary)!important}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.wpme_token_help,.wpme_address,.wpme_address li,.wpme_config_panel,.wpme_token_section){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.jb-dashboard,.jb-section,.jb-section--alt,.jp-admin-page,.jp-admin-page__page){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .popular-tags .tag-cloud-link{background:var(--ap-elevated);color:var(--ap-primary);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #fluent_mail_app{--el-bg-color:var(--ap-surface);--el-bg-color-page:var(--ap-bg);--el-bg-color-overlay:var(--ap-surface);--el-text-color-primary:var(--ap-text);--el-text-color-regular:var(--ap-text);--el-text-color-secondary:var(--ap-muted);--el-text-color-placeholder:var(--ap-muted);--el-border-color:var(--ap-control-border);--el-border-color-light:var(--ap-border);--el-border-color-lighter:var(--ap-border);--el-fill-color:var(--ap-elevated);--el-fill-color-light:var(--ap-elevated);--el-fill-color-lighter:var(--ap-elevated);--el-fill-color-blank:var(--ap-surface);--el-color-primary:var(--ap-primary)}
+/* Final adapters for inline vendor paint, icon chrome and narrow settings headers. */
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.interface-complementary-area-header button,.interface-complementary-area-header button span){color:var(--ap-text)!important}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .notice{background:var(--ap-surface)!important}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .accordion-section-title{background:var(--ap-elevated);color:var(--ap-text)}
+html[data-ap-theme] body.ap-enabled :where(.notice-dismiss::before,.accordion-section-title::after,.handlediv .toggle-indicator::before){color:var(--ap-muted)!important}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content td.wc-shipping-zone-worldwide::before{color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.select2-selection__clear,.select2-selection__arrow){color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.components-country-select-control__button,.woocommerce-dropdown-button__button) svg{fill:currentColor;color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent #editor-one-sidebar-navigation{background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #editor-one-sidebar-navigation :where(button,a,svg){color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent .MuiSvgIcon-root{color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.hub-footer__beta,.hub-footer__version,.hub-footer__version i,.hts-description span){color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .tab__status-label{color:var(--ap-success)!important}
+html[data-ap-theme] body.ap-enabled{--h-input-area-placeholder-color:var(--ap-muted);--h-input-area-color:var(--ap-text);--h-border-background-color:var(--ap-elevated);--h-button-disabled-color:var(--ap-muted);--h-button-disabled-bg:var(--ap-elevated)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .h-input-area__field{box-shadow:inset 0 0 0 1000px var(--ap-elevated)!important}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .h-button-v2--disabled .h-button-v2__text{color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .tinvwl-title sup{color:var(--ap-primary)!important}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.relevanssi-upgrade-panel,.relevanssi-card .lowest-doc){background:var(--ap-elevated)!important}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.el-button--primary){background:var(--ap-primary);color:var(--ap-on-primary);border-color:var(--ap-primary)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .el-button--primary span{color:var(--ap-on-primary)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.rc-empty__btn,.ant-input-group-addon,.ant-input-affix-wrapper){background:var(--ap-elevated);color:var(--ap-text);border-color:var(--ap-control-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.mintmrm-contact-table__footer-group,.mintmrm-list-table__footer-group) span{color:var(--ap-text)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.mintmrm-integration-tool-watch-video-btn span,.upload-area mark){color:var(--ap-primary)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .eps__metric-sub{color:var(--ap-muted)!important}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .mintmrm :where(button:not(.mintmrm-btn),.ant-input-group-addon,.ant-input-affix-wrapper){background:var(--ap-elevated);color:var(--ap-text);border-color:var(--ap-control-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .mintmrm .ant-switch-checked{background:var(--ap-primary)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.woocommerce-settings-header-tabs,.woocommerce-settings-tabs){display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0;max-width:100%;padding:8px 0;border-bottom:1px solid var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.woocommerce-settings-header-tabs,.woocommerce-settings-tabs)>a{display:inline-flex;align-items:center;padding:8px 12px;line-height:1.4;border-radius:8px}
+@media(max-width:782px){
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.woocommerce-settings-header-tabs,.woocommerce-settings-tabs){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.woocommerce-settings-header-tabs,.woocommerce-settings-tabs)>a{flex:0 0 auto;white-space:nowrap}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content #mainform .subsubsub{display:flex;flex-wrap:nowrap;gap:6px;max-width:100%;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content #mainform .subsubsub li{flex:0 0 auto}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .wc-shipping-zones td{vertical-align:top}
+html[data-ap-theme] body.ap-native-page #wpcontent #fc-header{display:flex;flex-wrap:wrap;gap:8px;height:auto;position:relative;top:auto;text-align:left;max-width:100%;box-sizing:border-box}
+html[data-ap-theme] body.ap-native-page #wpcontent #fc-header .fc-header__branding{float:none;flex:1 0 100%}
+html[data-ap-theme] body.ap-native-page #wpcontent #fc-header .fc-header__button{margin:0;max-width:100%}
+html[data-ap-theme] body.ap-native-page #wpcontent #fc-header .fc-header__notices{flex:1 0 100%}
+}
+html[data-ap-theme] body.ap-editor #wpcontent :where(.interface-complementary-area-header button,.interface-complementary-area-header button span){color:var(--ap-text)!important}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.wc-settings-email-preview-header,.wc-settings-email-preview-ces-feedback){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .select2-selection__placeholder{color:var(--ap-muted)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .el-radio-button__inner{background:var(--ap-elevated);color:var(--ap-text);border-color:var(--ap-control-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .el-radio-button.is-active .el-radio-button__inner{background:var(--ap-primary);color:var(--ap-on-primary);border-color:var(--ap-primary)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .ca-sync-btn__label{color:var(--ap-text)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .relevanssi-upgrade-panel :where(h2,h3,h4,summary,div,strong,span){color:var(--ap-text)!important}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .relevanssi-upgrade-panel>summary{color:var(--ap-text)!important}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .accordion-section-title :where(button,span){color:var(--ap-text)}
+html[data-ap-theme] body.ap-native-page #wpcontent #editor-one-sidebar-navigation svg :where([fill=black],[fill="#000"],[fill="#000000"]){fill:currentColor}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .woo-nav-tab-wrapper{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0;max-width:100%;padding:8px 0;border-bottom:1px solid var(--ap-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .woo-nav-tab-wrapper .nav-tab{display:inline-flex;align-items:center;padding:8px 12px;line-height:1.4;border-radius:8px;margin:0}
+@media(max-width:782px){
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .woo-nav-tab-wrapper{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .woo-nav-tab-wrapper .nav-tab{flex:0 0 auto;white-space:nowrap}
+}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .relevanssi-upgrade-panel .badge{background:var(--ap-elevated)!important;color:var(--ap-error)!important}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .relevanssi-upgrade-panel a:not(.button){color:var(--ap-primary)!important}
+html[data-ap-theme] body.ap-native-page #wpcontent:has(#editor-one-sidebar-navigation) #wpbody-content>.notice{margin-inline-start:88px!important;margin-inline-end:16px!important;width:auto!important}
+html[data-ap-theme] body.ap-enabled .swal2-popup{background:var(--ap-surface);color:var(--ap-text);border:1px solid var(--ap-border);border-radius:12px}
+html[data-ap-theme] body.ap-enabled :where(.swal2-title,.swal2-html-container,.swal2-close){color:var(--ap-text)}
+html[data-ap-theme] body.ap-enabled .swal2-confirm{background:var(--ap-primary);color:var(--ap-on-primary);border-color:var(--ap-primary)}
+html[data-ap-theme] body.ap-enabled :where(.swal2-cancel,.swal2-deny){background:var(--ap-elevated);color:var(--ap-text);border-color:var(--ap-control-border)}
+html[data-ap-theme] body.ap-enabled .wps-ic-lite-connect-popup :where(.wps-lite-connect-left,.wps-lite-connect-right,.wps-lite-form-container,.wpc-connect-illus-text,.wpc-connect-header,.wpc-connect-premium-box,.wps-ic-lite-connect-footer,.wps-ic-lite-input-field){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+html[data-ap-theme] body.ap-enabled .wps-ic-lite-connect-popup :where(h1,h2,h3,p,label){color:var(--ap-text)}
+html[data-ap-theme] body.ap-enabled .wps-ic-lite-connect-popup :where(.wps-ic-lite-claim-hint,.wps-ic-lite-connect-footer p){color:var(--ap-muted)}
+html[data-ap-theme] body.ap-enabled .swal2-popup :where(input[type=text],input[type=email],input[type=password]){background:var(--ap-elevated);color:var(--ap-text);border-color:var(--ap-control-border)}
+html[data-ap-theme] body.ap-enabled .swal2-popup :where(input,textarea)::placeholder{color:var(--ap-muted);opacity:1}
+html[data-ap-theme] body.ap-enabled .wps-ic-lite-connect-popup :where(.wps-use-lite,.wps-ic-lite-connect-footer a){color:var(--ap-primary)}
+html[data-ap-theme] body.ap-enabled .kodee-fab__inner{background:var(--ap-primary)!important;color:var(--ap-on-primary)!important}
+html[data-ap-theme] body.ap-enabled .kodee-fab :where(button,span,svg){color:var(--ap-on-primary)!important}
+@media(max-width:1023px){
+html[data-ap-theme] body.ap-enabled .kodee-fab{bottom:calc(108px + env(safe-area-inset-bottom))!important;right:12px!important;max-width:calc(100vw - 24px)}
+html[data-ap-theme] body.ap-enabled #wpcontent .fc-settings-actions.is-pinned{bottom:calc(72px + env(safe-area-inset-bottom))!important}
+html[data-ap-theme] body.ap-enabled.fc-settings-page .kodee-fab{bottom:calc(180px + env(safe-area-inset-bottom))!important}
+html[data-ap-theme] body.ap-enabled .fc-settings-content{padding-bottom:180px}
+}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .dropdown__status-item span{color:var(--ap-success)!important}
+html[data-ap-theme] body.ap-enabled .notice-dismiss{color:var(--ap-muted)!important}
+@media(max-width:782px){
+html[data-ap-theme] body.ap-native-page #wpcontent #elementor-mcp-root{width:calc(100% - 72px);max-width:calc(100% - 72px);min-width:0;margin-inline-start:72px;margin-inline-end:0;overflow-wrap:anywhere}
+html[data-ap-theme] body.ap-native-page #wpcontent #elementor-mcp-root .MuiButton-root{white-space:normal;max-width:100%;text-align:center}
+}
+@media(max-width:1023px){
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .mailmint-header .header-inner{flex-wrap:wrap;gap:12px;min-width:0;max-width:100%}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .mailmint-header .header-nav{order:3;flex:1 0 100%;min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:thin}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .mailmint-header .nav-list{flex-wrap:nowrap;width:max-content;min-width:100%;max-width:none}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .mailmint-header .header-actions{margin-inline-start:auto;flex-wrap:wrap;max-width:100%}
+}
+@media(max-width:782px){
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(#menu-management-liquid,#menu-management,#update-nav-menu,.menu-edit,#menu-to-edit){min-width:0;max-width:100%;width:100%}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.menu-item,.menu-item-bar,.menu-item-handle,.menu-item-settings){min-width:0;max-width:100%;width:auto;overflow-wrap:anywhere}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .major-publishing-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .major-publishing-actions input{max-width:100%}
+}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content :where(.steps-item-substep__card-status-text,.steps-item-substep__card-status-button svg){color:var(--ap-success)}
+@media(max-width:782px){
+html[data-ap-theme] body.ap-native-page #wpcontent #elementor-mcp-root{padding-inline:8px}
+html[data-ap-theme] body.ap-native-page #wpcontent #elementor-mcp-root :where(.MuiBox-root,.MuiContainer-root){padding-inline:8px}
+html[data-ap-theme] body.ap-native-page #wpcontent #elementor-mcp-root h1{font-size:28px}
+}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .mintmrm{background:var(--ap-bg);color:var(--ap-text)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .mailmint-header .header-actions button{background:var(--ap-elevated);color:var(--ap-text);border-color:var(--ap-control-border)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .mailmint-header .header-actions .upgrade-btn{background:var(--ap-primary);color:var(--ap-on-primary)}
+@media(max-width:782px){
+html[data-ap-theme] body.ap-native-page #wpcontent #elementor-mcp-root{padding-inline:0}
+html[data-ap-theme] body.ap-native-page #wpcontent #elementor-mcp-root .MuiContainer-root{padding-inline:0}
+html[data-ap-theme] body.ap-native-page #wpcontent #elementor-mcp-root h3{font-size:26px}
+}

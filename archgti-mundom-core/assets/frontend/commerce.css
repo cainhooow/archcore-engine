@@ -1,0 +1,759 @@
+/* ArchCore — vitrine Mundo Masculino. Identidade do Experimento 1 (escuro + azul elétrico + logo branco)
+   com a geometria do protótipo v3 (cantos grandes, pílulas, vidro). Tudo por tokens --ac-*; sem verde. */
+@font-face{font-family:Outfit;src:url(../fonts/outfit-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans";src:url(../fonts/plus-jakarta-sans-latin-wght-normal.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{--ac-ease:cubic-bezier(.2,.8,.2,1);--ac-max:1320px;--ac-gutter:clamp(16px,4vw,48px);--ac-hdr:132px}
+body.archcore{margin:0;background:var(--ac-bg,#07090d);color:var(--ac-text,#f3f5f9);font:400 15px/1.6 var(--ac-font-body,"Plus Jakarta Sans",system-ui,sans-serif);-webkit-font-smoothing:antialiased;overflow-x:clip}
+body.archcore *,body.archcore *::before,body.archcore *::after{box-sizing:border-box}
+:where(body.archcore) a{color:inherit}:where(body.archcore) img{max-width:100%;height:auto}
+:where(body.archcore) :is(h1,h2,h3,h4){font-family:var(--ac-font-head,Outfit,sans-serif);letter-spacing:-.02em;line-height:1.1;color:var(--ac-text,#f3f5f9)}
+.archcore .screen-reader-text{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ac-skip{position:absolute;left:-999px;top:8px;z-index:99;background:#fff;color:#000;padding:10px 16px;border-radius:999px}.ac-skip:focus{left:8px}
+.ac-wrap{width:100%;max-width:var(--ac-max);margin-inline:auto;padding-inline:var(--ac-gutter)}
+.ac-site-main{display:block;min-height:50vh;padding-bottom:clamp(56px,8vw,96px)}
+.ac-i{flex:none;display:block}
+.ac-eyebrow{display:inline-flex;align-items:center;gap:10px;margin:0;font:700 12px/1 var(--ac-font-body);letter-spacing:.16em;text-transform:uppercase;color:var(--ac-accent2,#7ea8ff)}
+.ac-eyebrow::before{content:"";width:24px;height:2px;border-radius:2px;background:currentColor}
+.ac-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--ac-accent2,#7ea8ff)!important;font-weight:600;text-decoration:none;font-size:14px}.ac-link:hover .ac-i{transform:translateX(3px)}.ac-link .ac-i{transition:transform .25s var(--ac-ease)}
+.ac-iconbtn{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--ac-line,#232a37);background:transparent;color:inherit;cursor:pointer;text-decoration:none}
+.ac-iconbtn:hover{border-color:var(--ac-text)}
+.ac-empty{color:var(--ac-muted,#9aa3b4);margin:8px 0}
+
+/* faixa do topo */
+.ac-announce{overflow:hidden;background:linear-gradient(90deg,var(--ac-announce-a,#0a1a3f),var(--ac-announce-b,#0d2a6b) 50%,var(--ac-announce-a,#0a1a3f));color:var(--ac-announce-text,#dfe7ff);font-size:13px;border-bottom:1px solid var(--ac-announce-line,rgba(126,168,255,.18))}
+.ac-announce ul{list-style:none;margin:0 auto;display:flex;justify-content:center;gap:clamp(16px,3vw,44px);min-height:38px;align-items:center;flex-wrap:nowrap;overflow:hidden}
+.ac-announce .ac-dup{display:none}.ac-announce li{display:flex;align-items:center;gap:7px;white-space:nowrap}.ac-announce b{color:var(--ac-accent2,#7ea8ff);font-weight:700}
+@media(max-width:900px){.ac-announce .ac-dup{display:flex}.ac-announce ul{max-width:none;margin:0;justify-content:flex-start;animation:ac-marq 22s linear infinite;width:max-content;padding-inline:16px;gap:32px}}
+@keyframes ac-marq{to{transform:translateX(-50%)}}
+
+/* cabeçalho */
+.ac-hdr{background:rgba(7,9,13,.86);backdrop-filter:saturate(1.4) blur(16px);-webkit-backdrop-filter:saturate(1.4) blur(16px);border-bottom:1px solid var(--ac-line,#232a37);z-index:40;position:relative}
+.ac-hdr[data-sticky="1"]{position:sticky;top:0}
+.ac-site-header{position:sticky;top:-38px;z-index:60}
+.ac-hdr__bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(16px,3vw,40px);min-height:76px}
+.ac-hdr__burger{display:none}
+.ac-hdr__logo{display:flex;align-items:center;text-decoration:none}.ac-hdr .ac-hdr__logoimg{height:46px;width:auto;display:block}.ac-hdr__logotxt{font:800 20px var(--ac-font-head)}
+.ac-hdr__actions{display:flex;align-items:center;gap:6px}
+.ac-hdr__act{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;min-width:44px;padding:0 12px;border-radius:999px;border:0;background:transparent;color:var(--ac-text);font:500 14px var(--ac-font-body);text-decoration:none;cursor:pointer;transition:background .2s}
+.ac-hdr__act:hover{background:var(--ac-surface2,#151922)}
+.ac-count{position:absolute;top:4px;left:26px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--ac-accent-fill,#356fe5);color:#fff;font:700 11px/18px var(--ac-font-body);text-align:center}
+.ac-count[hidden]{display:none}
+.ac-nav{border-top:1px solid var(--ac-line,#232a37)}
+.ac-nav__list{list-style:none;margin:0;padding:0;display:flex;justify-content:center;gap:4px}
+.ac-nav__list>li{position:relative}
+.ac-nav__list a{display:flex;align-items:center;gap:4px;padding:13px 16px;font:600 14px var(--ac-font-body);text-decoration:none;color:var(--ac-text);opacity:.88;border-radius:999px}
+.ac-nav__list a:hover,.ac-nav__list .current-menu-item>a{opacity:1;color:#fff}
+.ac-nav__list>li.menu-item-has-children>a::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg) translateY(-2px);margin-left:4px;opacity:.6}
+.ac-nav__list .ac-hot>a,.ac-mmenu .ac-hot>a{color:var(--ac-sale,#ff5a5f)!important;opacity:1}
+.ac-nav__list .sub-menu{list-style:none;position:absolute;left:0;top:100%;min-width:220px;margin:0;padding:8px;background:var(--ac-surface2,#151922);border:1px solid var(--ac-line);border-radius:18px;box-shadow:0 24px 48px -16px rgba(0,0,0,.7);opacity:0;visibility:hidden;transform:translateY(6px);transition:.2s var(--ac-ease);z-index:5}
+.ac-nav__list li:hover>.sub-menu,.ac-nav__list li:focus-within>.sub-menu{opacity:1;visibility:visible;transform:none}
+.ac-nav__list .sub-menu a{padding:10px 14px;border-radius:12px}.ac-nav__list .sub-menu a:hover{background:rgba(255,255,255,.06)}
+
+/* busca instantânea */
+.ac-search{position:relative;display:flex;align-items:center;max-width:640px;width:100%;justify-self:center;margin:0}
+.ac-search>.ac-i{position:absolute;left:18px;color:var(--ac-muted)}
+.ac-search input[type=search]{width:100%;height:48px;padding:0 20px 0 48px;border-radius:999px;border:1px solid var(--ac-line,#232a37);background:var(--ac-surface,#0e1117);color:var(--ac-text);font:400 14px var(--ac-font-body);outline:0;transition:border-color .2s,box-shadow .2s}
+.ac-search input[type=search]::placeholder{color:var(--ac-muted)}
+.ac-search input[type=search]:focus{border-color:var(--ac-accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--ac-accent) 25%,transparent)}
+.ac-search__out{position:absolute;top:calc(100% + 10px);left:0;right:0;background:var(--ac-surface2,#151922);border:1px solid var(--ac-line);border-radius:22px;padding:8px;box-shadow:0 30px 60px -20px rgba(0,0,0,.8);z-index:60;max-height:70vh;overflow:auto}
+.ac-search__out a{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:8px;border-radius:14px;text-decoration:none}
+.ac-search__out a:hover,.ac-search__out a[aria-selected=true]{background:rgba(255,255,255,.06)}
+.ac-search__out img{width:52px;height:64px;object-fit:cover;border-radius:10px;background:var(--ac-paper)}
+.ac-search__out strong{font-weight:600;font-size:14px}.ac-search__out small{color:var(--ac-muted);font-size:13px}
+.ac-search__out .ac-search__all{display:block;text-align:center;padding:10px;color:var(--ac-accent2);font-weight:600;text-decoration:none}
+
+/* hero */
+.ac-hero{position:relative;overflow:hidden;background:radial-gradient(1200px 600px at 75% 40%,rgba(var(--ac-accent-rgb,59,123,255),.22),transparent 60%),var(--ac-ink,#0b0d12);isolation:isolate;border-bottom:1px solid var(--ac-line)}
+.ac-hero__bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;z-index:-1}
+.ac-hero__in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;gap:24px;min-height:clamp(520px,64vh,640px)}
+.ac-hero__copy{display:flex;flex-direction:column;gap:22px;padding-block:56px;position:relative;z-index:2}
+.ac-hero__title{margin:0;font:800 clamp(42px,5.4vw,78px)/1 var(--ac-font-head)!important;letter-spacing:-.035em!important}
+.ac-hero__title em{font-style:normal;color:var(--ac-accent,#3b7bff);background:linear-gradient(90deg,var(--ac-accent,#3b7bff),var(--ac-accent2,#7ea8ff));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.ac-hero__text{margin:0;max-width:520px;color:#c7cdd9;font-size:17px;line-height:1.65}
+.ac-hero__ctas{display:flex;flex-wrap:wrap;gap:12px}
+.ac-hero__trust{list-style:none;display:flex;flex-wrap:wrap;gap:8px 20px;margin:4px 0 0;padding:0;color:var(--ac-muted);font-size:13px}.ac-hero__trust li{display:flex;align-items:center;gap:6px}.ac-hero__trust .ac-i{color:var(--ac-accent2)}
+.ac-hero__art{position:absolute;top:0;bottom:0;right:0;width:min(60vw,1180px);z-index:0;pointer-events:none}
+/* 1.2.0-alpha.15: no desktop o degradê inferior cobre o hero inteiro; antes só a caixa da arte (x≥40vw) escurecia e formava a emenda vertical. */
+.ac-hero::after{content:"";position:absolute;inset:auto 0 0 0;height:24%;background:linear-gradient(0deg,var(--ac-ink,#0b0d12),transparent);pointer-events:none;z-index:1}
+/* Keep the hero's ink canvas readable across theme changes. */
+html[data-ag-theme="light"] .ac-hero__copy{
+  --ac-text:var(--ac-paper);
+  color:var(--ac-paper);
+  --ac-muted:var(--ac-paper);
+  --ac-accent:color-mix(in srgb,var(--ac-accent-fill) 35%,white);
+  --ac-accent2:color-mix(in srgb,var(--ac-accent-fill) 20%,white);
+}
+/* 1.2.0-alpha.35: o cabeçalho também é um canvas de tinta fixa (fundo rgba(7,9,13,.86)); no tema claro os controles que ficam direto sobre ele usam o papel, como o hero. Busca e submenus têm superfície própria e seguem o tema. */
+html[data-ag-theme="light"] :is(.ac-hdr__act,.ac-hdr__burger,.ac-nav__list>li>a){--ac-text:var(--ac-paper);--ac-muted:var(--ac-paper);color:var(--ac-paper)}
+@media(max-width:900px){.ac-hero::after{content:none}}
+.ac-hero__art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 22%;-webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.35) 14%,#000 38%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.35) 14%,#000 38%)}
+.ac-coupon{display:inline-flex;flex-wrap:wrap;align-items:center;gap:10px;align-self:flex-start;padding:10px 12px 10px 16px;border:1px dashed rgba(var(--ac-accent2-rgb,126,168,255),.5);border-radius:16px;background:rgba(var(--ac-accent-rgb,59,123,255),.08);font-size:13px}
+.ac-coupon span{font-weight:700}.ac-coupon button{display:inline-flex;gap:8px;align-items:center;border:0;background:transparent;color:var(--ac-muted);cursor:pointer;font:inherit}
+.ac-coupon strong{padding:5px 10px;border-radius:8px;background:#0d2a6b;color:#dfe7ff;letter-spacing:.06em}.ac-coupon em{font-style:normal;color:var(--ac-accent2);text-decoration:underline}
+
+/* título de seção */
+.ac-shead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.ac-shead__t{margin:0;font:700 clamp(26px,3vw,38px)/1.1 var(--ac-font-head)!important}
+.ac-shead p{margin:6px 0 0;color:var(--ac-muted)}
+
+/* categorias */
+.ac-tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));gap:14px}
+.ac-tile{position:relative;display:block;aspect-ratio:3/4;border-radius:var(--ac-r-lg,24px);overflow:hidden;background:var(--ac-surface2,#141a24);text-decoration:none;isolation:isolate;border:1px solid var(--ac-line)}
+.ac-tile__img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ac-ease)}
+.ac-tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(5,7,12,.88));z-index:0}
+.ac-tile:hover .ac-tile__img{transform:scale(1.06)}
+.ac-tile__txt{position:absolute;left:16px;right:16px;bottom:14px;z-index:1;display:flex;flex-direction:column;gap:2px;color:#fff}
+.ac-tile__txt strong{font:700 19px/1.15 var(--ac-font-head)}.ac-tile__txt small{font-size:12px;color:#c9cfdb}
+.ac-tile.is-hot .ac-tile__txt strong{color:var(--ac-sale,#ff5a5f)}
+
+/* vitrine + chips */
+.ac-showcase{display:flex;flex-direction:column;gap:20px}
+.ac-chips{display:flex;gap:8px;flex-wrap:wrap}
+.ac-chips button,.ac-sizes button{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--ac-line,#232a37);background:var(--ac-surface,#0e1117);color:var(--ac-text);font:600 13px var(--ac-font-body);cursor:pointer;transition:.2s var(--ac-ease)}
+.ac-chips button span{font-weight:500;color:var(--ac-muted);font-size:12px}
+.ac-chips button:hover{border-color:var(--ac-muted)}
+.ac-chips button[aria-pressed=true]{background:var(--ac-text);color:var(--ac-ink);border-color:var(--ac-text)}.ac-chips button[aria-pressed=true] span{color:#555}
+.ac-products{display:grid;grid-template-columns:repeat(var(--c,4),minmax(0,1fr));gap:18px}
+.ac-products[data-cols="2"]{--c:2}.ac-products[data-cols="3"]{--c:3}.ac-products[data-cols="5"]{--c:5}
+
+/* card */
+.ac-card{position:relative;display:flex;flex-direction:column;background:var(--ac-surface,#0e1117);border:1px solid var(--ac-line,#232a37);border-radius:var(--ac-r-lg,24px);overflow:hidden;transition:transform .35s var(--ac-ease),border-color .35s,box-shadow .35s}
+.ac-card:hover{transform:translateY(-4px);border-color:#2f3a4f;box-shadow:0 24px 50px -24px rgba(0,0,0,.9)}
+.ac-card[hidden]{display:none}
+.ac-card__media{position:relative;aspect-ratio:4/5;background:var(--ac-paper,#e9eaec);overflow:hidden}
+.ac-card__media>a{display:block;height:100%}
+.ac-card__img{width:100%;height:100%!important;object-fit:cover;transition:transform .7s var(--ac-ease)}
+.ac-card:hover .ac-card__img{transform:scale(1.05)}
+.ac-badge{position:absolute;top:12px;left:12px;z-index:2;padding:5px 10px;border-radius:999px;font:700 12px/1 var(--ac-font-body);color:#fff}
+.ac-badge--sale{background:var(--ac-sale,#ff5a5f)}.ac-badge--new{background:var(--ac-accent,#3b7bff)}
+.ac-card__wish{position:absolute;top:10px;right:10px;z-index:2}
+.ac-card__wish .agw{margin:0}.ac-card__wish .agw p{position:absolute;right:0;top:44px;margin:0;white-space:nowrap;font-size:11px;background:#000;color:#fff;border-radius:8px;padding:0 6px}.ac-card__wish .agw p:empty{display:none}
+.ac-card__wish [data-agw-add]{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:transparent;font-size:0;cursor:pointer;position:relative;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.ac-card__wish [data-agw-add]::before{content:"";position:absolute;inset:0;margin:auto;width:18px;height:18px;background:#111;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M12 20s-7-4.4-9-9.1C1.7 7.6 3.9 4 7.4 4c2 0 3.4 1.1 4.6 2.7C13.2 5.1 14.6 4 16.6 4c3.5 0 5.7 3.6 4.4 6.9C19 15.6 12 20 12 20z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M12 20s-7-4.4-9-9.1C1.7 7.6 3.9 4 7.4 4c2 0 3.4 1.1 4.6 2.7C13.2 5.1 14.6 4 16.6 4c3.5 0 5.7 3.6 4.4 6.9C19 15.6 12 20 12 20z'/%3E%3C/svg%3E") center/contain no-repeat}
+.ac-card__wish [data-agw-add][aria-pressed=true]::before,.ac-card__wish [data-agw-add].is-saved::before{background:var(--ac-sale)}
+.ac-card__qv{position:absolute;left:12px;right:12px;bottom:12px;z-index:2;display:flex;align-items:center;justify-content:center;gap:8px;height:40px;border-radius:999px;border:0;background:rgba(10,12,18,.78);backdrop-filter:blur(10px);color:#fff;font:600 13px var(--ac-font-body);cursor:pointer;opacity:0;transform:translateY(8px);transition:.3s var(--ac-ease)}
+.ac-card:hover .ac-card__qv,.ac-card__qv:focus-visible{opacity:1;transform:none}
+@media(hover:none){.ac-card__qv{opacity:1;transform:none;left:auto;width:40px;padding:0}.ac-card__qv span{display:none}}
+.ac-card__body{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px;flex:1}
+.ac-card__cat{font:700 11px var(--ac-font-body);letter-spacing:.12em;text-transform:uppercase;color:var(--ac-muted)}
+.ac-card__title{margin:0;font:600 15px/1.3 var(--ac-font-body)!important;letter-spacing:0!important}.ac-card__title a{text-decoration:none}
+.ac-card__price{font:700 18px var(--ac-font-head);display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.ac-card__price del{order:2;font:500 13px var(--ac-font-body);color:var(--ac-muted)}.ac-card__price ins{text-decoration:none}
+.ac-card__price .screen-reader-text{position:absolute}
+.ac-card__note{font-size:12px;color:var(--ac-muted)}
+.ac-sizes{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
+.ac-sizes button{height:32px;min-width:38px;padding:0 10px;font-size:12px;background:transparent}
+.ac-sizes button[aria-checked=true]{background:var(--ac-text);color:var(--ac-ink);border-color:var(--ac-text)}
+.ac-sizes.is-need button{border-color:var(--ac-sale);animation:ac-shake .35s}
+@keyframes ac-shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.ac-add{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;border-radius:999px;border:0;background:var(--ac-text,#f3f5f9);color:var(--ac-ink,#0b0d12);font:700 14px var(--ac-font-body);cursor:pointer;text-decoration:none;transition:.25s var(--ac-ease)}
+.ac-add:hover{background:var(--ac-accent-fill,#356fe5);color:#fff}.ac-add.is-busy{opacity:.6;pointer-events:none}.ac-add.is-done{background:var(--ac-accent-fill,#356fe5);color:#fff}
+.ac-add--ghost{background:transparent;color:var(--ac-text);border:1px solid var(--ac-line)}
+
+/* Compre o look */
+.ac-look{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);background:var(--ac-surface);border:1px solid var(--ac-line);border-radius:var(--ac-r-xl,32px);overflow:hidden;min-height:400px}
+.ac-look__art{position:relative;background:var(--ac-paper) var(--ac-cem-l-img,none) center/cover}
+.ac-look__photo{width:100%;height:100%;object-fit:cover}
+.ac-look__collage{position:absolute;inset:0}
+.ac-look__pic{position:absolute;border-radius:18px;box-shadow:0 20px 40px -18px rgba(0,0,0,.55);object-fit:cover;aspect-ratio:4/5}
+.ac-look__pic--1{left:6%;top:6%;width:60%}.ac-look__pic--2{right:5%;bottom:6%;width:52%}.ac-look__pic--3{left:10%;bottom:5%;width:30%}
+.ac-look__panel{display:flex;flex-direction:column;gap:14px;padding:clamp(20px,3vw,32px)}
+.ac-look.is-dark .ac-look__panel{background:var(--ac-surface2)}
+.ac-look__t{margin:0;font:700 26px var(--ac-font-head)!important}
+.ac-look__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.ac-look__row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid var(--ac-line);transition:opacity .2s}
+.ac-look__row.is-off{opacity:.45}
+.ac-look__name{display:flex;flex-direction:column;font-size:14px;min-width:0}.ac-look__name a{font-weight:600;text-decoration:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}.ac-look__name span{font-size:13px;color:var(--ac-muted)}.ac-look__name del{opacity:.7}.ac-look__name ins{text-decoration:none}
+.ac-look__row select{height:36px;border-radius:999px;border:1px solid var(--ac-line);background:var(--ac-bg);color:var(--ac-text);padding:0 12px;font:600 13px var(--ac-font-body)}
+.ac-look__one{font-size:12px;color:var(--ac-muted);padding:0 8px}
+.ac-look__foot{display:flex;justify-content:space-between;align-items:baseline;margin-top:auto;padding-top:8px;border-top:1px dashed var(--ac-line)}.ac-look__foot span{color:var(--ac-muted);font-size:13px}.ac-look__foot strong{font:800 26px var(--ac-font-head)}
+.ac-switch{position:relative;display:inline-block;width:42px;height:24px;flex:none}.ac-switch input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer;z-index:1}
+.ac-switch span[aria-hidden]{position:absolute;inset:0;border-radius:999px;background:#2b3240;transition:.2s}.ac-switch span[aria-hidden]::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.25s var(--ac-ease)}
+.ac-switch input:checked+span{background:var(--ac-accent)}.ac-switch input:checked+span::after{transform:translateX(18px)}.ac-switch input:focus-visible+span{outline:2px solid var(--ac-accent2);outline-offset:2px}
+
+/* grade com um único filho ocupa a linha (ex.: serviço dono desligado) */
+.ac-grid>:only-child{grid-column:1/-1}
+/* vantagens */
+.ac-benefit{display:flex;gap:14px;align-items:flex-start;padding:20px;border-radius:var(--ac-r-lg,24px);background:var(--ac-surface);border:1px solid var(--ac-line);height:100%}
+.ac-benefit__i{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:rgba(var(--ac-accent-rgb,59,123,255),.14);color:var(--ac-accent2);flex:none}
+.ac-benefit strong{display:block;font:700 16px var(--ac-font-head)}.ac-benefit p{margin:4px 0 0;color:var(--ac-muted);font-size:13px;line-height:1.5}
+
+/* lojas */
+.ac-store{position:relative;min-height:360px;border-radius:var(--ac-r-xl,32px);overflow:hidden;display:flex;align-items:flex-end;background:var(--ac-surface2);isolation:isolate;border:1px solid var(--ac-line)}
+.ac-store__img{position:absolute;inset:0;width:100%;height:100%!important;object-fit:cover;z-index:-2;transition:transform .8s var(--ac-ease)}.ac-store:hover .ac-store__img{transform:scale(1.04)}
+.ac-store::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,12,.1) 20%,rgba(5,7,12,.92) 85%);z-index:-1}
+.ac-store__in{padding:clamp(20px,3vw,32px);display:flex;flex-direction:column;gap:6px;width:100%}
+.ac-store h3{margin:4px 0 6px;font:700 28px var(--ac-font-head)!important;color:#fff}
+.ac-store__l{display:flex;gap:8px;align-items:center;margin:0;color:#d5dbe6;font-size:14px}
+.ac-store__st{font-size:13px;color:#c7cdd9}.ac-store__st *{margin:0}
+.ac-store__btns{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+
+/* inscrição + instagram */
+.ac-signup{position:relative;border-radius:var(--ac-r-xl,32px);overflow:hidden;background:radial-gradient(600px 300px at 90% 0%,rgba(var(--ac-accent-rgb,59,123,255),.35),transparent 70%),#111521;border:1px solid var(--ac-line);isolation:isolate;height:100%}
+.ac-signup__bg{position:absolute;inset:0;width:100%;height:100%!important;object-fit:cover;opacity:.18;z-index:-1;mix-blend-mode:screen}
+.ac-signup__in{height:100%;box-sizing:border-box;padding:clamp(24px,4vw,44px);display:flex;flex-direction:column;justify-content:center;gap:12px}
+.archcore .ac-signup .agme-signup,.archcore .ac-signup form{width:100%;max-width:none!important;margin-top:12px}.archcore .ac-signup .agme-signup input[type=email]{width:100%;box-sizing:border-box}
+.archcore .ac-signup .agme-signup-check{align-items:center}
+.ac-signup h2{margin:0;font:800 clamp(28px,3vw,40px)/1.05 var(--ac-font-head)!important}.ac-signup p{margin:0;color:#c7cdd9}
+.archcore .agme-signup{display:grid;gap:12px;margin-top:8px}
+.archcore .agme-signup-field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ac-muted)}
+.archcore .agme-signup input[type=email]{height:52px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.35);color:#fff;padding:0 20px;font:400 15px var(--ac-font-body)}
+.archcore .agme-signup-check{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#c7cdd9}.archcore .agme-signup-check input{accent-color:var(--ac-accent);width:18px;height:18px;margin-top:1px}
+.archcore .agme-signup button{height:52px;border-radius:999px;border:0;background:#fff;color:#0b0d12;font:700 15px var(--ac-font-body);cursor:pointer}.archcore .agme-signup button:hover{background:var(--ac-accent-fill,#356fe5);color:#fff}
+.archcore .agme-signup-trap{position:absolute;left:-9999px}
+.ac-social{border-radius:var(--ac-r-xl,32px);background:var(--ac-surface);border:1px solid var(--ac-line);padding:clamp(20px,3vw,28px);display:flex;flex-direction:column;gap:16px;height:100%}
+.ac-social__head{display:flex;justify-content:space-between;gap:12px;align-items:center}.ac-social__head strong{font:700 17px var(--ac-font-head)}.ac-social__head p{margin:2px 0 0;color:var(--ac-muted);font-size:13px}
+.ac-social__links{display:flex;gap:8px}
+.ac-social__grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ac-social__grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;display:block}
+
+/* rodapé */
+.ac-ft{background:#05070b;border-top:1px solid var(--ac-line);padding:clamp(44px,6vw,72px) 0 28px;color:#c7cdd9;font-size:14px}
+.ac-ft__grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr);gap:32px}.ac-ft__grid>*{min-width:0}.ac-ft__list a{overflow-wrap:anywhere}
+.ac-ft h2{margin:0 0 14px;font:700 12px var(--ac-font-body)!important;letter-spacing:.14em!important;text-transform:uppercase;color:var(--ac-muted)!important}
+.ac-ft .ac-ft__logo{height:52px;width:auto}.ac-ft__brand p{max-width:320px;margin:14px 0 0;line-height:1.6}
+.ac-ft__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}.ac-ft__list a{text-decoration:none}.ac-ft__list a:hover{color:#fff}
+.ac-ft__pay{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.ac-ft__pay li{width:54px;height:36px;border-radius:8px;background:#fff;display:grid;place-items:center;padding:4px;overflow:hidden}.ac-ft__pay img{max-height:28px;width:auto;object-fit:contain}
+.ac-ft__note{margin:12px 0 0;font-size:13px;color:var(--ac-muted)}
+.ac-ft__base{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:40px;padding-top:20px;border-top:1px solid var(--ac-line);font-size:12px;color:var(--ac-muted)}
+.ac-signature{margin:14px 0 0;font-size:12px;color:var(--ac-muted)}.ac-signature a{color:#c7cdd9}
+
+/* WhatsApp flutuante (sem verde: identidade azul) + barra móvel */
+.ac-wafloat{position:fixed;right:20px;bottom:24px;z-index:45;display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 20px 0 16px;border-radius:999px;background:var(--ac-accent-fill,#356fe5);color:#fff!important;text-decoration:none;font:700 14px var(--ac-font-body);box-shadow:0 14px 34px -10px color-mix(in srgb,var(--ac-accent) 80%,transparent);transition:transform .25s var(--ac-ease)}
+.ac-wafloat:hover{transform:translateY(-2px)}
+.ac-mnav{display:none}
+
+/* gavetas (sacola, menu, visualização rápida) */
+.ac-sheet{position:fixed;top:0;bottom:0;z-index:80;width:min(440px,100vw);background:var(--ac-surface,#0e1117);color:var(--ac-text);border-left:1px solid var(--ac-line);display:flex;flex-direction:column;box-shadow:-30px 0 60px -20px rgba(0,0,0,.8);transition:transform .38s var(--ac-ease)}
+.ac-sheet--right{right:0}.ac-sheet--left{left:0;border-left:0;border-right:1px solid var(--ac-line)}.ac-sheet--wide{width:min(860px,100vw)}
+.ac-sheet[hidden]{display:flex!important;visibility:hidden;transform:translateX(105%)}.ac-sheet--left[hidden]{transform:translateX(-105%)}
+.ac-sheet__head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--ac-line)}.ac-sheet__head h2{margin:0;font:700 20px var(--ac-font-head)!important}
+.ac-scrim{position:fixed;inset:0;z-index:79;background:rgba(2,3,6,.6);backdrop-filter:blur(3px);transition:opacity .3s}.ac-scrim[hidden]{display:block!important;opacity:0;pointer-events:none}
+.ac-bag__list{flex:1;overflow:auto;padding:12px 20px;display:flex;flex-direction:column;gap:12px}
+.ac-bag__item{display:grid;grid-template-columns:76px 1fr auto;gap:12px;padding:10px;border-radius:18px;background:rgba(255,255,255,.03);border:1px solid var(--ac-line)}
+.ac-bag__item img{width:76px;height:95px;object-fit:cover;border-radius:12px;background:var(--ac-paper)}
+.ac-bag__item h3{margin:0;font:600 14px/1.3 var(--ac-font-body)!important;letter-spacing:0!important}.ac-bag__item h3 a{text-decoration:none}.ac-bag__meta{font-size:12px;color:var(--ac-muted);margin:2px 0 8px}
+.ac-qty{display:inline-flex;align-items:center;border:1px solid var(--ac-line);border-radius:999px;height:34px}.ac-qty button{width:32px;height:32px;border:0;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer}.ac-qty span{min-width:24px;text-align:center;font-weight:700;font-size:13px}
+.ac-bag__right{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between}.ac-bag__right strong{font:700 15px var(--ac-font-head)}
+.ac-bag__rm{border:0;background:transparent;color:var(--ac-muted);cursor:pointer;padding:4px}.ac-bag__rm:hover{color:var(--ac-sale)}
+.ac-bag__foot{padding:16px 20px 20px;border-top:1px solid var(--ac-line);display:flex;flex-direction:column;gap:10px;background:var(--ac-surface2)}
+.ac-bag__row{display:flex;justify-content:space-between;align-items:baseline}.ac-bag__row strong{font:800 22px var(--ac-font-head)}.ac-bag__hint{margin:0;font-size:12px;color:var(--ac-muted)}
+.ac-bag__empty{text-align:center;padding:40px 10px;display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--ac-muted)}.ac-bag__empty .ac-i{width:44px;height:44px;opacity:.5}
+.ac-mmenu{flex:1;overflow:auto;padding:12px}.ac-mmenu__list,.ac-mmenu .sub-menu{list-style:none;margin:0;padding:0}
+.ac-mmenu a{display:block;padding:14px 12px;border-radius:14px;font:600 17px var(--ac-font-head);text-decoration:none;border-bottom:1px solid var(--ac-line)}.ac-mmenu .sub-menu a{font:500 15px var(--ac-font-body);padding:10px 12px 10px 24px;border:0;color:var(--ac-muted)}
+.ac-mmenu__foot{padding:16px;border-top:1px solid var(--ac-line)}
+.ac-qv__body{flex:1;overflow:auto;padding:20px}
+.ac-qv{display:grid;grid-template-columns:1.05fr 1fr;gap:24px}.ac-qv__gallery{display:grid;gap:10px}.ac-qv__img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:20px;background:var(--ac-paper)}
+.ac-qv__info{overflow:visible!important;border:0!important;background:transparent!important;transform:none!important;box-shadow:none!important}.ac-qv__info .ac-card__body{padding:0;gap:10px}.ac-qv__info .ac-card__title{font:700 24px/1.15 var(--ac-font-head)!important}.ac-qv__info .ac-card__price{font-size:24px}
+.ac-qv__desc{color:var(--ac-muted);font-size:14px;line-height:1.6;margin:4px 0}.ac-qv__info .ac-sizes button{height:40px;min-width:48px;font-size:14px}.ac-qv__info .ac-add{height:52px;margin-top:6px}
+.ac-qv__info{position:sticky;top:0;align-self:start}
+.ac-toast{position:fixed;left:50%;bottom:96px;z-index:90;transform:translateX(-50%);background:#fff;color:#0b0d12;padding:12px 20px;border-radius:999px;font:600 14px var(--ac-font-body);box-shadow:0 20px 40px -10px rgba(0,0,0,.6);display:flex;gap:8px;align-items:center}.ac-toast[hidden]{display:none}
+body.ac-lock{overflow:hidden}body.ac-lock .ac-wafloat,body.ac-lock .ac-mnav{opacity:0;pointer-events:none}
+
+/* topo de página, catálogo, erros */
+.ac-phero{padding:clamp(28px,4vw,52px) 0 clamp(20px,3vw,32px);background:radial-gradient(800px 260px at 85% 0%,rgba(var(--ac-accent-rgb,59,123,255),.16),transparent 70%);border-bottom:1px solid var(--ac-line);margin-bottom:clamp(24px,3vw,40px)}
+.ac-phero h1{margin:8px 0 0;font:800 clamp(30px,4vw,52px)/1.05 var(--ac-font-head)!important}.ac-phero p{margin:10px 0 0;color:var(--ac-muted);max-width:680px}
+.ac-phero[data-width=narrow] .ac-wrap{max-width:calc(820px + 2 * var(--ac-gutter))}
+.ac-crumbs{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--ac-muted);margin-bottom:10px}.ac-crumbs a{text-decoration:none}.ac-crumbs a:hover{color:#fff}
+.ac-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;color:var(--ac-muted);font-size:14px}.ac-toolbar p{margin:0}.ac-toolbar form{margin:0}
+.archcore select.orderby,.archcore .woocommerce-ordering select{height:42px;border-radius:999px;border:1px solid var(--ac-line);background:var(--ac-surface);color:var(--ac-text);padding:0 36px 0 16px;font:600 13px var(--ac-font-body)}
+.archcore .navigation.pagination{margin-top:32px}.archcore .nav-links{display:flex;gap:8px;justify-content:center}.archcore .page-numbers{display:grid;place-items:center;min-width:44px;height:44px;border-radius:999px;border:1px solid var(--ac-line);text-decoration:none}.archcore .page-numbers.current{background:var(--ac-text);color:var(--ac-ink)}
+.ac-error{text-align:center;padding:clamp(40px,8vw,96px) 0 16px;display:flex;flex-direction:column;align-items:center;gap:14px;background:radial-gradient(500px 260px at 50% 30%,rgba(var(--ac-accent-rgb,59,123,255),.22),transparent 70%)}
+.ac-error__code{margin:0;font:800 clamp(90px,16vw,180px)/.9 var(--ac-font-head);letter-spacing:-.05em;background:linear-gradient(180deg,#fff,rgba(var(--ac-accent2-rgb,126,168,255),.3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ac-error p{color:var(--ac-muted);max-width:460px;margin:0}
+.ac-page{font-size:16px;line-height:1.8;color:#d5dbe6;text-align:left}.ac-page>*:first-child{margin-top:0}.ac-page h2,.ac-page h3{margin:1.6em 0 .5em}.ac-page a{color:var(--ac-accent2)}
+.ac-post{padding:20px;border:1px solid var(--ac-line);border-radius:20px;background:var(--ac-surface)}
+
+/* WooCommerce nativo dentro do ArchCore (formulários, carrinho, checkout, conta, produto) */
+.archcore .woocommerce{color:var(--ac-text)}
+.archcore .woocommerce-notices-wrapper:empty{display:none}
+.archcore .woocommerce-message,.archcore .woocommerce-info,.archcore .woocommerce-error,.archcore .woocommerce-noreviews,.archcore .cart-empty{list-style:none;margin:0 0 20px;padding:14px 18px;border-radius:16px;background:var(--ac-surface2)!important;border:1px solid var(--ac-line)!important;color:var(--ac-text)!important;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.archcore .woocommerce-error{border-color:color-mix(in srgb,var(--ac-sale) 50%,var(--ac-line))}.archcore .woocommerce-message{border-color:color-mix(in srgb,var(--ac-accent) 50%,var(--ac-line))}
+.archcore .woocommerce-info a,.archcore .woocommerce-message a{color:var(--ac-accent2)!important}
+.archcore .woocommerce-message::before,.archcore .woocommerce-info::before,.archcore .woocommerce-error::before{display:none}
+.archcore .woocommerce .button,.archcore .woocommerce button.button,.archcore .woocommerce a.button,.archcore .woocommerce input.button,.archcore .single_add_to_cart_button,.archcore .checkout-button,.archcore #place_order,.archcore .woocommerce-Button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;border:0;background:var(--ac-text);color:var(--ac-ink);font:700 14px var(--ac-font-body);text-decoration:none;cursor:pointer;transition:.25s var(--ac-ease)}
+.archcore .woocommerce .button{white-space:nowrap}.archcore .woocommerce .button:disabled,.archcore .woocommerce .button[disabled]{opacity:.45;cursor:not-allowed}
+.archcore .woocommerce .button:hover,.archcore .single_add_to_cart_button:hover{background:var(--ac-accent-fill,#356fe5);color:#fff}
+.archcore .checkout-button,.archcore #place_order,.archcore .single_add_to_cart_button{background:var(--ac-accent-fill,#356fe5)!important;color:#fff!important;width:100%;min-height:56px;font-size:16px;box-shadow:0 12px 30px -10px color-mix(in srgb,var(--ac-accent) 70%,transparent)}
+.archcore .woocommerce input.input-text,.archcore .woocommerce select,.archcore .woocommerce textarea,.archcore .woocommerce input[type=email],.archcore .woocommerce input[type=password],.archcore .woocommerce input[type=text],.archcore .woocommerce input[type=tel],.archcore .select2-selection{width:100%;min-height:50px;padding:12px 16px;border-radius:14px!important;border:1px solid var(--ac-line)!important;background:var(--ac-bg)!important;color:var(--ac-text)!important;font:400 15px var(--ac-font-body);outline:0}
+.archcore .woocommerce textarea{min-height:110px}
+.archcore .woocommerce input:focus,.archcore .woocommerce select:focus,.archcore .woocommerce textarea:focus{border-color:var(--ac-accent)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--ac-accent) 22%,transparent)}
+.archcore .select2-container--default .select2-selection--single .select2-selection__rendered{color:var(--ac-text);line-height:26px}.archcore .select2-dropdown{background:var(--ac-surface2);border-color:var(--ac-line);color:var(--ac-text)}
+.archcore .woocommerce form .form-row{margin:0 0 14px;padding:0}.archcore .woocommerce form .form-row label{display:block;margin-bottom:6px;font-size:13px;font-weight:600;color:#c7cdd9}
+.archcore .woocommerce .required{color:var(--ac-sale);text-decoration:none}
+.archcore .woocommerce table.shop_table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--ac-line);border-radius:20px;overflow:hidden;background:var(--ac-surface)}
+.archcore .woocommerce table.shop_table th,.archcore .woocommerce table.shop_table td{padding:14px 16px;border-top:1px solid var(--ac-line);text-align:left;vertical-align:middle}
+.archcore .woocommerce table.shop_table thead th{border-top:0;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ac-muted)}
+.archcore .woocommerce table.cart img{width:72px;border-radius:12px}.archcore .woocommerce table.cart .product-name a{text-decoration:none;font-weight:600}
+.archcore .woocommerce a.remove{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--ac-line);text-decoration:none;color:var(--ac-muted)!important;font-size:18px}.archcore .woocommerce a.remove:hover{color:var(--ac-sale)!important;border-color:var(--ac-sale)}
+.archcore .woocommerce .quantity .qty{width:84px;text-align:center;border-radius:999px!important}
+.archcore .woocommerce-cart-form .actions{text-align:right}.archcore .coupon{display:flex;gap:8px;flex-wrap:wrap;float:left}.archcore .coupon .input-text{width:200px!important;border-radius:999px!important}
+.archcore .cart-collaterals{margin-top:28px;display:flex;justify-content:flex-end}.archcore .cart_totals{width:min(460px,100%);padding:20px;border-radius:24px;background:var(--ac-surface2);border:1px solid var(--ac-line)}.archcore .cart_totals h2{margin:0 0 12px;font-size:22px}
+.archcore .cart_totals table.shop_table{border:0;background:transparent}.archcore .wc-proceed-to-checkout{padding-top:12px}
+.archcore .woocommerce-checkout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
+.archcore .woocommerce-checkout>.woocommerce-NoticeGroup,.archcore .woocommerce-checkout>.woocommerce-form-coupon-toggle{grid-column:1/-1}
+.archcore .woocommerce-checkout #customer_details{padding:24px;border-radius:24px;background:var(--ac-surface);border:1px solid var(--ac-line)}
+.archcore .woocommerce-checkout #customer_details .col-1,.archcore .woocommerce-checkout #customer_details .col-2{width:100%;float:none}
+.archcore #order_review_heading{display:none}.archcore #order_review{padding:24px;border-radius:24px;background:var(--ac-surface2);border:1px solid var(--ac-line);position:sticky;top:150px}
+.archcore #order_review table.shop_table{border:0;background:transparent}
+.archcore .woocommerce-checkout h3{font-size:20px;margin:0 0 16px}
+.archcore #payment{background:transparent;border-radius:16px}.archcore #payment ul.payment_methods{list-style:none;padding:0;margin:16px 0;display:grid;gap:10px}.archcore #payment li.wc_payment_method{padding:14px 16px;border:1px solid var(--ac-line);border-radius:16px;background:var(--ac-bg)}
+.archcore #payment .payment_box{margin-top:8px;font-size:13px;color:var(--ac-muted)}.archcore .woocommerce-privacy-policy-text{font-size:12px;color:var(--ac-muted)}
+.archcore .woocommerce-MyAccount-navigation{position:sticky;top:150px}
+.archcore .woocommerce-MyAccount-navigation ul{list-style:none;margin:0;padding:10px;border-radius:20px;background:var(--ac-surface);border:1px solid var(--ac-line);display:flex;flex-direction:column;gap:2px}
+.archcore .woocommerce-MyAccount-navigation li{margin:0!important;padding:0!important;min-height:0!important;border:0!important}
+.archcore .woocommerce-MyAccount-navigation a{display:flex!important;align-items:center;gap:12px;min-height:46px;padding:0 14px!important;border-radius:14px;color:#c7cdd9;text-decoration:none!important;font:600 14px var(--ac-font-body)}
+.archcore .woocommerce-MyAccount-navigation a::before{content:"";width:18px;height:18px;flex:none;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.archcore .woocommerce-MyAccount-navigation a:hover{background:rgba(255,255,255,.05);color:var(--ac-text)}
+.archcore .woocommerce-MyAccount-navigation-link--dashboard a{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='7' height='7' rx='2'/%3E%3Crect x='14' y='3' width='7' height='7' rx='2'/%3E%3Crect x='3' y='14' width='7' height='7' rx='2'/%3E%3Crect x='14' y='14' width='7' height='7' rx='2'/%3E%3C/svg%3E")}
+.archcore .woocommerce-MyAccount-navigation-link--orders a{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 7h12l1 13H5L6 7z'/%3E%3Cpath d='M9 7a3 3 0 0 1 6 0'/%3E%3C/svg%3E")}
+.archcore .woocommerce-MyAccount-navigation-link--downloads a{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11m-4-4 4 4 4-4M5 20h14'/%3E%3C/svg%3E")}
+.archcore .woocommerce-MyAccount-navigation-link--edit-address a{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z'/%3E%3Ccircle cx='12' cy='10' r='2.5'/%3E%3C/svg%3E")}
+.archcore .woocommerce-MyAccount-navigation-link--edit-account a{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21a8 8 0 0 1 16 0'/%3E%3C/svg%3E")}
+.archcore .woocommerce-MyAccount-navigation-link--customer-logout a{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10'/%3E%3C/svg%3E")}
+.archcore .woocommerce-MyAccount-navigation li[class*=favorit] a,.archcore .woocommerce-MyAccount-navigation li[class*=wishlist] a{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20s-7-4.4-9-9c-1.3-3.3.8-6 4-6 2 0 3.3 1 5 3 1.7-2 3-3 5-3 3.2 0 5.3 2.7 4 6-2 4.6-9 9-9 9z'/%3E%3C/svg%3E")}
+.archcore .woocommerce-MyAccount-navigation-link--customer-logout{margin-top:6px!important;padding-top:6px!important;border-top:1px solid var(--ac-line)!important}.archcore .woocommerce-MyAccount-navigation-link--customer-logout a{color:var(--ac-muted)}
+
+.archcore .woocommerce-MyAccount-navigation .is-active a{background:var(--ac-text);color:var(--ac-ink)}
+.archcore .woocommerce-account .woocommerce{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;align-items:start}
+.archcore .woocommerce-account .woocommerce>.woocommerce-notices-wrapper{grid-column:1/-1}
+.archcore .woocommerce-MyAccount-content{padding:clamp(20px,3vw,32px);border-radius:24px;background:var(--ac-surface);border:1px solid var(--ac-line);min-width:0}
+.archcore .woocommerce-MyAccount-content>p:first-child{color:var(--ac-muted);font-size:14px;margin:0 0 20px}.archcore .woocommerce-MyAccount-content>p:first-child strong{color:var(--ac-text)}.archcore .woocommerce-MyAccount-content>p:first-child a{color:var(--ac-accent2)}
+.archcore .woocommerce-MyAccount-content>p:nth-child(2):not(.form-row){display:none}
+.ac-dash{display:grid;gap:18px}
+.ac-dash__last{padding:22px;border-radius:24px;border:1px solid var(--ac-line);background:radial-gradient(500px 200px at 100% 0,rgba(var(--ac-accent-rgb,59,123,255),.22),transparent 70%),var(--ac-surface2)}
+.ac-dash__last p{margin:0 0 12px;color:#c7cdd9}.ac-dash__last .ac-eyebrow{margin-bottom:10px}
+.ac-dash__order{display:grid;grid-template-columns:1fr auto auto;gap:18px;align-items:center}.ac-dash__order strong{display:block;font:700 18px var(--ac-font-head)}.ac-dash__order span{font-size:13px;color:var(--ac-muted)}.ac-dash__total{font:700 18px var(--ac-font-head)}
+.ac-dash__tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.ac-dash__tile{display:grid;gap:4px;padding:18px;border-radius:20px;border:1px solid var(--ac-line);background:var(--ac-bg);color:var(--ac-text);text-decoration:none!important;transition:border-color .2s,transform .2s}
+.ac-dash__tile:hover{border-color:var(--ac-accent);transform:translateY(-2px)}.ac-dash__tile .ac-i{color:var(--ac-accent2);margin-bottom:8px}.ac-dash__tile strong{font:700 16px var(--ac-font-head)}.ac-dash__tile span{font-size:13px;color:var(--ac-muted)}
+.archcore .woocommerce-Addresses{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:8px}.archcore .woocommerce-Addresses::before,.archcore .woocommerce-Addresses::after{display:none!important}
+.archcore .woocommerce-Address{width:auto!important;float:none!important;padding:20px;border-radius:20px;border:1px solid var(--ac-line);background:var(--ac-bg);display:flex;flex-direction:column;gap:10px}
+.archcore .woocommerce-Address-title{display:flex!important;flex-direction:column;align-items:flex-start;gap:10px}.archcore .woocommerce-Address-title::before,.archcore .woocommerce-Address-title::after{display:none!important}
+.archcore .woocommerce-Address-title h2,.archcore .woocommerce-Address-title h3{margin:0;font:700 18px var(--ac-font-head)!important}
+.archcore .woocommerce-Address-title a.edit{order:3;display:inline-flex;align-items:center;min-height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--ac-line);color:var(--ac-text)!important;text-decoration:none!important;font:600 13px var(--ac-font-body);float:none!important}
+.archcore .woocommerce-Address-title a.edit:hover{border-color:var(--ac-text)}.archcore .woocommerce-Address address{font-style:normal;color:#c7cdd9;font-size:14px;line-height:1.7}
+.archcore .woocommerce-MyAccount-content .input-text,.archcore .woocommerce-MyAccount-content select{height:48px;width:100%;padding:0 14px;border-radius:14px!important;border:1px solid var(--ac-line)!important;background:var(--ac-bg)!important;color:var(--ac-text)!important}
+.archcore .woocommerce-MyAccount-content fieldset{margin:24px 0;padding:20px;border:1px solid var(--ac-line);border-radius:20px}.archcore .woocommerce-MyAccount-content legend{padding:0 8px;font-weight:700}
+.archcore .woocommerce-MyAccount-content .button{min-height:48px;padding:0 24px!important;border-radius:999px!important;border:0!important;background:var(--ac-accent-fill,#356fe5)!important;color:#fff!important;font:700 14px var(--ac-font-body)!important}
+.archcore .woocommerce-MyAccount-content table.shop_table .button{min-height:36px;padding:0 14px!important;background:transparent!important;border:1px solid var(--ac-line)!important;color:var(--ac-text)!important}
+.archcore .woocommerce-orders-table{border-collapse:separate!important;border-spacing:0;border:1px solid var(--ac-line)!important;border-radius:18px;overflow:hidden}.archcore .woocommerce-orders-table th{background:var(--ac-bg);font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ac-muted)}
+.archcore .woocommerce-orders-table td,.archcore .woocommerce-orders-table th{padding:14px 16px!important;border:0!important;border-top:1px solid var(--ac-line)!important}
+.archcore .woocommerce-MyAccount-content .woocommerce-info,.archcore .woocommerce-MyAccount-content .wc-block-components-notice-banner.is-info{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+/* rastreio */
+.ac-track{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}
+.ac-track__card{padding:clamp(24px,4vw,40px);border-radius:32px;border:1px solid var(--ac-line);background:radial-gradient(600px 260px at 100% 0,rgba(var(--ac-accent-rgb,59,123,255),.25),transparent 70%),var(--ac-surface)}
+.ac-track__ico{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:rgba(var(--ac-accent-rgb,59,123,255),.15);color:var(--ac-accent2);margin-bottom:16px}
+.ac-track__card h2{margin:0 0 6px;font:800 clamp(24px,3vw,32px)/1.1 var(--ac-font-head)}.ac-track__card>p{margin:0 0 22px;color:var(--ac-muted)}
+.archcore .ac-track form.track_order{padding:0!important;border:0!important;background:none!important;max-width:none;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.archcore .ac-track form.track_order>p:first-child{display:none}.archcore .ac-track form.track_order .form-row{width:auto!important;float:none!important;margin:0!important;padding:0!important}.archcore .ac-track form.track_order .clear{display:none}
+.archcore .ac-track form.track_order>p:last-of-type{grid-column:1/-1}
+.archcore .ac-track label{display:block;margin-bottom:6px;font-size:13px;font-weight:600;color:#c7cdd9}
+.archcore .ac-track .input-text{width:100%;height:52px;padding:0 16px;border-radius:14px!important;border:1px solid var(--ac-line)!important;background:var(--ac-bg)!important;color:var(--ac-text)!important;font:500 15px var(--ac-font-body)}
+.archcore .ac-track .input-text:focus{outline:0;border-color:var(--ac-accent)!important;box-shadow:0 0 0 3px rgba(var(--ac-accent-rgb,59,123,255),.25)}
+.archcore .ac-track form .button{width:100%;min-height:52px;border:0!important;border-radius:999px!important;background:var(--ac-accent-fill,#356fe5)!important;color:#fff!important;font:700 15px var(--ac-font-body)!important;box-shadow:0 14px 30px -12px rgba(var(--ac-accent-rgb,59,123,255),.7);cursor:pointer}
+.ac-track__help{padding:clamp(22px,3vw,32px);border-radius:32px;border:1px solid var(--ac-line);background:var(--ac-surface2)}
+.ac-track__help h3{margin:0 0 16px;font:700 18px var(--ac-font-head)}.ac-track__help ol{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:14px}
+.ac-track__help li{counter-increment:s;display:grid;grid-template-columns:32px 1fr;column-gap:12px;font-size:14px}.ac-track__help li::before{content:counter(s);grid-row:span 2;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--ac-bg);border:1px solid var(--ac-line);font-weight:700;color:var(--ac-accent2)}
+.ac-track__help li span{color:var(--ac-muted)}.ac-track__help a{color:var(--ac-accent2)}
+.ac-track__wa{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:20px;min-height:48px;border-radius:999px;border:1px solid var(--ac-line);color:var(--ac-text)!important;text-decoration:none!important;font-weight:600;font-size:14px}
+.ac-track__wa:hover{border-color:var(--ac-accent)}
+@media(max-width:900px){.archcore .woocommerce-MyAccount-navigation{position:static}.archcore .woocommerce-MyAccount-navigation ul{flex-direction:row;overflow-x:auto;scrollbar-width:none}.archcore .woocommerce-MyAccount-navigation a{white-space:nowrap}.ac-track{grid-template-columns:1fr}.ac-dash__order{grid-template-columns:1fr auto}.ac-dash__order .ac-btn{grid-column:1/-1}}
+@media(max-width:640px){.archcore .ac-track form.track_order{grid-template-columns:1fr}}
+.archcore #customer_login{display:grid;grid-template-columns:1fr 1fr;gap:24px;grid-column:1/-1}.archcore #customer_login>div{width:auto;float:none;padding:28px;border-radius:24px;background:var(--ac-surface);border:1px solid var(--ac-line)}
+.archcore .woocommerce-account:not(.logged-in) .woocommerce{display:block}
+.archcore .woocommerce form.login,.archcore .woocommerce form.register,.archcore .woocommerce form.track_order,.archcore .woocommerce form.lost_reset_password{border:0;padding:0;margin:0}
+.archcore form.track_order{padding:28px!important;border-radius:24px;background:var(--ac-surface);border:1px solid var(--ac-line)!important;max-width:640px}
+.archcore .woocommerce-form-login__rememberme{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+/* avisos (clássicos e de blocos) na identidade: sem verde, sem faixa genérica */
+.archcore .wc-block-components-notice-banner{display:flex;gap:12px;align-items:center;margin:0 0 20px!important;padding:14px 18px!important;border-radius:16px!important;border:1px solid var(--ac-line)!important;background:var(--ac-surface2)!important;color:var(--ac-text)!important;font:500 14px var(--ac-font-body)}
+.archcore .wc-block-components-notice-banner>svg{fill:#fff!important;background:var(--ac-accent)!important;border-radius:50%;padding:3px;flex:none}
+.archcore .wc-block-components-notice-banner.is-error{border-color:color-mix(in srgb,var(--ac-sale) 55%,var(--ac-line))!important}.archcore .wc-block-components-notice-banner.is-error>svg{background:var(--ac-sale)!important}
+.archcore .wc-block-components-notice-banner a,.archcore .wc-block-components-notice-banner .wc-forward{margin-left:auto;color:var(--ac-accent2)!important;text-decoration:none!important;font-weight:600;border:0!important;background:none!important;padding:0!important;min-height:0!important;order:3}
+.archcore .woocommerce-notices-wrapper{max-width:100%}
+/* acesso do cliente */
+.ac-phero--brand{border-bottom:0!important;padding-block:clamp(28px,5vw,56px) 0!important}.ac-phero--brand .ac-wrap{display:flex;justify-content:center}.ac-phero__logo img{display:block;width:clamp(120px,14vw,180px);height:auto}
+.archcore .screen-reader-text{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ac-auth{max-width:480px;margin:0 auto;padding:clamp(24px,4vw,40px);border:1px solid var(--ac-line);border-radius:32px;background:linear-gradient(180deg,var(--ac-surface2),var(--ac-surface));box-shadow:0 30px 80px -40px rgba(var(--ac-accent-rgb,59,123,255),.45)}
+.ac-auth__head{text-align:center;margin-bottom:22px}.ac-auth__head h2{margin:0 0 6px;font:700 clamp(24px,3vw,30px)/1.15 var(--ac-font-head)}.ac-auth__head p{margin:0;color:var(--ac-muted);font-size:14px;line-height:1.6}
+.ac-auth__tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:22px;border:1px solid var(--ac-line);border-radius:999px;background:var(--ac-bg)}
+.ac-auth__tabs button{min-height:42px;border:0;border-radius:999px;background:transparent;color:var(--ac-muted);font:600 14px var(--ac-font-body);cursor:pointer}
+.ac-auth__tabs button[aria-selected=true]{background:var(--ac-text);color:var(--ac-ink)}
+.ac-auth .woocommerce>h2,.ac-auth #customer_login h2{display:none}
+.ac-auth #customer_login{display:block!important;margin:0}.ac-auth #customer_login>div{border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;float:none!important;width:auto!important;max-width:none!important;padding:0!important;margin:0!important}
+.ac-auth.has-tabs[data-view=login] .u-column2,.ac-auth.has-tabs[data-view=register] .u-column1{display:none}
+.ac-auth form.login,.ac-auth form.register,.ac-auth form.lost_reset_password{margin:0!important;padding:0!important;border:0!important;background:none!important}
+.ac-auth .form-row{margin:0 0 14px!important;padding:0!important;width:auto!important;float:none!important}
+.ac-auth label{display:block;margin-bottom:6px;font-size:13px;font-weight:600;color:#c7cdd9}
+.ac-auth .input-text{width:100%;height:50px;padding:0 16px;border-radius:14px!important;border:1px solid var(--ac-line)!important;background:var(--ac-bg)!important;color:var(--ac-text)!important;font:500 15px var(--ac-font-body)}
+.ac-auth .input-text:focus{outline:0;border-color:var(--ac-accent)!important;box-shadow:0 0 0 3px rgba(var(--ac-accent-rgb,59,123,255),.25)}
+.ac-auth .password-input{display:block;position:relative}.ac-auth .show-password-input{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--ac-muted)}
+.ac-auth .woocommerce-form-login__rememberme{display:inline-flex!important;align-items:center;gap:8px;margin:0 0 16px!important;font-weight:500}.ac-auth input[type=checkbox]{accent-color:var(--ac-accent);width:18px;height:18px}
+.ac-auth form .button{display:flex!important;width:100%;min-height:52px;justify-content:center;align-items:center;border:0!important;border-radius:999px!important;background:var(--ac-accent-fill,#356fe5)!important;color:#fff!important;font:700 15px var(--ac-font-body)!important;box-shadow:0 14px 30px -12px rgba(var(--ac-accent-rgb,59,123,255),.7);cursor:pointer}
+.ac-auth form .button:hover{background:#2f6bf0!important}
+.ac-auth .lost_password{margin:14px 0 0!important;text-align:center;font-size:13px}.ac-auth .lost_password a,.ac-auth__alt a,.ac-auth__alt button{color:var(--ac-accent2);text-decoration:none;background:none;border:0;padding:0;font:inherit;font-weight:700;cursor:pointer}
+.ac-auth__alt{margin:20px 0 0;padding-top:18px;border-top:1px solid var(--ac-line);text-align:center;font-size:14px;color:var(--ac-muted)}
+.ac-auth__google{position:relative;display:flex;width:100%;min-height:50px;align-items:center;justify-content:center;gap:10px;border:1px solid var(--ac-line);border-radius:999px;background:var(--ac-bg);color:var(--ac-text);font:600 14px var(--ac-font-body);opacity:.5;filter:grayscale(.6);cursor:not-allowed;padding:0 14px!important}
+.ac-auth__google em{padding:2px 8px;border:1px solid var(--ac-line);border-radius:999px;font-style:normal;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ac-muted)}
+.ac-auth__or{display:flex;align-items:center;gap:12px;margin:18px 0!important;color:var(--ac-muted);font-size:12px}.ac-auth__or::before,.ac-auth__or::after{content:"";flex:1;height:1px;background:var(--ac-line)}
+.ac-auth .woocommerce-privacy-policy-text{font-size:12px;color:var(--ac-muted);margin-bottom:14px}.ac-auth .woocommerce-privacy-policy-text a{color:var(--ac-accent2)}
+.ac-auth form.lost_reset_password>p:first-child{display:none}.ac-auth form.register>p:not(.form-row){font-size:13px;line-height:1.6;color:var(--ac-muted);margin:0 0 14px}
+.ac-auth__perks{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px 0 0;padding:0;list-style:none}.ac-auth__perks li{padding:5px 12px;border:1px solid var(--ac-line);border-radius:999px;font-size:12px;color:#c7cdd9;background:var(--ac-bg)}
+.ac-auth__perks li::before{content:"✓ ";color:var(--ac-accent2);font-weight:700}
+.ac-steps{margin:0 0 16px}.ac-steps__bar{display:grid;grid-auto-flow:column;gap:6px}.ac-steps__bar i{height:4px;border-radius:4px;background:var(--ac-line);transition:background .25s}.ac-steps__bar i.on{background:var(--ac-accent)}
+.ac-steps__lbl{margin:10px 0 0;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--ac-accent2)}
+.ac-steps__hint{margin:-4px 0 16px;font-size:13px;line-height:1.5;color:var(--ac-muted)}
+.ac-steps__nav{display:flex;gap:10px;margin-bottom:14px}.ac-steps__nav button{flex:1;min-height:52px;border-radius:999px;font:700 15px var(--ac-font-body);cursor:pointer}
+.ac-steps__next{border:0;background:var(--ac-accent-fill,#356fe5);color:#fff;box-shadow:0 14px 30px -12px rgba(var(--ac-accent-rgb,59,123,255),.7)}.ac-steps__back{flex:0 0 auto!important;padding:0 22px;border:1px solid var(--ac-line);background:transparent;color:var(--ac-text)}
+.ac-steps__nav [hidden],.ac-auth [hidden]{display:none!important}
+.ac-card__save{margin-top:6px}.ac-card__save .agw{margin:0}
+.archcore .ac-card__save .agw:not(.agw-icon) button{display:flex!important;align-items:center;justify-content:center;gap:8px;width:100%;min-height:40px!important;padding:0 12px!important;border:0!important;border-radius:999px!important;background:transparent!important;color:var(--ac-muted)!important;font:600 13px var(--ac-font-body)!important;cursor:pointer;transition:color .2s,background .2s}
+.ac-card__save .agw button::before{content:"";width:16px;height:16px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7.5-4.6-9.5-9.3C1.2 8.4 3.3 5 6.7 5c2 0 3.3 1 4.3 2.4h2C14 6 15.3 5 17.3 5c3.4 0 5.5 3.4 4.2 6.7C19.5 16.4 12 21 12 21z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7.5-4.6-9.5-9.3C1.2 8.4 3.3 5 6.7 5c2 0 3.3 1 4.3 2.4h2C14 6 15.3 5 17.3 5c3.4 0 5.5 3.4 4.2 6.7C19.5 16.4 12 21 12 21z'/%3E%3C/svg%3E") center/contain no-repeat}
+.archcore .ac-card__save .agw:not(.agw-icon) button:hover{color:var(--ac-text)!important;background:rgba(255,255,255,.05)!important}
+.ac-card__save .agw button.is-saved,.ac-card__save .agw button[aria-pressed=true]{color:var(--ac-sale)!important}
+.ac-card__save [data-agw-status]{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:640px){.archcore .ac-card__save .agw:not(.agw-icon) button{font-size:0!important;line-height:0!important;white-space:nowrap;overflow:hidden}.archcore .ac-card__save .agw:not(.agw-icon) button::after{content:"Salvar";font-size:13px;line-height:1}.archcore .ac-card__save .agw:not(.agw-icon) button.is-saved::after,.archcore .ac-card__save .agw:not(.agw-icon) button[aria-pressed=true]::after{content:"Salvo"}}
+.ac-auth .woocommerce-password-strength{margin-top:8px;padding:8px 12px;border-radius:12px;font-size:12px;font-weight:600;text-align:left;background:var(--ac-bg)!important;border:1px solid var(--ac-line)!important;color:var(--ac-muted)!important}
+.ac-auth .woocommerce-password-strength.short,.ac-auth .woocommerce-password-strength.bad{border-color:color-mix(in srgb,var(--ac-sale) 60%,var(--ac-line))!important;color:#ffb3b5!important}
+.ac-auth .woocommerce-password-strength.good{border-color:color-mix(in srgb,#ffc857 50%,var(--ac-line))!important;color:#ffe1a1!important}.ac-auth .woocommerce-password-strength.strong{border-color:var(--ac-accent)!important;color:var(--ac-accent2)!important}
+.ac-auth .woocommerce-password-hint{display:block;margin-top:6px;font-size:12px;color:var(--ac-muted)}
+.ac-auth form .button:disabled{opacity:.45;box-shadow:none;cursor:not-allowed}
+/* produto */
+.archcore div.product{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;position:relative;padding-top:clamp(16px,3vw,32px)}
+.archcore div.product .woocommerce-product-gallery{position:relative;border-radius:28px;overflow:hidden;background:var(--ac-paper);margin:0;width:auto!important;float:none!important}
+.archcore div.product .woocommerce-product-gallery{opacity:1!important}.archcore div.product .woocommerce-product-gallery__image img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;display:block}
+.archcore div.product .flex-control-thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;list-style:none;padding:8px;margin:0;background:var(--ac-bg)}.archcore div.product .flex-control-thumbs img{border-radius:12px;cursor:pointer;opacity:.6}.archcore div.product .flex-control-thumbs img.flex-active{opacity:1}
+.archcore div.product .summary{position:static;display:flex;flex-direction:column;gap:14px;width:auto!important;float:none!important}
+.archcore div.product .summary>*{margin-top:0;margin-bottom:0}.archcore div.product .summary p{margin:0}
+.archcore div.product .product_title{margin:0;font:800 clamp(28px,3.2vw,42px)/1.08 var(--ac-font-head)!important}
+.archcore div.product p.price{margin:0;font:800 30px var(--ac-font-head);display:flex;gap:10px;align-items:baseline}.archcore div.product p.price del{font-size:17px;color:var(--ac-muted);font-weight:500;order:2}.archcore div.product p.price ins{text-decoration:none}
+.archcore div.product .woocommerce-product-details__short-description{color:#c7cdd9}
+.archcore div.product form.cart{display:flex;flex-direction:column;gap:14px;margin:6px 0}
+.archcore div.product form.cart:not(.variations_form),.archcore div.product .woocommerce-variation-add-to-cart{display:flex;flex-direction:row;gap:12px;align-items:stretch}
+.archcore div.product form.cart .quantity{flex:none}.archcore .qty{-moz-appearance:textfield;appearance:textfield}.archcore .qty::-webkit-inner-spin-button,.archcore .qty::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.archcore div.product form.cart .qty{height:56px;width:90px}
+.archcore table.variations{width:100%;border:0}.archcore table.variations th,.archcore table.variations td{display:block;padding:0;text-align:left;border:0}.archcore table.variations label{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ac-muted)}
+.archcore .ac-vchips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.archcore .ac-vchips button{min-width:52px;height:46px;padding:0 14px;border-radius:999px;border:1px solid var(--ac-line);background:transparent;color:var(--ac-text);font:700 14px var(--ac-font-body);cursor:pointer}.archcore .ac-vchips button[aria-pressed=true]{background:var(--ac-text);color:var(--ac-ink)}
+.archcore .ac-vchips+select,.archcore .variations select.ac-has-chips{position:absolute!important;opacity:0;pointer-events:none;width:1px;height:1px}
+.archcore .reset_variations{font-size:13px;color:var(--ac-muted)}.archcore .woocommerce-variation-price .price{font:800 24px var(--ac-font-head)}
+.archcore div.product .summary .agw{margin:0}.archcore div.product .summary [data-agw-add]{height:46px;padding:0 20px;border-radius:999px;border:1px solid var(--ac-line);background:transparent;color:var(--ac-text);font:600 14px var(--ac-font-body);cursor:pointer}.archcore div.product .summary [data-agw-add]:hover{border-color:var(--ac-text)}
+.archcore div.product .stock{font-size:13px;color:var(--ac-accent2)}
+.archcore div.product .product_meta{font-size:13px;color:var(--ac-muted);display:flex;flex-direction:column;gap:4px;padding-top:12px;border-top:1px solid var(--ac-line)}.archcore div.product .product_meta a{color:#c7cdd9}
+.archcore div.product .onsale{position:absolute;z-index:3;top:calc(clamp(16px,3vw,32px) + 16px);left:16px;padding:6px 12px;border-radius:999px;background:var(--ac-sale);color:#fff;font:700 13px var(--ac-font-body)}
+.archcore div.product .woocommerce-tabs,.archcore div.product .related,.archcore div.product .upsells{grid-column:1/-1}
+/* 1.2.0-alpha.15 — adaptadores do produto (plugins ativos): swatches (variation-swatches-woo), botão animado,
+   abas e simulador de frete (shipping-simulator-for-woocommerce). Só aparência; regras e cálculos continuam nos plugins. */
+.archcore .cfvsw-swatches-container{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+.archcore .cfvsw-swatches-option.cfvsw-label-option{display:inline-grid;place-items:center;min-width:52px!important;min-height:48px!important;padding:0 16px;border:1px solid var(--ac-line)!important;border-radius:14px!important;background:var(--ac-surface2,#151922)!important;color:var(--ac-text)!important;box-shadow:none!important;cursor:pointer;transition:border-color .15s,background .15s}
+.archcore .cfvsw-swatches-option .cfvsw-swatch-inner{background:transparent!important;color:inherit!important;font:700 15px/1 var(--ac-font-body)!important;padding:0!important}
+.archcore .cfvsw-swatches-option:hover{border-color:var(--ac-muted)!important}
+.archcore .cfvsw-swatches-option.cfvsw-selected-swatch{border-color:var(--ac-accent)!important;background:color-mix(in srgb,var(--ac-accent) 16%,var(--ac-surface2,#151922))!important;box-shadow:0 0 0 1px var(--ac-accent) inset!important}
+.archcore .cfvsw-swatches-option.cfvsw-swatches-disabled,.archcore .cfvsw-swatches-option.cfvsw-swatches-out-of-stock{display:none!important}
+.archcore .cfvsw-swatches-option:focus-visible{outline:2px solid var(--ac-accent);outline-offset:2px}
+.archcore div.product .animated-cart-button-wrapper{flex:1 1 auto;min-width:0}
+.archcore div.product .animated-add-to-cart-button{width:100%;min-height:52px;border:0;border-radius:999px;background:var(--ac-accent-fill,#356fe5);color:#fff;font:700 15px/1.2 var(--ac-font-body)}
+.archcore div.product .animated-add-to-cart-button :is(.button-text,.button-icon){color:inherit}
+.archcore div.product .animated-add-to-cart-button .cart-icon{fill:currentColor}
+.archcore div.product .animated-add-to-cart-button:is(.disabled,:disabled){background:var(--ac-surface2,#151922)!important;color:var(--ac-muted)!important;border:1px dashed var(--ac-line)!important;opacity:1;cursor:not-allowed}
+.archcore div.product .woocommerce-tabs ul.tabs li a{color:var(--ac-muted)!important}
+.archcore div.product .woocommerce-tabs ul.tabs li.active a,.archcore div.product .woocommerce-tabs ul.tabs li a:hover{color:var(--ac-text)!important}
+.archcore div.product .woocommerce-tabs ul.tabs li.active a{color:var(--ac-ink,#0b0d12)!important}
+.archcore #wc-shipping-sim{margin:4px 0 0;padding:18px;border:1px solid var(--ac-line);border-radius:18px;background:var(--ac-surface,#0e1117);color:var(--ac-text)}
+.archcore #wc-shipping-sim-form-title{margin:0 0 10px;font-size:14px;color:var(--ac-text)}
+.archcore #wc-shipping-sim-form-fields{display:flex;gap:10px;flex-wrap:wrap}
+.archcore #wc-shipping-sim-form-fields .input-postcode{flex:1 1 150px;min-width:0;min-height:48px;margin:0}
+.archcore #wc-shipping-sim-form-fields .button{flex:0 0 auto;min-height:48px;padding:0 22px!important;border-radius:999px!important;border:1px solid var(--ac-line)!important;background:transparent!important;color:var(--ac-text)!important;font-weight:700}
+.archcore #wc-shipping-sim-br-cep-finder{margin-top:8px;font-size:13px}.archcore #wc-shipping-sim-br-cep-finder a{color:var(--ac-accent2,#7ea8ff)}
+.archcore #wc-shipping-sim-results{margin-top:12px;color:var(--ac-text);font-size:14px}
+.archcore #wc-shipping-sim-results :is(table,tr,td,th){background:transparent!important;color:inherit!important;border-color:var(--ac-line)!important}
+.archcore #wc-shipping-sim-results td{padding:8px 0}
+.archcore .woocommerce-tabs ul.tabs li{background:none!important;border:0!important;margin:0!important;padding:0!important}.archcore .woocommerce-tabs ul.tabs::before,.archcore .woocommerce-tabs ul.tabs li::before,.archcore .woocommerce-tabs ul.tabs li::after{display:none!important}
+.archcore .woocommerce-tabs ul.tabs{list-style:none;display:flex;gap:8px;padding:0!important;margin:0 0 16px;flex-wrap:wrap}.archcore .woocommerce-tabs ul.tabs li a{display:block;white-space:nowrap;line-height:1.2;padding:12px 20px!important;border-radius:999px;border:1px solid var(--ac-line);text-decoration:none;font-weight:600}.archcore .woocommerce-tabs ul.tabs li.active a{background:var(--ac-text);color:var(--ac-ink)}
+.archcore .woocommerce-tabs{margin-top:clamp(24px,4vw,48px)}.archcore .woocommerce-Tabs-panel{margin:0!important;padding:24px 28px!important;border-radius:24px;background:var(--ac-surface);border:1px solid var(--ac-line);color:#c7cdd9}.archcore .woocommerce-Tabs-panel h2{font-size:20px;margin-top:0}
+.archcore div.product .related,.archcore div.product .upsells{display:none}
+.archcore .star-rating{color:var(--ac-accent2)}
+/* adaptadores de serviços ArchGTi */
+.archcore .agce-store,.archcore .agw-list,.archcore .agr{color:var(--ac-text)}
+.archcore .agce-stores{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:40px;text-align:left}
+.archcore .agce-stores>h2{grid-column:1/-1;margin:0;font:700 clamp(24px,2.6vw,32px)/1.1 var(--ac-font-head)}
+.archcore .agce-store{padding:22px;border:1px solid var(--ac-line);border-radius:24px;background:var(--ac-surface);font-size:14px;color:#c7cdd9}
+.archcore .agce-store h3{margin:0 0 8px;font:700 20px var(--ac-font-head);color:var(--ac-text)}.archcore .agce-store p{margin:0 0 10px}.archcore .agce-store a{color:var(--ac-accent2)}
+.archcore .agce-hours{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--ac-muted);margin-bottom:10px}.archcore .agce-open-state{font-weight:700;color:var(--ac-text)}
+.archcore .agce-stores{padding:0!important;margin-inline:0!important;max-width:none!important}.archcore .ac-page .agce-tech{max-width:none!important;margin:32px 0 0;padding:20px 22px;text-align:left;border:1px solid var(--ac-line);border-radius:24px;background:var(--ac-surface2);color:#c7cdd9!important;font-size:13px}.archcore .agce-tech a{color:var(--ac-accent2)!important}
+
+
+/* Favoritos (archgti-wishlist) na identidade da loja — só apresentação; regras e dados são do plugin */
+.archcore .agw:not(.agw-icon){--ag-surface:var(--ac-surface);--ag-border:var(--ac-line);--ag-text:var(--ac-text);--ag-card-radius:24px}
+.archcore .agw [data-agw-tools]{align-items:center}
+.archcore .agw select{height:44px;border-radius:999px;border:1px solid var(--ac-line);background:var(--ac-surface);color:var(--ac-text);padding:0 36px 0 16px;font:600 13px var(--ac-font-body)}
+.archcore .agw:not(.agw-icon) button,.archcore .agw a.button,.archcore .agw .button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px!important;border:1px solid var(--ac-line)!important;background:transparent!important;color:var(--ac-text)!important;font:600 13px var(--ac-font-body)!important;text-decoration:none;cursor:pointer}
+.archcore .agw:not(.agw-icon) button:hover,.archcore .agw a.button:hover{border-color:var(--ac-text)!important}
+.archcore .agw [data-agw-items]{grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}
+.archcore .agw-card{display:grid;grid-template-columns:120px minmax(0,1fr);column-gap:18px;row-gap:6px;align-content:start;padding:16px!important;background:var(--ac-surface)!important;border:1px solid var(--ac-line)!important;border-radius:24px!important}
+.archcore .agw-card>*{grid-column:2;margin:0}
+.archcore .agw-card>.ac-wl-img{grid-column:1;grid-row:1/span 8;width:120px;aspect-ratio:4/5;height:auto;object-fit:cover;border-radius:16px;background:var(--ac-paper)}
+.archcore .agw-card>a:first-of-type{font:700 16px/1.3 var(--ac-font-head);text-decoration:none}
+.archcore .agw-card .amount{font:700 17px var(--ac-font-head)}.archcore .agw-card del .amount{font-size:13px;color:var(--ac-muted)}
+.archcore .agw-card form{margin:6px 0!important}.archcore .agw-card form:has(input[type=checkbox]) label{font-size:13px;color:#c7cdd9}
+.archcore .agw-card input[type=checkbox]{accent-color:var(--ac-accent)}
+.archcore .agw-card [data-agw-remove],.archcore .agw-card button:last-child{justify-self:start}
+@media(max-width:640px){.archcore .agw-card{grid-template-columns:88px minmax(0,1fr)}.archcore .agw-card>.ac-wl-img{width:88px}}
+
+/* responsivo */
+@media(max-width:1180px){.ac-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.ac-ft__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1023px){.ac-products{--c:3!important}.ac-look{grid-template-columns:1fr}.ac-look__art{min-height:340px}.archcore .woocommerce-checkout{grid-template-columns:1fr}.archcore #order_review{position:static}}
+@media(max-width:900px){
+  :root{--ac-gutter:16px}
+  .ac-site-header{top:-38px}
+  .ac-hdr__bar{grid-template-columns:1fr auto 1fr;min-height:62px;gap:8px}
+  .ac-hdr__burger{justify-self:start}.ac-hdr__actions{justify-self:end}
+  .ac-hdr__burger{display:inline-grid;border:0}
+  .ac-hdr__logo{justify-self:center}.ac-hdr .ac-hdr__logoimg{height:34px}
+  .ac-hdr__acc span,.ac-hdr__baglbl,.ac-hdr__fav{display:none}.ac-hdr__act{padding:0 10px}
+  .ac-hdr .ac-search{grid-column:1/-1;grid-row:2;max-width:none;margin-bottom:12px}
+  .ac-nav{display:none}
+  .ac-hero__in{grid-template-columns:1fr;min-height:0}
+  .ac-hero__art{position:relative;order:-1;width:auto;margin-inline:calc(-1 * var(--ac-gutter));height:min(78vw,420px)}
+  .ac-hero__art{width:100vw!important;margin-inline:0!important;left:50%;transform:translateX(-50%)}
+  .ac-hero__art{
+    -webkit-mask-image:linear-gradient(#000 54%,rgba(0,0,0,.8) 68%,rgba(0,0,0,.12) 90%,transparent);
+    mask-image:linear-gradient(#000 54%,rgba(0,0,0,.8) 68%,rgba(0,0,0,.12) 90%,transparent);
+  }
+  .ac-hero__art img{object-position:50% 8%;max-width:540px;margin-inline:auto;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%)}
+  .ac-hero__copy{padding-block:0 36px;margin-top:-64px;gap:16px}
+  .ac-hero__text{font-size:15px}
+  .ac-hero__ctas .ac-btn{flex:1}
+  .archcore div.product{grid-template-columns:1fr}.archcore div.product .summary{position:static}
+  .archcore .woocommerce-account .woocommerce,.archcore #customer_login{grid-template-columns:1fr}
+  .ac-qv{grid-template-columns:1fr}.ac-qv__gallery{grid-auto-flow:column;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory}.ac-qv__img{scroll-snap-align:start}
+  .ac-mnav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:fixed;left:10px;right:10px;bottom:10px;z-index:50;height:64px;padding:6px;border-radius:22px;background:rgba(14,17,23,.78);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);border:1px solid rgba(255,255,255,.1);box-shadow:0 18px 40px -12px rgba(0,0,0,.8)}
+  .ac-mnav a,.ac-mnav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:transparent;color:#c7cdd9;font:600 10.5px var(--ac-font-body);text-decoration:none;border-radius:16px;cursor:pointer}
+  .ac-mnav [aria-current=page]{color:#fff;background:rgba(255,255,255,.08)}.ac-mnav .is-wa{color:#fff;background:var(--ac-accent-fill,#356fe5)}
+  .ac-mnav .ac-count{top:2px;left:calc(50% + 4px)}
+  .ac-wafloat{display:none}
+  .ac-site-main{padding-bottom:100px}.ac-ft{padding-bottom:110px}
+  .ac-toast{bottom:90px}
+}
+@media(max-width:640px){
+  .ac-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ac-tile{border-radius:18px}.ac-tile__txt{left:10px;right:8px;bottom:9px}.ac-tile__txt strong{font-size:14px}.ac-tile__txt small{display:none}
+  .ac-products{--c:2!important;gap:10px}
+  .ac-card{border-radius:20px}.ac-card__body{padding:10px 12px 12px;gap:4px}.ac-card__title{font-size:13px!important}.ac-card__price{font-size:16px}.ac-sizes button{height:30px;min-width:32px;padding:0 8px}.ac-add{height:40px;font-size:13px}
+  .ac-card__wish [data-agw-add]{width:34px;height:34px}
+  .ac-chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1 * var(--ac-gutter));padding-inline:var(--ac-gutter);scrollbar-width:none}.ac-chips button{flex:none}
+  .ac-shead{align-items:flex-start;flex-direction:column;gap:8px}
+  .ac-ft__grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ac-ft__brand{grid-column:1/-1}
+  .ac-look__row{grid-template-columns:auto minmax(0,1fr);}.ac-look__row select,.ac-look__one{grid-column:2;justify-self:start}
+  .ac-store{min-height:320px}
+  .ac-benefit{flex-direction:column;gap:10px;padding:16px}.ac-benefit__i{width:40px;height:40px}
+  .archcore .woocommerce table.shop_table_responsive thead{display:none}.archcore .woocommerce table.shop_table_responsive tr{display:block;border-top:1px solid var(--ac-line)}.archcore .woocommerce table.shop_table_responsive td{display:flex;justify-content:space-between;border:0!important;padding:8px 14px}.archcore .woocommerce table.shop_table_responsive td::before{content:attr(data-title);font-weight:600;color:var(--ac-muted)}
+  .archcore .coupon{float:none;display:grid;grid-template-columns:1fr auto;width:100%}.archcore .coupon .input-text{width:100%!important}.archcore .woocommerce-cart-form .actions>.button{width:100%;margin-top:10px}
+}
+@media(prefers-reduced-motion:reduce){.archcore *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* 1.2.0-alpha.9 — hero: botões iguais lado a lado no mobile, sem estourar a largura (pedido do operador). */
+@media (max-width:640px){.ac-hero__ctas{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ac-hero__ctas .ac-btn{min-width:0;width:100%;padding-inline:14px;justify-content:center;white-space:nowrap}}
+/* Campanhas (conversion-engine) — card rotativo com tokens ArchCore. */
+.ac-promo{position:relative;border:1px solid var(--ac-line,#232a37);border-radius:var(--ac-r-lg,24px);background:radial-gradient(120% 140% at 100% 0,rgb(59 123 255/.22),transparent 55%),var(--ac-surface,#0e121a);overflow:hidden}
+.ac-promo__slide{display:grid;grid-template-columns:1.4fr 1fr;gap:24px;align-items:center;padding:clamp(20px,3vw,36px)}
+.ac-promo__slide[hidden]{display:none}
+.ac-promo__slide.is-in{animation:ac-promo-in .45s ease both}
+@keyframes ac-promo-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ac-promo__title{margin:10px 0 8px;font:800 clamp(22px,2.6vw,32px)/1.1 var(--ac-font-head,inherit);letter-spacing:-.02em}
+.ac-promo__text{margin:0;color:var(--ac-muted,#a7b0c0);max-width:56ch}
+.ac-promo__end{margin:10px 0 0;font-size:13px;color:var(--ac-accent2,#7ea8ff)}
+.ac-promo__act{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.ac-promo__act>.ac-btn{justify-content:center}
+.ac-promo__code{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 18px;border:1px dashed var(--ac-accent,#3b7bff);border-radius:999px;background:rgb(59 123 255/.08)}
+.ac-promo__code code{font:800 18px/1 var(--ac-font-head,inherit);letter-spacing:.14em;color:#fff;background:none;padding:0}
+.ac-promo__rules{margin:0;font-size:12px;line-height:1.5;color:var(--ac-muted,#a7b0c0)}
+.ac-promo__dots{position:absolute;left:clamp(20px,3vw,36px);bottom:6px;display:flex;gap:0}
+.ac-promo__dot{box-sizing:content-box;width:8px;height:8px;padding:8px;background-clip:content-box!important;border:0;border-radius:999px;background:var(--ac-line,#2a3242);cursor:pointer;transition:width .2s}
+.ac-promo__dot[aria-current=true]{width:24px;background:var(--ac-accent,#3b7bff)}
+.ac-btn--sm{height:36px;padding-inline:14px;font-size:13px}
+@media (max-width:760px){.ac-promo__slide{grid-template-columns:1fr;gap:16px;padding-bottom:40px}}
+@media (prefers-reduced-motion:reduce){.ac-promo__slide.is-in{animation:none}}
+/* 1.2.0-alpha.10 — skeleton por item (substitui o overlay genérico de página do layout antigo). */
+:is(.ac-card__img,.ac-image,.ac-look__photo,.ac-qv__img,.ac-store__img,.ac-tile__img,.ac-banner__img,.ac-hero__art img,.ac-social__grid img){transition:opacity .4s ease}
+.ac-js :is(.ac-card__img,.ac-image,.ac-look__photo,.ac-qv__img,.ac-store__img,.ac-tile__img,.ac-banner__img,.ac-hero__art img,.ac-social__grid img):not(.is-ld){opacity:0}
+.ac-js :has(> :is(.ac-card__img,.ac-image,.ac-look__photo,.ac-qv__img,.ac-store__img,.ac-tile__img,.ac-banner__img,.ac-social__grid img):not(.is-ld)),.ac-js .ac-hero__art:has(img:not(.is-ld)){background:linear-gradient(100deg,rgb(255 255 255/.03) 30%,rgb(255 255 255/.09) 50%,rgb(255 255 255/.03) 70%) 0 0/200% 100%,var(--ac-surface,#0e121a);animation:ac-shimmer 1.3s linear infinite;border-radius:inherit}
+@keyframes ac-shimmer{to{background-position:-200% 0,0 0}}
+@media (prefers-reduced-motion:reduce){.ac-js :has(> img:not(.is-ld)){animation:none}}
+/* 1.2.0-alpha.11 — ponte de tokens: o carrinho/checkout (archgti-cart-checkout-ui, --ag-*/--archgti-*) passa a ler os tokens ArchCore dentro do shell. */
+body.archcore{--ag-bg:var(--ac-bg,#07090d);--ag-text:var(--ac-text,#f3f5f9);--ag-muted:var(--ac-muted,#a7b0c0);--ag-border:var(--ac-line,#232a37);
+ --ag-surface:var(--ac-surface,#0e121a);--ag-surface-start:var(--ac-surface,#0e121a);--ag-field:var(--ac-surface2,#141a24);--ag-primary:var(--ac-accent,#3b7bff);--ag-primary-hover:var(--ac-accent2,#7ea8ff);
+ --ag-on-primary:#fff;--ag-focus:var(--ac-accent,#3b7bff);--ag-font-family:var(--ac-font-body,'Plus Jakarta Sans',system-ui,sans-serif);--ag-button-radius:999px;--ag-card-shadow:none;
+ --ag-commerce-card-radius:var(--ac-r-lg,20px);--ag-commerce-width:var(--ac-max,1320px);
+ --archgti-text:var(--ac-text,#f3f5f9);--archgti-muted:var(--ac-muted,#a7b0c0);--archgti-surface:var(--ac-surface,#0e121a);--archgti-font:var(--ac-font-body,'Plus Jakarta Sans',system-ui,sans-serif);--archgti-step:var(--ac-accent,#3b7bff)}
+.archcore .archgti-commerce-shell{--archgti-font:var(--ac-font-body,system-ui,sans-serif);--archgti-step:var(--ac-accent,#3b7bff)}
+
+/* 1.2.0-alpha.15 — adaptador do formulário legado /auth/ (mundo-m-auth-form: ainda atende a redefinição de senha ?section=reset).
+   O plugin pinta textos de preto para fundo branco; no shell escuro o cartão passa a usar os tokens. Lógica do plugin intacta. */
+.archcore .mundom-auth-container{max-width:480px;margin:0 auto;padding:clamp(24px,4vw,36px);border:1px solid var(--ac-line);border-radius:var(--ac-r-lg,24px);background:var(--ac-surface,#0e1117);color:var(--ac-text)}
+.archcore .mundom-auth-container :is(h1,h2,h3,p,label,strong,span,small,.mundom-checkbox-label){color:var(--ac-text)!important}
+.archcore .mundom-auth-container :is(p,.mundom-form-header p,.mundom-checkbox-label){color:var(--ac-muted)!important}
+.archcore .mundom-auth-container .mundom-form-header h2{font:800 26px/1.15 var(--ac-font-head)!important;margin:0 0 6px}
+.archcore .mundom-auth-container .mundom-form-control{width:100%;min-height:52px;padding:0 16px;border:1px solid var(--ac-line)!important;border-radius:14px!important;background:var(--ac-bg,#07090d)!important;color:var(--ac-text)!important;box-shadow:none!important}
+.archcore .mundom-auth-container .mundom-form-control:focus{border-color:var(--ac-accent)!important;box-shadow:0 0 0 3px rgb(59 123 255/.25)!important;outline:0}
+.archcore .mundom-auth-container .mundom-password-field{position:relative}
+.archcore .mundom-auth-container .mundom-toggle-password{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:var(--ac-muted)!important}
+.archcore .mundom-auth-container .mundom-password-field .mundom-form-control{padding-right:52px}
+.archcore .mundom-auth-container .mundom-submit-btn{width:100%;min-height:52px;border:0!important;border-radius:999px!important;background:var(--ac-accent-fill,#356fe5)!important;color:#fff!important;font-weight:700}
+.archcore .mundom-auth-container :is(.mundom-forgot-link,.mundom-switch-btn){min-height:44px;border:0;background:none;color:var(--ac-accent2,#7ea8ff)!important;font-weight:700;cursor:pointer}
+.archcore .mundom-auth-container .mundom-logo{max-height:56px;width:auto;filter:brightness(0) invert(1)}
+
+/* ===== 1.2.0-alpha.16 — correções da auditoria Visual QA (MUNDO-127/128/132/135) ===== */
+/* Galeria (MUNDO-127): o WooCommerce dá width:25% ao li das miniaturas; dentro da grade de 4 colunas do ArchCore isso virava 21px.
+   As miniaturas ocupam a célula inteira (≥44px) e as setas do FlexSlider (ligadas em Commerce::productGallery) ficam tocáveis. */
+.archcore div.product .flex-control-thumbs li{width:auto!important;float:none!important;margin:0!important;padding:0!important;min-width:0}
+.archcore div.product .flex-control-thumbs img{display:block;width:100%;height:auto;min-height:44px;aspect-ratio:1;object-fit:cover}
+.archcore div.product .woocommerce-product-gallery .flex-direction-nav{list-style:none;margin:0;padding:0}
+.archcore div.product .woocommerce-product-gallery .flex-direction-nav a{position:absolute;top:calc(50% - 22px);z-index:3;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgb(10 13 19/.62);color:#fff;font-size:0;text-decoration:none;opacity:1;transition:background .2s}
+.archcore div.product .woocommerce-product-gallery .flex-direction-nav a::before{content:"";width:10px;height:10px;border:solid currentColor;border-width:0 0 2px 2px;transform:translateX(2px) rotate(45deg)}
+.archcore div.product .woocommerce-product-gallery .flex-direction-nav .flex-next::before{transform:translateX(-2px) rotate(-135deg)}
+.archcore div.product .woocommerce-product-gallery .flex-direction-nav .flex-prev{left:10px}.archcore div.product .woocommerce-product-gallery .flex-direction-nav .flex-next{right:10px}
+.archcore div.product .woocommerce-product-gallery .flex-direction-nav a:hover{background:rgb(10 13 19/.85)}
+.archcore div.product .woocommerce-product-gallery .flex-direction-nav .flex-disabled{opacity:.25;pointer-events:none}
+.archcore div.product .woocommerce-product-gallery .flex-direction-nav a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* Preço (MUNDO-127): a regra do WooCommerce (.woocommerce:where(…) div.product p.price, cor #958e09 e 1.25em) empatava em especificidade
+   com a do ArchCore e vencia pela ordem. O prefixo body.archcore desempata; cor e escala vêm dos tokens. */
+body.archcore div.product :is(p.price,span.price){color:var(--ac-text);font:800 30px/1.1 var(--ac-font-head)}
+body.archcore div.product .woocommerce-variation-price .price{color:var(--ac-text);font:800 24px/1.1 var(--ac-font-head)}
+body.archcore div.product :is(p.price,span.price) del{color:var(--ac-muted);font-weight:500}
+@media(max-width:640px){body.archcore div.product .summary p.price{font-size:26px}}
+/* Simulador de frete (MUNDO-128): a tabela herdava o zebrado claro do tema; segue a superfície do ArchCore. */
+.archcore #wc-shipping-sim{border-top-color:var(--ac-line)}
+.archcore #wc-shipping-sim-results{background:transparent!important;color:var(--ac-text)}
+.archcore #wc-shipping-sim-results table{width:100%;margin:12px 0 0;border:1px solid var(--ac-line);border-collapse:separate;border-spacing:0;border-radius:16px;overflow:hidden;background:var(--ac-surface)!important}
+.archcore #wc-shipping-sim-results :is(tbody,tr,th,td){background:transparent!important;color:var(--ac-text)!important;border:0!important}
+.archcore #wc-shipping-sim-results :is(th,td){padding:12px 16px;font-size:14px;line-height:1.4;vertical-align:middle}
+.archcore #wc-shipping-sim-results tr+tr :is(th,td){border-top:1px solid var(--ac-line)!important}
+.archcore #wc-shipping-sim-results th{font-weight:600;text-align:left}
+.archcore #wc-shipping-sim-results td.col-cost{font-weight:800;white-space:nowrap;text-align:right}
+.archcore #wc-shipping-sim-results :is(small,span,p,div):not(.woocommerce-Price-amount){background:transparent!important}
+.archcore #wc-shipping-sim-results small{color:var(--ac-muted)!important}
+.archcore #wc-shipping-sim-results .no-results{margin:12px 0 0;padding:10px 14px;border:1px solid rgb(255 120 120/.35);border-radius:12px;background:rgb(255 90 90/.1)!important;color:#ffc2c2!important}
+/* Oportunidades (MUNDO-132): a central usa os cards .ac-card da vitrine (Storefront::card via filtro agce_center_grid_html) em largura de vitrine. */
+.archcore .ac-container[data-width=narrow]:has(.agce-hub){max-width:var(--ac-max,1320px)}
+.archcore .ac-page .agce-hub{line-height:1.5}
+.archcore .ac-page .agce-hub>section{margin:0 0 48px}
+.archcore .ac-page .agce-hub h2{margin:0 0 18px;font:700 clamp(22px,2.4vw,30px)/1.15 var(--ac-font-head);color:var(--ac-text)}
+.archcore .ac-page .agce-hub .ac-grid.agce-acgrid{gap:18px;margin:0 0 24px}
+.archcore .ac-page .agce-hub .ac-card a{color:inherit}
+.archcore .ac-page .agce-hub .agce-filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.archcore .ac-page .agce-hub .agce-filters a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--ac-line);border-radius:999px;color:var(--ac-text);text-decoration:none;font:600 14px var(--ac-font-body)}
+.archcore .ac-page .agce-hub .agce-filters a[aria-current]{background:var(--ac-text);color:var(--ac-ink);border-color:var(--ac-text)}
+.archcore .ac-page .agce-hub .agce-pages{display:flex;align-items:center;justify-content:center;gap:14px}
+.archcore .ac-page .agce-hub .agce-pages a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--ac-line);border-radius:999px;color:var(--ac-text);text-decoration:none}
+/* Minha Conta (MUNDO-135) */
+/* País é fixo (só Brasil): o WooCommerce imprime texto + campo oculto, que a grade do formulário espremia em ~44px. */
+.archcore :is(#billing_country_field,#shipping_country_field):has(input[type=hidden]){display:none!important}
+/* Texto genérico do WooCommerce no painel ("A partir do painel de controle…"): os cards logo abaixo já levam aos mesmos lugares. */
+.archcore .woocommerce-MyAccount-content>p:has(a[href*="edit-address"]):has(a[href*="edit-account"]){display:none}
+/* Abas no celular: grade com quebra de linha em vez de rolagem horizontal escondida (nenhuma aba fica cortada). */
+@media(max-width:900px){
+ .archcore .woocommerce-MyAccount-navigation ul{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;overflow:visible}
+ .archcore .woocommerce-MyAccount-navigation a{white-space:normal;min-height:44px}
+ .archcore .woocommerce-MyAccount-navigation-link--customer-logout{margin-top:0!important;padding-top:0!important;border-top:0!important;order:99} /* Sair sempre por último (Favoritos entra depois dele) */
+}
+/* Achados da auditoria ampliada (alpha.16), um a um com a origem: */
+/* migalhas: link de 21px de altura (alvo < 24px) */
+.archcore .ac-crumbs a{display:inline-flex;align-items:center;min-height:24px}
+/* pontos do carrossel de campanhas (relatado pelo operador 06/12): o reset do próprio ArchCore body.archcore *{box-sizing:border-box}
+   vencia o content-box do ponto; com padding 8px numa caixa de 16px a área pintada (background-clip:content-box) ficava com 0px de altura
+   e os pontos sumiam. Volta a caixa de 24px com o ponto de 8px visível; o inativo ganha contraste sobre o card escuro. */
+.archcore .ac-promo__dot{box-sizing:content-box!important;padding:8px!important;height:8px!important}
+.archcore .ac-promo__dot:not([aria-current=true]){background-color:rgb(255 255 255/.38)}
+/* tamanhos rápidos no card: 6px entre botões ficava abaixo do espaçamento mínimo do design (8px) */
+.archcore .ac-sizes{gap:8px}
+/* "Monte o look" em 1024–1199px: a coluna do nome ficava com 36–64px e cortava o texto; o seletor de tamanho desce para a linha de baixo */
+@media(max-width:1199px){.archcore .ac-look__row{grid-template-columns:auto minmax(0,1fr)}.archcore .ac-look__row select{grid-column:1/-1;width:100%}}
+.archcore .ac-look__name a{overflow-wrap:anywhere}
+/* olho da senha (22px): alvo mínimo de 32px */
+.archcore button.show-password{min-width:32px;min-height:32px;display:inline-grid;place-items:center}
+/* endereço: "+ Adicionar complemento" do Fluid com 18px de altura; placeholder do select2 #444 sobre fundo escuro (2,05:1) */
+.archcore .fc-expansible-form-section__toggle-plus{display:inline-flex!important;align-items:center;min-height:44px}
+.archcore .select2-container .select2-selection__placeholder{color:var(--ac-muted)!important}
+/* País como seletor (quando há mais de um país de entrega): linha inteira, sem caixa espremida */
+.archcore :is(#billing_country_field,#shipping_country_field){grid-column:1/-1;width:100%!important;float:none!important}
+.archcore :is(#billing_country_field,#shipping_country_field) :is(select,.select2-container){width:100%!important}
+/* botões de conta em 320px: texto longo ("Adicionar método de pagamento", "Procurar produtos") estourava o card */
+.archcore .woocommerce-MyAccount-content :is(.button,#place_order){max-width:100%;height:auto;white-space:normal;text-align:center;line-height:1.25;padding-block:12px!important}
+/* toolbar da categoria em 320px: o seletor de ordenação (largura intrínseca) passava 6px da tela */
+@media(max-width:400px){.archcore .ac-toolbar .woocommerce-ordering{min-width:0;max-width:100%;flex:1 1 100%}.archcore .ac-toolbar .woocommerce-ordering select{width:100%;max-width:100%}}
+/* olho da senha do WooCommerce (.show-password-input, 22px): alvo de 32px centrado no campo */
+.archcore .password-input{position:relative;display:block}
+.archcore button.show-password-input{width:32px!important;height:32px!important;top:50%!important;right:8px!important;transform:translateY(-50%);margin:0!important}
+/* "+ Adicionar complemento/bairro" do Fluid nos endereços da conta: 18px de altura */
+.archcore [id^="fc-expansible-form-section__toggle-plus--"]{display:inline-flex!important;align-items:center;min-height:44px}
+/* asterisco de obrigatório #a00 sobre o card escuro (2,4:1) */
+.archcore abbr.required{color:#ff9a9a!important;text-decoration:none} /* vence .woocommerce form .form-row .required{color:#a00} */
+/* "Não sei meu CEP" do simulador: 16px de altura */
+.archcore #wc-shipping-sim-br-cep-finder a{display:inline-flex;align-items:center;min-height:24px}
+/* entrar/cadastrar: link alternativo com 22px de altura */
+.archcore .ac-auth__alt button{min-height:44px}
+/* consentimento da inscrição: linha de 21px (alvo do checkbox é o rótulo) */
+.archcore .agme-signup-check{padding-block:3px}
+/* nome no "Monte o look": link de uma linha com 18px */
+.archcore .ac-look__name a{padding-block:3px}
+/* hero no celular: os dois botões lado a lado passavam 16px da tela (cortados pelo overflow do hero) */
+/* origem: no celular a coluna do hero é 1fr (= minmax(auto,1fr)) e cresce até o min-content dos botões (390px numa área de 358px) */
+@media(max-width:1023px){.archcore .ac-hero__in{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.archcore .ac-hero__ctas{display:flex;flex-wrap:wrap;gap:10px}.archcore .ac-hero__ctas .ac-btn{flex:1 1 100%;max-width:100%}}
+/* Oportunidades: cabeçalho da página na mesma largura da grade (alinha título e cards) */
+body:has(.agce-hub) .ac-phero[data-width=narrow] .ac-wrap{max-width:var(--ac-max,1320px)}
+/* Produto: "Limpar" (a.reset_variations) flutuava colado às amostras de tamanho; vai para a linha de baixo com respiro e alvo de 24px */
+.archcore div.product .variations td.value{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+.archcore div.product .variations td.value::after{content:"";order:1;flex-basis:100%;height:0}
+.archcore div.product .variations td.value>.reset_variations{order:2;display:inline-flex;align-items:center;min-height:24px;margin:2px 0 0!important;float:none!important;position:static!important}
+/* Simulador de frete: caixa de depuração do plugin (modo debug ligado, só administradores a veem) seguia creme com texto claro */
+.archcore #wc-shipping-sim-debug-box{background:var(--ac-surface2,#151b26)!important;color:var(--ac-muted)!important;border:1px solid var(--ac-line);border-radius:14px;padding:12px 14px;font-size:12px}
+.archcore #wc-shipping-sim-debug-box *{background:transparent!important;color:inherit!important}
+/* Produto: carrossel de cupons e campanhas no lugar do card único */
+.archcore div.product .ac-pd-offers{margin:4px 0 0}
+.archcore div.product .ac-pd-offers .ac-promo{border-radius:22px}
+/* Produto: setas de quantidade do mundo-m-cart vinham pretas (color:#000!important) sobre fundo escuro e com 16×25px — invisíveis e pequenas.
+   Viram um controle segmentado vertical ao lado da quantidade, com chevrons desenhados em CSS (não dependem da fonte de ícones). */
+.archcore form.cart .mundom-cart-qty-manage{display:grid!important;grid-template-rows:1fr 1fr;align-self:stretch;width:auto;flex:0 0 auto;min-height:48px;max-height:58px;border:1px solid var(--ac-line);border-radius:14px;background:var(--ac-surface2,#151b26);overflow:hidden}
+.archcore form.cart .mundom-cart-qty-manage button.qty-manage-button.qty-manage-button{display:grid!important;place-items:center;width:40px;flex:1 1 50%!important;height:auto!important;min-height:24px;color:var(--ac-text)!important;background:transparent!important}
+.archcore form.cart .mundom-cart-qty-manage button.qty-manage-button.qty-manage-button+button{border-top:1px solid var(--ac-line)!important}
+.archcore form.cart .mundom-cart-qty-manage button.qty-manage-button.qty-manage-button:is(:hover,:focus-visible):not(:disabled){background:rgb(255 255 255/.08)!important;color:var(--ac-text)!important}
+.archcore form.cart .mundom-cart-qty-manage button.qty-manage-button:focus-visible{outline:2px solid var(--ac-accent,#3d7bff);outline-offset:-2px}
+.archcore form.cart .mundom-cart-qty-manage button.qty-manage-button i{display:none}
+.archcore form.cart .mundom-cart-qty-manage button.qty-manage-button::before{content:"";width:8px;height:8px;border:solid currentColor;border-width:2px 2px 0 0;transform:translateY(2px) rotate(-45deg)}
+.archcore form.cart .mundom-cart-qty-manage #qty-manage-decrement::before{transform:translateY(-2px) rotate(135deg)}
+/* Carrossel de campanhas: pontos com alvo de 24px precisam de respiro entre si */
+.archcore .ac-promo__dots{gap:8px}
+/* Linha de compra (quantidade + setas + botão animado do mundo-m-cart) não cabia em 320px: 90+42+168+24 > 288 */
+.archcore form.cart .animated-cart-button-wrapper{min-width:0}
+.archcore form.cart .animated-add-to-cart-button{min-width:0;max-width:100%}
+@media (max-width:400px){.archcore form.cart .quantity{flex:0 0 64px!important;width:64px!important}.archcore form.cart .quantity input.qty{width:64px!important;min-width:0!important}.archcore form.cart .animated-add-to-cart-button{padding-inline:12px!important;gap:8px}}
+/* Card: o botão "Adicionar" ficava a 6px das amostras quando o card é o mais alto da linha (margin-top:auto = 0) */
+.archcore .ac-card__body>.ac-sizes{margin-bottom:6px}
+/* Minha Conta › cobrança: "Tipo de pessoa"/"CPF" duplicados do PagBank (os valores vêm dos campos BR no servidor — Commerce::authHooks) */
+.archcore .woocommerce-MyAccount-content form:has([name=billing_cpf]) .form-row:has(>.woocommerce-input-wrapper>[name^="_wc_billing/pagbank/"]),
+.archcore .woocommerce-MyAccount-content form:has([name=billing_cpf]) .form-row:has([name^="_wc_billing/pagbank/"]){display:none!important}
+
+/* Colunas ajustadas por dispositivo no Studio. */
+@media(max-width:1023px){.ac-products.ac-products[data-cols-t="1"]{--c:1!important}.ac-products.ac-products[data-cols-t="2"]{--c:2!important}.ac-products.ac-products[data-cols-t="3"]{--c:3!important}.ac-products.ac-products[data-cols-t="4"]{--c:4!important}.ac-products.ac-products[data-cols-t="5"]{--c:5!important}.ac-products.ac-products[data-cols-t="6"]{--c:6!important}}
+@media(max-width:640px){.ac-products.ac-products[data-cols-m="1"]{--c:1!important}.ac-products.ac-products[data-cols-m="2"]{--c:2!important}.ac-products.ac-products[data-cols-m="3"]{--c:3!important}.ac-products.ac-products[data-cols-m="4"]{--c:4!important}.ac-products.ac-products[data-cols-m="5"]{--c:5!important}.ac-products.ac-products[data-cols-m="6"]{--c:6!important}}
+
+/* Rastreio: formulário e linha do tempo */
+.ac-track__form{display:grid;gap:14px}.ac-track__form label{display:grid;gap:6px;font-weight:600;font-size:14px}.ac-track__form label em{font-weight:400;color:var(--ac-muted,#9aa3b2);font-style:normal}
+.ac-track__form input{min-height:48px;padding:0 14px;border-radius:14px;border:1px solid var(--ac-line);background:rgba(255,255,255,.04);color:inherit;font:inherit}
+.ac-track__form input:focus{outline:2px solid var(--ac-accent,#3b7bff);outline-offset:1px}.ac-track__err{margin:14px 0 0;color:#ff8a8a;font-weight:600}
+.ac-track--result{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.ac-track--result .ac-track__main{grid-row:span 2}
+.ac-tl{padding:clamp(22px,4vw,36px);border-radius:32px;border:1px solid var(--ac-line);background:radial-gradient(600px 240px at 0 0,rgba(var(--ac-accent-rgb,59,123,255),.14),transparent 70%),rgba(255,255,255,.03)}
+.ac-tl__head h3{margin:2px 0 4px;font:800 clamp(24px,3vw,32px)/1.1 var(--ac-font-head)}.ac-tl__head p{margin:0;color:var(--ac-muted,#9aa3b2)}.ac-tl__dest{margin:16px 0 0;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05)}
+.ac-tl__list{list-style:none;margin:24px 0 0;padding:0;position:relative}.ac-tl__item{position:relative;display:grid;grid-template-columns:22px 1fr;gap:14px;padding-bottom:22px}
+.ac-tl__item:not(:last-child)::before{content:"";position:absolute;left:10px;top:22px;bottom:0;width:2px;background:var(--ac-line)}
+.ac-tl__dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--ac-line);background:var(--ac-bg,#0b0f17)}
+.ac-tl__item.is-current .ac-tl__dot{border-color:var(--ac-accent,#3b7bff);background:var(--ac-accent,#3b7bff);box-shadow:0 0 0 6px rgba(var(--ac-accent-rgb,59,123,255),.2)}
+.ac-tl__item strong{display:block;font-size:16px}.ac-tl__item time{display:block;color:var(--ac-muted,#9aa3b2);font-size:13px;margin-top:2px}.ac-tl__item p{margin:6px 0 0}
+@media(max-width:820px){.ac-track--result{grid-template-columns:1fr}.ac-track--result .ac-track__main{grid-row:auto}}
+/* Rastreio dentro da página do tema: as superfícies são escuras pelos tokens; o texto não pode depender da cor do tema da página. */
+.ac-track,.ac-track__card,.ac-track__help,.ac-track__main{color:var(--ac-text,#f4f6fb)}
+.ac-track__card h2,.ac-track__card h3,.ac-track__help h3{color:inherit}.ac-track__form input{color:var(--ac-text,#f4f6fb)}.ac-track__form input::placeholder{color:var(--ac-muted,#9aa3b2)}
+.ac-track__card{background-color:var(--ac-surface,#0f131c);border-color:var(--ac-line,rgba(255,255,255,.12))}.ac-track__help{background-color:var(--ac-surface2,#151a26);border-color:var(--ac-line,rgba(255,255,255,.12));color:var(--ac-text,#f4f6fb)}
+.ac-track__help li span{color:var(--ac-muted,#9aa3b2)}
+.ac-tl{background-color:var(--ac-surface,#0f131c);color:var(--ac-text,#f4f6fb);border-color:var(--ac-line,rgba(255,255,255,.12))}.ac-tl__item:not(:last-child)::before{background:var(--ac-line,rgba(255,255,255,.18))}.ac-tl__dot{border-color:var(--ac-line,rgba(255,255,255,.3))}
+.ac-track__form input{width:100%;box-sizing:border-box}
+/* release marker (MUNDO-234): verified against served content after a deploy; must equal ARCHGTI_MUNDOM_VERSION (tests/cache-scope.php) */
+:root{--agm-release:"1.2.0-alpha.36"}

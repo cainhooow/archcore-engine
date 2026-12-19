@@ -1,0 +1,43 @@
+/* Complemento das telas de Oportunidades no ArchPanel: apenas disposição; cores e componentes são do painel. */
+.agce-panel-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.agce-panel-actions{display:flex;justify-content:flex-end;gap:12px;white-space:nowrap}
+.agce-panel-actions a{display:inline-flex;align-items:center;min-height:40px}
+.agce-panel-table{width:100%}
+.agce-panel-checks{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0 0 16px;padding:0;border:0}
+.agce-panel-checks legend{margin-bottom:8px;font-weight:600}
+#ap-app .ap-form-card{margin-bottom:16px}
+#ap-app .ap-field textarea,#ap-app .ap-field select[multiple]{width:100%}
+@media(max-width:782px){
+ .agce-panel-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ .agce-panel-table,.agce-panel-table tbody,.agce-panel-table tr,.agce-panel-table td{display:block;box-sizing:border-box;width:100%}
+ .agce-panel-table tr{padding:10px 0;border-bottom:1px solid rgba(127,127,127,.35)}
+ #ap-app .agce-panel-table td{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:4px 0;border:0;text-align:right;overflow-wrap:anywhere}
+ .agce-panel-table td::before{content:attr(data-label);font-weight:600;text-align:left}
+}
+/* Barra de salvar na largura dos cartões e campos alinhados pelo topo quando o vizinho tem texto de ajuda. */
+#ap-app form>.ap-form-card,#ap-app form>.ap-form-actions{box-sizing:border-box;width:100%;max-width:720px}
+#ap-app .ap-form-grid>.ap-field{align-content:start;align-self:start}
+/* Seletor de catálogo e prévia. Variáveis do painel; a prévia vive fora de #ap-app (Modal API). */
+#ap-app .agce-picker{display:grid;gap:8px;align-content:start;min-width:0}
+#ap-app .agce-picker input[type=search]{width:100%;min-height:40px;box-sizing:border-box}
+#ap-app .agce-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+#ap-app .agce-chips:empty{display:none}
+#ap-app .agce-chips li{display:flex;align-items:center;gap:8px;max-width:100%;margin:0;padding:4px 4px 4px 8px;border:1px solid var(--ap-border);border-radius:var(--ap-radius);background:var(--ap-elevated)}
+#ap-app .agce-picker img{width:36px;height:36px;object-fit:cover;border-radius:6px;flex:none}
+#ap-app .agce-picker-text{display:grid;min-width:0;text-align:left;overflow-wrap:anywhere}
+#ap-app .agce-picker-text small{color:var(--ap-muted)}
+#ap-app .agce-chips button{min-width:36px;min-height:36px;flex:none;border:0;background:none;color:var(--ap-text);font-size:20px;cursor:pointer}
+#ap-app .agce-results{max-height:320px;overflow:auto;border:1px solid var(--ap-border);border-radius:var(--ap-radius);background:var(--ap-surface)}
+#ap-app .agce-results[hidden]{display:none}
+#ap-app .agce-results button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 10px;border:0;border-bottom:1px solid var(--ap-border);background:none;color:var(--ap-text);cursor:pointer;text-align:left}
+#ap-app .agce-results button:hover:not(:disabled),#ap-app .agce-results button:focus-visible{background:var(--ap-elevated)}
+#ap-app .agce-results button:disabled{opacity:.45;cursor:default}
+#ap-app .agce-results button .agce-picker-text{flex:1}
+.agce-preview-sizes{display:flex;flex-wrap:wrap;gap:8px}
+.agce-preview-sizes button[aria-pressed=true]{outline:2px solid currentColor}
+.agce-preview-scroll{overflow:auto}
+.agce-preview-frame{display:block;height:min(70vh,720px);border:1px solid rgba(127,127,127,.4);border-radius:8px;background:#fff;margin:0 auto}
+/* A superfície translúcida padrão da Modal API reduzia a leitura sobre o painel claro. */
+body .modal-api-container:has(.agce-preview-frame){background:var(--ap-surface,#fff);color:var(--ap-text,#111)}
+body .modal-api-container:has(.agce-preview-frame) :is(.modal-api-title,.ap-field-help){color:var(--ap-text,#111)}
+body .modal-api-container:has(.agce-preview-frame) .modal-api-close{color:var(--ap-text,#111)}

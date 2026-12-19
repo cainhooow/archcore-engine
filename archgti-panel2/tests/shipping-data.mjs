@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import { Client } from './client.mjs';
+const c = await new Client().login('admin');
+const call = async (route, method, body) => { const r = await c.api(route, method, body); return r.body ?? r.data ?? r; };
+const created = await c.api('/r/produtos', 'POST', { values: { name: 'QA frete ' + Date.now(), type: 'simple', regular_price: '50', weight: '1.05', length: '35', width: '25,5', height: '15' } });
+const out = created.body ?? created.data ?? created;
+console.log('criado', JSON.stringify(out).slice(0, 300));
+const id = out.id ?? out.item?.id;
+assert(id);
+const got = await call(`/r/produtos/${id}`);
+const v = got.values ?? got.item ?? got;
+assert.deepEqual([v.weight, v.length, v.width, v.height], ['1.05', '35', '25.5', '15']);
+console.log('OK peso e medidas gravados na unidade da loja, com vírgula');
+const sim = await call(`/r/produtos/${id}/actions/simular-frete`, 'POST', { values: { postcode: '06018-100' } });
+console.log('simulação', JSON.stringify(sim).slice(0, 300));
+const bad = await call(`/r/produtos/${id}/actions/simular-frete`, 'POST', { values: { postcode: '123' } });
+console.log('cep curto', JSON.stringify(bad).slice(0, 160));
+await c.api(`/r/produtos/${id}`, 'DELETE').catch(() => {});

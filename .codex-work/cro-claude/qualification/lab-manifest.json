@@ -1,0 +1,123 @@
+{
+ "version": 1,
+ "images": {
+  "wordpress": "wordpress:php8.3-apache",
+  "mariadb": "mariadb:11.4",
+  "playwright": "mcr.microsoft.com/playwright:v1.65.2-noble"
+ },
+ "php": "8.3",
+ "woocommerce_min": "11.3.2",
+ "theme": "hello-biz",
+ "orders": [
+  "hpos",
+  "cpt"
+ ],
+ "browsers": [
+  "chromium",
+  "webkit"
+ ],
+ "candidate_plugins": {
+  "archgti-panel2": "archgti-panel2.php",
+  "archgti-mundom-core": "archgti-mundom-core.php",
+  "account-manager": "custom-account-shortcodes.php"
+ },
+ "required_plugins": {
+  "woocommerce": "woocommerce.php",
+  "elementor": "elementor.php",
+  "modal-api": "plugin.php",
+  "delirevey": "index.php",
+  "fluid-checkout": "fluid-checkout.php",
+  "shipping-simulator-for-woocommerce": "main.php",
+  "variation-swatches-woo": "variation-swatches-woo.php",
+  "woo-checkout-field-editor-pro": "checkout-form-designer.php",
+  "woocommerce-extra-checkout-fields-for-brazil": "woocommerce-extra-checkout-fields-for-brazil.php",
+  "mundo-m-cart": "plugin.php",
+  "mundo-m-header": "index.php",
+  "archgti-cart-checkout-ui": "archgti-cart-checkout-ui.php",
+  "archgti-product-catalog-ui": "archgti-product-catalog-ui.php"
+ },
+ "fixtures": {
+  "storefront": "qualification/fixtures/storefront"
+ },
+ "fixture_files": [
+  "rehost.php",
+  "export-bundle.sh",
+  "bundle/SHA256SUMS",
+  "bundle/storefront.sql.gz",
+  "bundle/uploads.tar.gz",
+  "requirements.json",
+  "validate-storefront.php",
+  "theme-hello-biz/style.css",
+  "../transition.php"
+ ],
+ "runners": [
+  "cro-claude/qualification/lib.sh",
+  "cro-claude/deploy/release_gate.py",
+  "2026-12-06-archpanel-production/visual-qa/qa.sh",
+  "2026-12-06-archpanel-production/visual-qa/webkit.sh"
+ ],
+ "stages": [
+  {
+   "id": "unit-gate",
+   "cmd": "cd {root}/plugins/.codex-work/cro-claude/deploy && python3 -m unittest test_gate_entrypoints test_archdeploy test_qualify_all test_content_verify test_perf_gate test_vendor_release test_vendor_deploy 2>&1",
+   "inputs": [
+    "plugins/.codex-work/cro-claude/deploy/*.py"
+   ],
+   "min_assertions": 70
+  },
+  {
+   "id": "engine",
+   "cmd": "bash {root}/plugins/.codex-work/cro-claude/qualification/stages/engine.sh",
+   "inputs": [
+    "plugins/account-manager/engine/**"
+   ],
+   "min_assertions": 300
+  },
+  {
+   "id": "core-contracts",
+   "cmd": "bash {root}/plugins/.codex-work/cro-claude/qualification/stages/core-contracts.sh",
+   "inputs": [
+    "plugins/archgti-mundom-core/{src,assets,templates}/**",
+    "plugins/archgti-mundom-core/tests/**",
+    "plugins/archgti-mundom-core/archgti-mundom-core.php",
+    "plugins/account-manager/**",
+    "plugins/.codex-work/cro-claude/archpanel2/lab/**"
+   ],
+   "min_assertions": 80
+  },
+  {
+   "id": "purge",
+   "cmd": "AP2_LAB_SH={root}/plugins/.codex-work/cro-claude/archpanel2/lab/lab.sh QUALIFY_NS={ns} bash {root}/plugins/account-manager/connector/tests/run-purge.sh 2>&1",
+   "inputs": [
+    "plugins/account-manager/**",
+    "plugins/.codex-work/cro-claude/archpanel2/lab/**"
+   ],
+   "min_assertions": 50
+  },
+  {
+   "id": "core-storefront",
+   "cmd": "STOREFRONT_LABEL=core-{core_version} bash {root}/plugins/.codex-work/cro-claude/qualification/stages/storefront.sh",
+   "inputs": [
+    "plugins/archgti-mundom-core/{src,assets,templates}/**",
+    "plugins/archgti-mundom-core/archgti-mundom-core.php",
+    "plugins/.codex-work/cro-claude/archcore-studio/visual-qa/*.js*",
+    "plugins/.codex-work/cro-claude/archcore-studio/visual-qa/lib/**"
+   ],
+   "min_assertions": 200,
+   "fixtures": true
+  },
+  {
+   "id": "core-cache-ols",
+   "cmd": "bash {root}/plugins/.codex-work/cro-claude/qualification/stages/core-cache-ols.sh",
+   "inputs": [
+    "plugins/archgti-mundom-core/{src,assets,templates}/**",
+    "plugins/archgti-mundom-core/archgti-mundom-core.php",
+    "plugins/.codex-work/cro-claude/qualification/ols-lab/**"
+   ],
+   "min_assertions": 17
+  }
+ ],
+ "required_files": [
+  "helpers/wp-cli.phar"
+ ]
+}

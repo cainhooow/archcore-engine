@@ -1,0 +1,6 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';import {Client,RESULTS,URL_} from './client.mjs';
+const c=await new Client().login('admin'),rows=[];async function config(protect){const r=await c.api('/settings/rotas');const s=await c.api('/settings/rotas','PUT',{revision:r.data.revision,values:{protect,base:'dashboard'}});assert.equal(s.status,200);}
+try{
+ for(const protect of [false,true]){await config(protect);const open=await c.api('/legacy/open','POST',{path:'index.php'});assert.equal(open.status,200);const first=await c.raw(open.data.url);assert.equal(first.status,302);const next=first.headers.get('location');assert(next.startsWith(URL_+'/dashboard/legacy/wp-admin/'),next);const done=await c.raw(next);assert.equal(done.status,200);rows.push({name:'retorno 1.x permanece no alias com proteção '+protect,ok:true});}
+ const fresh=await new Client().login('admin');const r=await fresh.raw('/wp-admin/index.php');assert.equal(r.status,302);assert.equal(r.headers.get('location'),URL_+'/dashboard/');rows.push({name:'navegação direta sem concessão vai ao painel 2.0',ok:true});
+}finally{await config(false);fs.writeFileSync(RESULTS+'/legacy-redirects.json',JSON.stringify({rows},null,2));rows.forEach(x=>console.log('OK',x.name));}

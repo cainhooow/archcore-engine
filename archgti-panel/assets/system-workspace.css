@@ -1,0 +1,58 @@
+/* Core list workspaces: shared controls around the original WordPress list table. */
+.ap-list-screen .ap-list-heading{justify-content:flex-start;gap:12px;margin:0 0 16px}
+.ap-list-screen .ap-list-heading h1{margin:0;padding:0;font-size:clamp(24px,3vw,32px);line-height:1.25;font-weight:650;color:var(--ap-text)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .ap-list-heading .page-title-action{top:auto;margin:0;border-color:var(--ap-primary);background:var(--ap-primary);color:var(--ap-on-primary)}
+html[data-ap-theme] body.ap-native-page #wpcontent #wpbody-content .ap-list-heading .page-title-action:hover{background:color-mix(in srgb,var(--ap-primary) 88%,var(--ap-surface))}
+.ap-list-screen .subsubsub{display:flex;flex-wrap:wrap;gap:4px 8px;float:none;width:auto;margin:12px 0;text-align:start;line-height:1.5}
+.ap-list-screen .subsubsub a{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:4px 8px;border-radius:6px}
+.ap-list-screen .subsubsub a.current{background:var(--ap-elevated);color:var(--ap-text)}
+body.ap-enabled .ap-list-screen .ap-list-search{display:flex;align-items:stretch;gap:8px;float:none;position:static;max-width:480px;width:100%;height:auto;margin:0 0 12px}
+.ap-list-screen .ap-list-search input[type=search]{flex:1;min-width:0;width:100%;margin:0}
+.ap-list-screen .ap-list-search input[type=submit]{white-space:normal;max-width:50%;margin:0}
+body.ap-enabled .ap-list-screen .tablenav{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:0 0 12px}
+body.ap-enabled .ap-list-screen .tablenav.bottom{margin:12px 0 20px}
+.ap-list-screen .tablenav .tablenav-pages{display:flex;align-items:center;gap:8px;float:none;margin:0;width:auto;height:auto;line-height:1.5}
+.ap-list-screen .tablenav .displaying-num{position:static;display:block;margin:0}
+.ap-list-screen .tablenav-pages .pagination-links{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.ap-list-screen .tablenav-pages .pagination-links:empty,.ap-list-screen .tablenav-pages.one-page .pagination-links,.ap-list-screen .tablenav>br.clear{display:none}
+.ap-list-screen .ap-list-toolbar{display:flex;align-items:flex-start;flex-wrap:wrap;gap:8px;min-width:0;max-width:100%}
+.ap-list-screen .ap-list-disclosure{min-width:0;max-width:100%}
+.ap-list-screen .ap-list-toggle{width:max-content;max-width:100%;min-height:38px;padding:6px 10px;font-size:12px;list-style:none}
+.ap-list-screen .ap-list-toggle::-webkit-details-marker{display:none}
+.ap-list-screen .ap-list-toggle:focus-visible{outline:2px solid var(--ap-focus);outline-offset:3px}
+.ap-list-screen .ap-list-toggle::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-3px 2px 0}
+.ap-list-screen .ap-list-disclosure[open]>.ap-list-toggle::after{transform:rotate(225deg);margin:3px 2px 0}
+.ap-list-screen .ap-list-selection:empty{display:none}
+.ap-list-screen .ap-list-selection{padding:1px 6px;border-radius:5px;background:var(--ap-primary);color:var(--ap-on-primary);font-size:11px}
+body.ap-enabled .ap-list-screen .ap-list-disclosure>.actions,.ap-list-screen .ap-list-sort-options{display:flex;align-items:center;flex-wrap:wrap;gap:8px;float:none;max-width:100%;margin:8px 0 0;padding:8px;border:1px solid var(--ap-border);border-radius:8px;background:var(--ap-surface)}
+.ap-list-screen .ap-list-disclosure>.actions :is(select,input[type=submit],button){float:none;margin:0;min-height:38px;max-width:100%}
+.ap-list-screen .ap-list-sort{display:none}
+.ap-list-screen .ap-list-sort-options a{display:inline-flex;align-items:center;min-height:44px;padding:6px 10px;border:1px solid var(--ap-border);border-radius:6px}
+.ap-list-screen .ap-native-list{border-color:var(--ap-border);background:var(--ap-surface)}
+.ap-list-screen .ap-native-list :is(thead,tfoot){background:var(--ap-elevated)}
+.ap-list-screen .ap-native-list :is(th,td){vertical-align:top}
+.ap-list-screen .ap-native-list .row-actions a:focus-visible{outline:2px solid var(--ap-focus);outline-offset:2px}
+.ap-list-screen .ap-native-list tr:focus-within .row-actions{position:static}
+
+@media(max-width:782px){
+ .ap-list-screen .ap-list-heading{gap:8px}
+ .ap-list-screen .subsubsub{margin-top:8px}
+ .ap-list-screen .subsubsub a,.ap-list-screen .ap-list-toggle,.ap-list-screen .ap-list-disclosure>.actions :is(select,input[type=submit],button){min-height:44px}
+ .ap-list-screen .ap-list-toolbar,.ap-list-screen .tablenav .tablenav-pages{width:100%}
+ .ap-list-screen .tablenav .tablenav-pages{justify-content:flex-start;flex-wrap:wrap}
+ .ap-list-screen .ap-list-sort{display:block}
+ .ap-list-screen .ap-native-list{border:0;border-radius:0;background:transparent}
+ .ap-list-screen .ap-native-list thead tr{border:1px solid var(--ap-border);border-radius:8px}
+ .ap-list-screen .ap-native-list tfoot{display:none}
+ .ap-list-screen .ap-native-list .check-column{flex-basis:38px;width:38px}
+ .ap-list-screen .ap-native-list .check-column input{width:22px;height:22px;margin-top:4px}
+ .ap-list-screen .ap-native-list tbody>tr:not(.inline-edit-row,.plugin-update-tr,#replyrow){margin-block:8px;border:1px solid var(--ap-border);border-radius:8px;background:var(--ap-surface)}
+ .ap-list-screen .ap-native-list .column-primary{min-width:0}
+ .ap-list-screen .ap-native-list .column-primary .toggle-row{top:0;right:0;width:44px;height:44px;color:var(--ap-primary)}
+ .ap-list-screen .ap-native-list .column-primary .toggle-row::before{color:inherit}
+ .ap-list-screen .ap-native-list .column-primary .toggle-row:focus-visible{outline:2px solid var(--ap-focus);outline-offset:-4px}
+ .ap-list-screen .ap-native-list tbody>tr:has(.toggle-row):not(.is-expanded) .row-actions{display:none}
+ .ap-list-screen .ap-native-list tbody>tr.is-expanded .row-actions{position:static;margin:8px 0 0;padding:0;white-space:normal}
+ .ap-list-screen .ap-native-list .row-actions a,.ap-list-screen .ap-native-list .row-actions .button-link{display:inline-flex;align-items:center;min-height:44px;padding:4px 7px}
+ .ap-list-screen .ap-native-list .row-actions .trash a,.ap-list-screen .ap-native-list .row-actions .delete a{color:var(--ap-error)}
+}

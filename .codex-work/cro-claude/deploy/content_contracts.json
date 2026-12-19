@@ -1,0 +1,64 @@
+{
+ "_doc": "Route asset contracts for content_verify.urls (MUNDO-190/234). Measured on production 2026-12-19 with anonymous GETs. css/js: required = release marker must be in a referenced same-site asset; absent = absent BY DESIGN (the route does not load it: any marker is stale/violation); any = not fixed. private = must not be served from a shared cache. status = allowed final statuses.",
+ "origin_resolve": "mundomasculino12.com.br:443:82.25.73.133",
+ "routes": [
+  {
+   "name": "home",
+   "url": "https://mundomasculino12.com.br/",
+   "assets": {
+    "css": "required",
+    "js": "required"
+   }
+  },
+  {
+   "name": "shop",
+   "url": "https://mundomasculino12.com.br/shop/",
+   "assets": {
+    "css": "required",
+    "js": "required"
+   }
+  },
+  {
+   "name": "product",
+   "assets": {
+    "css": "required",
+    "js": "absent"
+   },
+   "discover": {
+    "from": "https://mundomasculino12.com.br/shop/",
+    "pattern": "href=\"(https://mundomasculino12\\.com\\.br/produto/[^\"]+)\""
+   }
+  },
+  {
+   "name": "cart",
+   "url": "https://mundomasculino12.com.br/cart/",
+   "private": true,
+   "assets": {
+    "css": "required",
+    "js": "absent"
+   }
+  },
+  {
+   "name": "checkout",
+   "url": "https://mundomasculino12.com.br/checkout/",
+   "private": true,
+   "status": [
+    302,
+    200
+   ],
+   "assets": {
+    "css": "any",
+    "js": "any"
+   }
+  },
+  {
+   "name": "account",
+   "url": "https://mundomasculino12.com.br/my-account/",
+   "private": true,
+   "assets": {
+    "css": "required",
+    "js": "absent"
+   }
+  }
+ ]
+}

@@ -1,0 +1,765 @@
+/* Shared desktop geometry. Keep page, card and footer widths on one scale.
+ * These rules intentionally target known Elementor templates, not checkout UI.
+ */
+@media (min-width: 768px) {
+    body {
+        --mundom-content-width: 1280px;
+        --mundom-page-gutter: 32px;
+    }
+
+    body.home .elementor-18 > .elementor-element:not(.elementor-element-ec88484),
+    .elementor-1006 .elementor-element.elementor-element-4b3239c {
+        box-sizing: border-box;
+        width: calc(100% - 2 * var(--mundom-page-gutter)) !important;
+        max-width: var(--mundom-content-width) !important;
+        margin-inline: auto !important;
+        padding-inline: 0 !important;
+        --content-width: 100%;
+    }
+
+    body.home .elementor-18 > .elementor-element > .e-con-inner {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    body.home .elementor-18 .elementor-element.elementor-element-ac82e5c {
+        margin-top: 48px;
+    }
+
+    body.home .elementor-18 .elementor-element.elementor-element-9a5b2c6 {
+        margin-top: 24px;
+    }
+
+    body.home .elementor-18 .elementor-element.elementor-element-85a3c17 {
+        margin-top: 48px;
+        margin-bottom: 32px;
+    }
+
+    body.home .elementor-18 .elementor-element-4f53571 .elementor-heading-title,
+    body.home .elementor-18 .elementor-element-96e773c .elementor-heading-title,
+    body.home .elementor-18 .elementor-element-91ed8bb .elementor-heading-title,
+    body.home .elementor-18 .elementor-element-aa14b78 .elementor-heading-title {
+        font-size: clamp(26px, 2.5vw, 36px) !important;
+        line-height: 1.25 !important;
+        letter-spacing: 0.02em !important;
+        margin: 0;
+    }
+
+    body.home .elementor-18 .elementor-element-73137e3 {
+        --icon-size: 30px;
+        --grid-column-gap: 28px;
+        --grid-row-gap: 16px;
+    }
+
+    body.home .elementor-18 .elementor-element-73137e3 .elementor-social-icons-wrapper {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 16px 28px;
+    }
+
+    body.home .elementor-18 .elementor-element-73137e3 .elementor-grid-item {
+        margin: 0 !important;
+    }
+
+    body.home .elementor-18 .elementor-element-73137e3 .elementor-social-icon {
+        --icon-padding: 0.4em;
+    }
+
+    body.home .elementor-18 .bestsellers-loop-grid {
+        width: 100% !important;
+        max-width: none;
+        padding: 0 0 8px !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 48px 28px !important;
+    }
+}
+
+    .elementor-1677,
+    .elementor-1677 .elementor-element.elementor-element-488ef397,
+    .elementor-1677 .elementor-element-488ef397 > .e-con-inner {
+        min-width: 0;
+        height: 100% !important;
+    }
+
+    .elementor-1677 .elementor-element.elementor-element-488ef397 {
+        position: relative;
+        padding: 0 !important;
+    }
+
+    .elementor-1677 .elementor-element-488ef397 > .e-con-inner {
+        width: 100% !important;
+        gap: 0 !important;
+    }
+
+    .elementor-1677 .elementor-element.elementor-element-488ef397,
+    .elementor-1677 .elementor-element-488ef397 > .e-con-inner {
+        flex-direction: column !important;
+        justify-content: flex-start !important;
+        align-items: stretch !important;
+    }
+
+    .elementor-1677 .elementor-element.elementor-element-1a66d469,
+    .elementor-1677 .elementor-element-1a66d469 > .elementor-widget-container {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .elementor-1677 .elementor-element-1a66d469 img {
+        display: block;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        aspect-ratio: 1;
+        object-fit: cover;
+    }
+
+    .elementor-1677 .elementor-element.elementor-element-2a42040f {
+        position: absolute !important;
+        inset: 12px 12px auto auto !important;
+        width: 32px !important;
+        z-index: 2;
+        margin: 0 !important;
+        transform: none !important;
+    }
+
+    .elementor-1677 .elementor-element-2a42040f > .elementor-widget-container {
+        margin: 0 !important;
+    }
+
+    .elementor-1677 .elementor-element.elementor-element-8db9631 {
+        flex: 1 1 auto !important;
+        width: 100% !important;
+        min-width: 0;
+        min-height: 0 !important;
+        padding: 16px 0 0 !important;
+        gap: 12px !important;
+        justify-content: flex-start !important;
+    }
+
+    .elementor-1677 .elementor-element-8db9631 > .elementor-element,
+    .elementor-1677 .elementor-element-8db9631 > .elementor-element > .elementor-widget-container {
+        max-width: 100%;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .elementor-1677 .elementor-element-cffc5f3 .elementor-heading-title {
+        font-size: 16px !important;
+        font-weight: 600 !important;
+        line-height: 1.4 !important;
+        min-height: 2.8em;
+        text-align: left !important;
+        overflow-wrap: anywhere;
+        margin: 0 !important;
+    }
+
+    .elementor-1677 .elementor-element.elementor-element-0ae72e3 {
+        width: 100% !important;
+        padding: 0 !important;
+        gap: 8px !important;
+    }
+
+    .elementor-1677 .elementor-element-0ae72e3 > .elementor-element,
+    .elementor-1677 .elementor-element-0ae72e3 .elementor-widget-container {
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    /* AJAX inserts Elementor's ID-based mobile rules again. Outrank them. */
+    .elementor-1677 #price-card-2-prod .price,
+    .elementor-1677 #price-card-2-prod .woocommerce-Price-amount bdi {
+        font-size: 18px !important;
+        line-height: 1.4 !important;
+        min-height: 0 !important;
+    }
+
+    .elementor-1677 #price-card-2-prod .price del,
+    .elementor-1677 #price-card-2-prod .price del bdi {
+        font-size: 13px !important;
+    }
+
+    .elementor-1677 #price-card-2-prod .price ins {
+        text-decoration: none;
+    }
+
+    .elementor-1677 .elementor-element-3e239ba8 .price {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 8px;
+        font-size: 18px !important;
+        line-height: 1.4 !important;
+        font-weight: 600;
+        margin: 0 !important;
+    }
+
+    .elementor-1677 .elementor-element-5644271 .elementor-heading-title {
+        font-size: 13px !important;
+        line-height: 1.4 !important;
+        margin: 0;
+    }
+
+    .elementor-1677 .elementor-element-a916517,
+    .elementor-1677 .elementor-element-a916517 * {
+        font-size: 13px !important;
+        line-height: 1.5 !important;
+    }
+
+    .elementor-1677 .elementor-element.elementor-element-439a1170 {
+        margin-top: auto !important;
+        padding-top: 8px !important;
+    }
+
+    .elementor-1677 .elementor-element.elementor-element-439a1170 .elementor-button {
+        width: 100% !important;
+        min-height: 44px !important;
+        font-weight: 600 !important;
+        font-size: 14px !important;
+        line-height: 1.4 !important;
+    }
+
+    .elementor-1677 .elementor-element-439a1170 .elementor-button-text {
+        font: inherit !important;
+    }
+
+@media (min-width: 768px) {
+    body.home .elementor-18 .elementor-element.elementor-element-20926fd {
+        margin-top: 80px;
+    }
+
+    body.home .elementor-18 .elementor-element.elementor-element-5edb760,
+    body.home .elementor-18 .elementor-element.elementor-element-80587ae,
+    body.home .elementor-18 .elementor-element.elementor-element-06ce9b6 {
+        width: 100% !important;
+        max-width: 100% !important;
+        gap: 28px;
+    }
+
+    body.home .elementor-18 .elementor-element-06ce9b6 {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+
+    body.home .elementor-18 .elementor-element-06ce9b6 img {
+        width: 100% !important;
+        height: auto !important;
+        aspect-ratio: 4 / 5;
+        object-fit: cover;
+        display: block;
+    }
+
+    body.home .elementor-18 .elementor-element.elementor-element-24bcfb2 {
+        margin-top: 80px;
+        margin-bottom: 80px;
+    }
+
+    body.home .elementor-18 .elementor-element-24bcfb2 .elementor-widget-spacer {
+        display: none;
+    }
+
+    body.home .elementor-18 .elementor-element.elementor-element-1805b6e {
+        gap: 32px;
+        width: 100%;
+    }
+
+    body.home .elementor-18 .elementor-element.elementor-element-953d76b {
+        width: 100% !important;
+        padding: 0 !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 28px !important;
+    }
+
+    body.home .elementor-18 .elementor-element-953d76b > .elementor-element {
+        min-width: 0;
+        min-height: 160px;
+        padding: 24px 16px !important;
+        margin: 0 !important;
+    }
+
+    body.home .elementor-18 .elementor-element-953d76b .elementor-icon-box-title {
+        font-size: 16px !important;
+        line-height: 1.4 !important;
+    }
+
+    .elementor-1006 .elementor-element.elementor-element-4b3239c {
+        display: grid !important;
+        background-color: transparent !important;
+        grid-template-columns: 160px minmax(0, 1.2fr) minmax(0, 0.85fr) minmax(0, 1.2fr);
+        align-items: start;
+        gap: 32px;
+        padding-top: 48px;
+        border-top: 1px solid #454747;
+    }
+
+}
+
+    .elementor-1006 .elementor-element-4b3239c > .elementor-element {
+        width: 100% !important;
+        min-width: 0;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        align-self: start !important;
+    }
+
+    .elementor-1006 .elementor-element.elementor-element-fcbc0d9 {
+        display: none;
+    }
+
+    .elementor-1006 .elementor-element-3fc7857 > .elementor-widget-container {
+        margin: 0 !important;
+        padding: 0 !important;
+        text-align: left;
+    }
+
+    .elementor-1006 .elementor-element-3fc7857 img {
+        width: 140px !important;
+        height: auto;
+    }
+
+    .elementor-1006 .elementor-element-fc4c0de,
+    .elementor-1006 .elementor-element-a7c3847 {
+        gap: 24px !important;
+    }
+
+    .elementor-1006 .elementor-element-fc4c0de .elementor-heading-title,
+    .elementor-1006 .elementor-element-a7c3847 .elementor-heading-title {
+        font-size: 14px !important;
+        line-height: 1.5 !important;
+        text-align: left !important;
+        overflow-wrap: anywhere;
+    }
+
+    .elementor-1006 .elementor-element-37d45bc .elementor-heading-title,
+    .elementor-1006 .elementor-element-2109829 .elementor-heading-title,
+    .elementor-1006 .elementor-element-a9cc98c .elementor-heading-title {
+        font-size: 18px !important;
+        font-weight: 700;
+    }
+
+    .elementor-1006 .elementor-element-fc4c0de .elementor-widget-container,
+    .elementor-1006 .elementor-element-a7c3847 .elementor-widget-container,
+    .elementor-1006 .elementor-element-7248b9c > .elementor-widget-container {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .elementor-1006 .elementor-element.elementor-element-e00535e,
+    .elementor-1006 .elementor-element.elementor-element-0343e0d,
+    .elementor-1006 .elementor-element.elementor-element-76c4ba3 {
+        width: 100% !important;
+        max-width: 100%;
+        padding: 0 !important;
+        align-items: start;
+    }
+
+    .elementor-1006 .elementor-element-76c4ba3 {
+        gap: 12px !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+
+    .elementor-1006 .elementor-element-1cf494d {
+        align-self: flex-start !important;
+    }
+
+    .elementor-1006 .elementor-element-7248b9c iframe {
+        width: 100%;
+        height: 300px !important;
+        display: block;
+    }
+
+    .elementor-1006 .elementor-element.elementor-element-7a173ad {
+        grid-column: 1 / -1;
+        padding-block: 24px 40px !important;
+    }
+
+    .elementor-1006 .elementor-element-8614f7d > .elementor-widget-container {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+.elementor-1006 .elementor-element.elementor-element-4b3239c {
+    background-color: transparent !important;
+}
+
+@media (max-width: 767px) {
+    .elementor-1006 .elementor-element.elementor-element-4b3239c {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr);
+        width: calc(100% - 32px) !important;
+        max-width: 600px !important;
+        margin: 0 auto !important;
+        padding: 32px 0 0 !important;
+        gap: 32px !important;
+        border-top: 1px solid #454747;
+    }
+
+    .elementor-1006 .elementor-element.elementor-element-bdd0aee {
+        min-height: 0 !important;
+    }
+
+    .elementor-1006 .elementor-element.elementor-element-bdd0aee.elementor-hidden-mobile {
+        display: none !important;
+    }
+
+    .elementor-1006 .elementor-element-76c4ba3 {
+        max-width: 320px !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    }
+
+    .elementor-1006 .elementor-element-8614f7d .elementor-heading-title {
+        font-size: 13px !important;
+        line-height: 1.6 !important;
+    }
+}
+
+/* Category/search loop template 628 shares the storefront card hierarchy.
+ * It previously fixed card widths to 434px and split price/button into columns.
+ */
+.elementor-628:not(.swiper-slide),
+.elementor-628 .elementor-element.elementor-element-6fb4fbcd {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0;
+    height: 100%;
+}
+
+.elementor-628.swiper-slide {
+    height: auto;
+    min-width: 0;
+}
+
+.elementor-628 .elementor-element.elementor-element-6fb4fbcd {
+    position: relative;
+    padding: 0 !important;
+    margin: 0 !important;
+    gap: 0 !important;
+    justify-content: flex-start !important;
+    box-shadow: none;
+    background-color: transparent !important;
+}
+
+.elementor-628 .elementor-element.elementor-element-7450274a,
+.elementor-628 .elementor-element-7450274a > .elementor-widget-container {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background-color: transparent !important;
+}
+
+.elementor-628 .elementor-element-7450274a a,
+.elementor-628 .elementor-element-7450274a picture {
+    display: block;
+}
+
+.elementor-628 .elementor-element-7450274a img {
+    display: block;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 1;
+    object-fit: cover;
+}
+
+.elementor-628 .elementor-element.elementor-element-7a9c87c0 {
+    position: absolute !important;
+    inset: 12px 12px auto auto !important;
+    width: 32px !important;
+    z-index: 2;
+    transform: none !important;
+}
+
+.elementor-628 .elementor-element-7a9c87c0 > .elementor-widget-container {
+    margin: 0 !important;
+}
+
+.elementor-628 .elementor-element.elementor-element-55f5cd91 {
+    width: 100% !important;
+    padding: 16px 0 0 !important;
+    margin: 0 !important;
+}
+
+.elementor-628 .elementor-element-55f5cd91 > .elementor-widget-container {
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+.elementor-628 .elementor-element-55f5cd91 .elementor-heading-title {
+    font-size: 16px !important;
+    line-height: 1.4 !important;
+    font-weight: 600 !important;
+    text-align: left !important;
+    min-height: 2.8em;
+    margin: 0 !important;
+    overflow-wrap: anywhere;
+}
+
+.elementor-628 .elementor-element-05ce377:has(.elementor-shortcode:empty) {
+    display: none;
+}
+
+.elementor-628 .elementor-element.elementor-element-5141474,
+.elementor-628 .elementor-element-5141474 > .e-con-inner {
+    flex-direction: column !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    gap: 16px !important;
+    flex: 1 1 auto !important;
+}
+
+.elementor-628 .elementor-element.elementor-element-5141474 {
+    padding-top: 12px !important;
+}
+
+.elementor-628 .elementor-element.elementor-element-ddbe091,
+.elementor-628 .elementor-element.elementor-element-aa7e820 {
+    width: 100% !important;
+    max-width: 100%;
+    padding: 0 !important;
+    gap: 8px !important;
+}
+
+.elementor-628 .elementor-element-ddbe091 .elementor-widget-container,
+.elementor-628 .elementor-element-aa7e820 .elementor-widget-container {
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+.elementor-628 .elementor-element-3cdfb56 .elementor-heading-title {
+    font-size: 13px !important;
+    line-height: 1.4 !important;
+    text-align: left !important;
+    margin: 0;
+}
+
+/* Keep the product-page action consistent without changing cart behavior. */
+.elementor-228 .animated-add-to-cart-button {
+    background: #1f5edb !important;
+    border: 1px solid #1f5edb !important;
+    border-radius: 0 !important;
+    color: #fff !important;
+    min-height: 44px;
+    box-shadow: none !important;
+}
+
+.elementor-228 .animated-add-to-cart-button:hover:not(.disabled),
+.elementor-228 .animated-add-to-cart-button:focus-visible {
+    background: #1748b8 !important;
+    border-color: #1748b8 !important;
+}
+
+.elementor-228 .animated-add-to-cart-button.disabled {
+    opacity: .55;
+}
+
+.elementor-628 .elementor-element-217e8978 .price {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    margin: 0 !important;
+}
+
+.elementor-628 .elementor-element-217e8978 .price,
+.elementor-628 .elementor-element-217e8978 .price bdi,
+.elementor-1677 .elementor-element-3e239ba8 .price bdi {
+    font-size: 18px !important;
+    font-weight: 600;
+    line-height: 1.4 !important;
+}
+
+.elementor-628 .elementor-element-fa9bfdb,
+.elementor-628 .elementor-element-fa9bfdb * {
+    font-size: 13px !important;
+    line-height: 1.5 !important;
+}
+
+.elementor-628 .elementor-element.elementor-element-aa7e820 {
+    margin-top: auto !important;
+}
+
+.elementor-628 .elementor-element-1cc2b628,
+.elementor-628 .elementor-element-1cc2b628 .elementor-button-wrapper {
+    width: 100% !important;
+}
+
+.elementor-628 .elementor-element-1cc2b628 .elementor-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100% !important;
+    min-height: 44px;
+    padding: 12px 16px !important;
+    margin: 0 !important;
+    background: #1f5edb !important;
+    border: 1px solid #1f5edb !important;
+    border-radius: 0 !important;
+    color: #fff !important;
+    font-size: 14px !important;
+    line-height: 1.4 !important;
+    font-weight: 600;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.elementor-628 .elementor-element-1cc2b628 .elementor-button:hover,
+.elementor-628 .elementor-element-1cc2b628 .elementor-button:focus-visible {
+    background: #1748b8 !important;
+    border-color: #1748b8 !important;
+}
+
+@media (min-width: 768px) {
+    .elementor-2828 .elementor-element.elementor-element-91c0d {
+        display: grid !important;
+        grid-template-columns: 220px minmax(0, 1fr);
+        align-items: start;
+        width: calc(100% - 64px) !important;
+        max-width: 1280px !important;
+        margin: 40px auto 80px !important;
+        padding: 0 !important;
+        gap: 32px !important;
+    }
+
+    .elementor-2828 .elementor-element.elementor-element-9b4b0f3,
+    .elementor-2828 .elementor-element.elementor-element-54b98073 {
+        min-width: 0;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0;
+        gap: 24px !important;
+    }
+
+    .elementor-2828 .elementor-element-6e5a8325,
+    .elementor-2828 .elementor-element-6e5a8325 > .elementor-widget-container {
+        min-width: 0;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .elementor-2828 #loop-grid-pesquisa .elementor-loop-container {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        grid-auto-rows: auto !important;
+        gap: 40px 24px !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .elementor-2828 .filters-container {
+        width: 100%;
+        padding: 0 !important;
+        gap: 24px;
+    }
+
+    .elementor-2828 .price-inputs {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .elementor-2828 .price-input-group,
+    .elementor-2828 .price-input,
+    .elementor-2828 .custom-select {
+        box-sizing: border-box;
+        min-width: 0;
+        width: 100% !important;
+        max-width: 100%;
+    }
+
+    .elementor-2828 .price-input,
+    .elementor-2828 .custom-select {
+        min-height: 44px;
+        font-size: 14px;
+    }
+
+    .elementor-2828 .apply-filters {
+        width: 100%;
+        min-height: 44px;
+        padding: 12px !important;
+        background: #1f5edb !important;
+        color: #fff !important;
+        border-radius: 0 !important;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1199px) {
+    .elementor-2828 #loop-grid-pesquisa .elementor-loop-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
+
+@media (max-width: 767px) {
+    .elementor-2828 .elementor-element.elementor-element-91c0d {
+        width: calc(100% - 32px) !important;
+        margin: 24px auto 48px !important;
+        padding: 0 !important;
+    }
+
+    .elementor-2828 .elementor-element.elementor-element-54b98073 {
+        width: 100% !important;
+        padding: 0 !important;
+    }
+
+    .elementor-2828 #loop-grid-pesquisa .elementor-loop-container {
+        gap: 32px 16px !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        grid-auto-rows: auto !important;
+    }
+
+    .elementor-628 .elementor-element-55f5cd91 .elementor-heading-title,
+    .elementor-1677 .elementor-element-cffc5f3 .elementor-heading-title {
+        font-size: 15px !important;
+        min-height: 4.2em;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1199px) {
+    body.home .elementor-18 .bestsellers-loop-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        column-gap: 24px !important;
+    }
+
+    .elementor-1006 .elementor-element.elementor-element-4b3239c {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .elementor-1006 .elementor-element.elementor-element-3fc7857 {
+        grid-column: 1 / -1;
+    }
+
+    .elementor-1006 .elementor-element.elementor-element-bdd0aee {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+    body.home .elementor-18 .bestsellers-loop-grid,
+    body.home .elementor-18 .elementor-element.elementor-element-953d76b {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
+
+/* Each loop card owns its content width, including long prices and translated actions. */
+:is(.elementor-1677, .elementor-628),
+:is(.elementor-1677, .elementor-628) .e-con-inner,
+:is(.elementor-1677, .elementor-628) .elementor-widget-container {
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+:is(.elementor-1677, .elementor-628) :is(.price, .woocommerce-Price-amount, .elementor-button-text) {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.elementor-628 .elementor-element-1cc2b628 .elementor-button {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}

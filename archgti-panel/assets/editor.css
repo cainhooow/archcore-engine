@@ -1,0 +1,21 @@
+/* Editor canvases retain their original rendering. Theme only the administration chrome. */
+body.ap-editor{--wp-admin-theme-color:var(--ap-primary);--wp-admin-theme-color--rgb:129,155,250}
+body.ap-editor :where(.interface-interface-skeleton__header,.interface-interface-skeleton__sidebar,.interface-interface-skeleton__footer,.interface-interface-skeleton__actions){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+body.ap-editor :where(.edit-post-header,.editor-header,.interface-interface-skeleton__sidebar) :where(.components-button,.components-panel__body-title,.components-panel__body-toggle){color:var(--ap-text)}
+body.ap-editor :where(.interface-interface-skeleton__sidebar,.interface-interface-skeleton__header) :where(.components-panel,.components-panel__body,.components-panel__header){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+body.ap-editor .interface-interface-skeleton :focus-visible{outline-color:var(--ap-primary)}
+body.ap-editor.wp-customizer :where(.wp-full-overlay-sidebar,.customize-controls-close,.customize-section-title,.accordion-section-title,.customize-control-notifications-container){background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+body.ap-editor.wp-customizer :where(.accordion-section-title button,.customize-controls-preview-toggle,.customize-control-title,.customize-section-title h3){color:var(--ap-text)}
+body.ap-editor.wp-customizer :where(.customize-controls-close):focus-visible{outline:2px solid var(--ap-primary)}
+
+#ap-elementor-panel-toggle{display:none}
+@media(max-width:782px){
+ body.ap-editor.ap-elementor-mobile #ap-elementor-panel-toggle{
+  display:inline-flex;position:fixed;z-index:10000;inset-inline-end:12px;bottom:max(12px,env(safe-area-inset-bottom));
+  align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--ap-primary);border-radius:8px;
+  background:var(--ap-primary);color:var(--ap-on-primary);font:600 13px/1.4 system-ui,sans-serif;cursor:pointer
+ }
+ body.ap-editor.ap-elementor-mobile #ap-elementor-panel-toggle:focus-visible{outline:2px solid var(--ap-focus);outline-offset:3px}
+ body.ap-editor.ap-elementor-mobile.elementor-editor-preview #elementor-navigator{display:none}
+ body.ap-editor.ap-elementor-mobile.elementor-editor-preview #elementor-preview-responsive-wrapper{max-width:100%;margin-inline:auto}
+}

@@ -1,0 +1,66 @@
+[
+ {
+  "name": "entrega: criar zona com regiões e 3 formas",
+  "ok": true
+ },
+ {
+  "name": "entrega: editar remove forma e preserva ids",
+  "ok": true
+ },
+ {
+  "name": "entrega: validações recusam frete grátis sem mínimo e custo inválido",
+  "ok": true
+ },
+ {
+  "name": "entrega: zona padrão não removível; zona real removível",
+  "ok": true
+ },
+ {
+  "name": "entrega: classes CRUD + opções + diagnóstico",
+  "ok": true
+ },
+ {
+  "name": "pagamentos: lista, leitura sem segredos, ativar/desativar, ordem",
+  "ok": true
+ },
+ {
+  "name": "emails: lista, edição, restaurar, teste, preview",
+  "ok": true
+ },
+ {
+  "name": "emails: identidade valida cores e grava Reply-To",
+  "ok": true
+ },
+ {
+  "name": "analytics: três novas telas respondem, sem inventar dados",
+  "ok": true
+ },
+ {
+  "name": "catálogo: marcas e atributos com valores",
+  "ok": true
+ },
+ {
+  "name": "impostos: classe, alíquota (validação), opções",
+  "ok": true
+ },
+ {
+  "name": "config: checkout, contas, produtos, páginas gravam",
+  "ok": true
+ },
+ {
+  "name": "sistema: reembolsos, ações agendadas, logs, integrações",
+  "ok": true
+ },
+ {
+  "name": "configurações do site: escrita, mídia, privacidade, moeda, visibilidade",
+  "ok": true
+ },
+ {
+  "name": "perfil: exige senha atual, valida tamanho, mantém sessão",
+  "ok": true
+ },
+ {
+  "name": "permissão: assinante nega os módulos novos",
+  "ok": true
+ }
+]

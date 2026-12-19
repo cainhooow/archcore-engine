@@ -1,0 +1,65 @@
+<?php
+// MUNDO-179/180/181 no lab acs: busca→carrinho→pedido→pago, sem consentimento nada é gravado, termos com PII descartados.
+$_SERVER["HTTP_HOST"]="172.25.0.3"; require "/var/www/html/wp-load.php"; global $wpdb; $fails=0; $t=$wpdb->prefix."agce_journey";
+$ok=function($n,$c,$d='') use(&$fails){ echo ($c?"ok   ":"FAIL ").$n.($c?"":" ".$d)."\n"; if(!$c)$fails++; };
+$c=(array)get_option("agco_settings",[]); $c["enabled"]="1"; $c["policy"]=1; update_option("agco_settings",$c);
+agce_journey_install(); delete_option("agce_journey_attr_db"); do_action("init"); $ok("colunas de atribuição criadas",agce_ja_ready());
+$wpdb->query("DELETE FROM $t");
+$P=(int)(wc_get_products(["status"=>"publish","limit"=>1,"return"=>"ids"])[0]??0); $_COOKIE["agco_consent"]="v1.1000.".time(); $_COOKIE[AGCE_JOURNEY_COOKIE]=str_repeat("a",32); $_SERVER["HTTP_USER_AGENT"]="Mozilla/5.0";
+$ok("busca registrada",agce_journey_record_search("camiseta preta",3)); $ok("busca sem resultado registrada",agce_journey_record_search("moletom",0));
+$ok("PII descartada",!agce_journey_record_search("joao@example.com",1) && !agce_journey_record_search("cpf 52998224725",1));
+do_action("woocommerce_add_to_cart","k",$P,1,119,[],[]);
+$ok("carrinho atribuído à última busca",(int)$wpdb->get_var("SELECT COUNT(*) FROM $t WHERE event_type='cart' AND attributed_query='moletom' AND product_id=$P")===1);
+$o=wc_create_order(); $o->add_product(wc_get_product($P),1); $o->calculate_totals(); $o->save(); agce_ja_order($o);
+$ok("pedido atribuído (pendente)",(int)$wpdb->get_var("SELECT COUNT(*) FROM $t WHERE event_type='order' AND order_id=".$o->get_id())===1);
+$ok("pedido duplicado não duplica",(function() use($o,$wpdb,$t){ agce_ja_order($o); return (int)$wpdb->get_var("SELECT COUNT(*) FROM $t WHERE order_id=".$o->get_id())===1; })());
+$o->set_status("processing"); $o->save(); $ok("processando sem prova de pagamento não confirma",(int)$wpdb->get_var("SELECT COUNT(*) FROM $t WHERE event_type='paid'")===0);
+do_action("agme_order_paid",$o->get_id()); $ok("pagamento confirmado atualiza",(int)$wpdb->get_var("SELECT COUNT(*) FROM $t WHERE event_type='paid' AND order_id=".$o->get_id())===1);
+// Normalização protegida pelo vocabulário do catálogo.
+$v=array_flip(["tenis","vans","havaianas","camiseta","bone","calca","shorts","jeans"]);
+$ok("tênis/vans/shorts/jeans preservados",agce_journey_normalize("tenis vans shorts jeans",$v)==="tenis vans shorts jeans");
+$ok("plural vira singular só se o singular existe",agce_journey_normalize("camisetas bones calcas",$v)==="camiseta bone calca");
+$ok("termo fora do vocabulário não é cortado",agce_journey_normalize("pumas",$v)==="pumas");
+// Clique em resultado.
+$_COOKIE["agco_consent"]="v1.1000.".time(); agce_journey_record_search("moletom",1);
+$click=function($q,$url,$src){ $rq=new WP_REST_Request("POST","/agce/v1/journey/click"); $rq->set_param("q",$q); $rq->set_param("url",$url); $rq->set_param("src",$src); return rest_do_request($rq)->get_data(); };
+$u=get_permalink($P); $click("moletom",$u,"results"); $click("moletom",$u,"results");
+$ok("clique registrado e deduplicado",(int)$wpdb->get_var("SELECT COUNT(*) FROM $t WHERE event_type='click' AND product_id=$P")===1);
+$click("outra coisa",$u,"results"); $ok("clique sem busca correspondente é ignorado",(int)$wpdb->get_var("SELECT COUNT(*) FROM $t WHERE event_type='click' AND attributed_query='outra coisa'")===0);
+$click("moletom","https://evil.example/produto/x/","results"); $ok("URL externa ignorada",(int)$wpdb->get_var("SELECT COUNT(*) FROM $t WHERE event_type='click'")===1);
+$click("blusa leve",$u,"suggest"); $ok("clique de sugestão registra busca e clique",(int)$wpdb->get_var("SELECT COUNT(*) FROM $t WHERE query_text='blusa leve' AND event_type IN ('search','click')")===2);
+$ok("dispositivo gravado",(int)$wpdb->get_var("SELECT COUNT(*) FROM $t WHERE event_type='click' AND device='d'")>=1);
+$_COOKIE["agco_consent"]="v1.0000.".time(); $click("moletom",$u,"suggest"); $ok("clique sem consentimento ignorado",(int)$wpdb->get_var("SELECT COUNT(*) FROM $t WHERE event_type='click'")===2);
+$_COOKIE["agco_consent"]="v1.1000.".time();
+$rr=agce_ja_report(30); $m=array_values(array_filter($rr["queries"],fn($x)=>$x["query_text"]==="moletom"))[0]; $ok("relatório traz cliques",(int)$m["clicks"]===1,json_encode($m));
+$ok("filtro por dispositivo",agce_ja_report(30,100,"m")["total_searches"]===0 && agce_ja_report(30,100,"d")["total_searches"]>=1);
+$r=agce_ja_report(30); $row=array_values(array_filter($r["queries"],fn($x)=>$x["query_text"]==="moletom"))[0]??null;
+$ok("relatório liga busca→carrinho→pago",$row && (int)$row["carts"]===1 && (int)$row["paid"]===1 && (int)$row["zero"]===1,json_encode($row));
+$ok("relatório sem e-mail",!preg_match("/@/",json_encode($r)));
+$_COOKIE["agco_consent"]="v1.0000.".time(); $ok("sem consentimento: nada registrado",!agce_journey_record_search("bermuda",2));
+do_action("archpanel2/register");
+// MUNDO-185/188: registro de eventos, fila limitada por sessão, purga ao revogar consentimento.
+$ok("registro conhece os tipos e rejeita desconhecidos",agce_event_known("search") && agce_event_known("paid") && !agce_event_known("keystroke"));
+$_COOKIE["agco_consent"]="v1.1000.".time(); $_COOKIE[AGCE_JOURNEY_COOKIE]=str_repeat("b",32); $sh=hash_hmac("sha256",str_repeat("b",32),wp_salt("auth"));
+add_filter("agce_journey_session_hourly_cap",fn()=>3);
+for($i=0;$i<6;$i++) agce_journey_record_search("capterm".$i,1);
+$ok("fila limitada: no máximo 3 eventos/hora por sessão",(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $t WHERE session_hash=%s",$sh))===3);
+remove_all_filters("agce_journey_session_hourly_cap");
+$_COOKIE["agco_consent"]="v1.0000.".time(); do_action("init");
+$ok("revogação apaga os dados da sessão e o cookie",(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $t WHERE session_hash=%s",$sh))===0 && empty($_COOKIE[AGCE_JOURNEY_COOKIE]));
+$_COOKIE["agco_consent"]="v1.1000.".time();
+// Controle negativo: busca da equipe (manage_woocommerce) não é registrada; a de visitante com consentimento é.
+$adm=get_users(["role"=>"administrator","number"=>1,"fields"=>"ID"])[0]??0; $_COOKIE["agco_consent"]="v1.1000.".time();
+$srch=function($u){ wp_set_current_user($u); $GLOBALS["wp_query"]=new WP_Query(["s"=>"zzstaffterm","post_type"=>"product"]); $GLOBALS["wp_query"]->is_main_query=true; do_action("wp"); };
+if($adm){ $srch($adm); $ok("busca da equipe não é registrada",(int)$wpdb->get_var("SELECT COUNT(*) FROM $t WHERE query_text='zzstaffterm'")===0); }
+wp_set_current_user(0); $wpdb->query("DELETE FROM $t WHERE query_text='zzstaffterm'");
+// MUNDO-181: limites configuráveis; produtos disponíveis ≠ unidades em estoque ≠ estoque desconhecido.
+foreach(get_posts(["post_type"=>"product","s"=>"zzlow","numberposts"=>-1,"post_status"=>"any"]) as $zz) wp_delete_post($zz->ID,true);
+$mk=function($n,$manage,$qty){ $x=new WC_Product_Simple(); $x->set_name($n); $x->set_status("publish"); $x->set_regular_price("10"); $x->set_manage_stock($manage); if($manage)$x->set_stock_quantity($qty); $x->set_stock_status("instock"); $x->save(); return $x; };
+$p1=$mk("Zzlow controlado",true,4); $p2=$mk("Zzlow livre",false,0); $row=[["query_text"=>"zzlow","searches"=>5,"zero"=>0]];
+$l=ap2_search_low_stock($row,3,2)[0]??null; $ok("pouco estoque separa produtos, unidades e desconhecido",$l && $l["products"]===2 && $l["units"]===4 && $l["unknown"]===1,json_encode($l));
+$ok("limite de buscas configurável",ap2_search_low_stock($row,6,2)===[]);
+$ok("limite de produtos configurável",ap2_search_low_stock($row,3,1)===[] && count(ap2_search_low_stock($row,3,5))===1);
+$ok("limites lidos dos filtros (e padrão 3/2)",ap2_search_thresholds([])===[3,2] && ap2_search_thresholds(["min_buscas"=>"5","max_produtos"=>"0"])===[5,0]);
+$p1->delete(true); $p2->delete(true); foreach(get_posts(["post_type"=>"product","s"=>"zzlow","numberposts"=>-1,"post_status"=>"any"]) as $zz) wp_delete_post($zz->ID,true);
+$o->delete(true); $wpdb->query("DELETE FROM $t"); echo $fails?"$fails falha(s)\n":"tudo ok\n";

@@ -1,0 +1,25 @@
+/* Keep native Ryviu connection notices readable across ArchPanel screens. */
+body.ap-enabled #wpcontent #wpbody-content :is(.notice.r-cl-connect,.notice.r-cl-update) .r--notices {
+    height: auto;
+    min-height: 40px;
+    padding-inline-start: 0 !important;
+    gap: 12px;
+}
+body.ap-enabled #wpcontent #wpbody-content :is(.notice.r-cl-connect,.notice.r-cl-update) .r--notices img {
+    position: static;
+    transform: none;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+}
+body.ap-enabled #wpcontent #wpbody-content :is(.notice.r-cl-connect,.notice.r-cl-update) .notice-dismiss::before {
+    color: var(--ap-text);
+}
+body.ap-enabled #wpcontent #wpbody-content :is(.notice.r-cl-connect,.notice.r-cl-update) {
+    padding-inline-end: 44px;
+}
+body.ap-enabled #wpcontent #wpbody-content :is(.notice.r-cl-connect,.notice.r-cl-update) .notice-dismiss {
+    top: 8px;
+    inset-inline-end: 8px;
+    transform: none;
+}

@@ -1,0 +1,21 @@
+html:is(.ap-product-editor,.ap-content-editor) {
+  color-scheme: var(--ap-editor-scheme);
+  background: var(--ap-elevated);
+}
+
+html.ap-product-editor body.mce-content-body {
+  margin: 16px;
+  background: var(--ap-elevated);
+  color: var(--ap-text);
+  font: 14px/1.65 system-ui, sans-serif;
+}
+
+html.ap-product-editor a { color: var(--ap-primary); }
+html.ap-product-editor img { max-width: 100%; height: auto; }
+
+html.ap-content-editor body.mce-content-body {
+  background: var(--ap-elevated);
+  color: var(--ap-text);
+}
+
+html.ap-content-editor a { color: var(--ap-primary); }

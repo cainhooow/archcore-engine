@@ -1,0 +1,48 @@
+/* Editor de produto: campos nativos do WooCommerce e de integrações numa grade única, com margens iguais.
+   Só posiciona; nenhum campo é criado, removido ou renomeado. Fora das variações (que têm estilo próprio). */
+body.ap-enabled.ap-workspace-product .ap-product-grid{grid-template-columns:210px minmax(0,1fr);gap:16px 20px;max-width:1280px}
+body.ap-enabled.ap-workspace-product .ap-product-section-heading{padding:14px 20px}
+body.ap-enabled.ap-workspace-product .ap-product-section-body{padding:20px}
+body.ap-enabled.ap-workspace-product #woocommerce-product-data .woocommerce_options_panel{padding:0;width:100%;float:none;min-height:0}
+body.ap-enabled.ap-workspace-product #woocommerce-product-data .woocommerce_options_panel .options_group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;align-items:start;padding:0 0 20px;margin:0 0 20px;border:0;border-bottom:1px solid var(--ap-border)}
+body.ap-enabled.ap-workspace-product #woocommerce-product-data .woocommerce_options_panel .options_group:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+body.ap-enabled.ap-workspace-product #woocommerce-product-data .woocommerce_options_panel .options_group>*{grid-column:1/-1;min-width:0;margin:0}
+body.ap-enabled.ap-workspace-product #woocommerce-product-data .woocommerce_options_panel .options_group>:is(p.form-field,.form-field){grid-column:auto;display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:0;float:none;width:auto;position:relative}
+body.ap-enabled.ap-workspace-product #woocommerce-product-data .woocommerce_options_panel .options_group>:is(h1,h2,h3,h4){padding:0;font-size:14px}
+body.ap-enabled.ap-workspace-product #woocommerce-product-data .woocommerce_options_panel .form-field>label{float:none;width:auto;margin:0;padding:0 24px 0 0;font-size:13px;font-weight:600;line-height:1.4}
+body.ap-enabled.ap-workspace-product #woocommerce-product-data .woocommerce_options_panel .form-field>:is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea,.select2-container){float:none;width:100%!important;max-width:100%;margin:0;box-sizing:border-box;min-height:40px}
+body.ap-enabled.ap-workspace-product #woocommerce-product-data .woocommerce_options_panel .select2-container .select2-selection{min-height:40px}
+body.ap-enabled.ap-workspace-product #woocommerce-product-data .woocommerce_options_panel .select2-container .select2-search__field{width:100%!important;min-width:180px}
+body.ap-enabled.ap-workspace-product #woocommerce-product-data .woocommerce_options_panel .form-field .description{display:block;margin:0;font-size:12px;color:var(--ap-muted)}
+body.ap-enabled.ap-workspace-product #woocommerce-product-data .woocommerce_options_panel .form-field .woocommerce-help-tip{position:absolute;top:0;right:0;float:none;margin:0}
+body.ap-enabled.ap-workspace-product #woocommerce-product-data .woocommerce_options_panel .form-field:has(>input[type=checkbox]){flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding-right:24px}
+body.ap-enabled.ap-workspace-product #woocommerce-product-data .woocommerce_options_panel .form-field:has(>input[type=checkbox])>label{order:0;padding:0}
+body.ap-enabled.ap-workspace-product #woocommerce-product-data .woocommerce_options_panel .form-field:has(>input[type=checkbox])>input{order:-1;margin:0}
+body.ap-enabled.ap-workspace-product #woocommerce-product-data .woocommerce_options_panel .form-field:has(>input[type=checkbox])>.description{flex-basis:100%}
+body.ap-enabled.ap-workspace-product #woocommerce-product-data .woocommerce_options_panel fieldset.form-field legend{float:none;width:auto;margin:0 0 6px;padding:0;font-size:13px;font-weight:600}
+body.ap-enabled.ap-workspace-product #woocommerce-product-data .woocommerce_options_panel fieldset.form-field ul.wc-radios{float:none;width:auto;margin:0;display:flex;flex-wrap:wrap;gap:8px 20px}
+body.ap-enabled.ap-workspace-product #woocommerce-product-data .woocommerce_options_panel fieldset.form-field ul.wc-radios label{display:flex;align-items:center;gap:6px;float:none;width:auto;margin:0}
+body.ap-enabled.ap-workspace-product #woocommerce-product-data .woocommerce_options_panel .dimensions_field .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;margin:0}
+body.ap-enabled.ap-workspace-product #woocommerce-product-data .woocommerce_options_panel .dimensions_field .wrap input{width:100%!important;margin:0;float:none;min-height:40px;min-width:0}
+
+/* O que falta para vender: faixa horizontal acima do editor, sem empurrar o menu de seções. */
+body.ap-enabled .ap-product-check{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 16px;margin:0 0 16px}
+body.ap-enabled .ap-product-check h2{margin:0}
+body.ap-enabled .ap-product-check p{margin:0}
+body.ap-enabled .ap-product-check ul{display:flex;flex-wrap:wrap;gap:8px}
+body.ap-enabled .ap-product-check button{width:auto;min-height:32px;padding:4px 12px;border:1px solid currentColor;border-radius:999px}
+body.ap-enabled .ap-variable-price{margin:0;color:var(--ap-muted)}
+body.ap-enabled .ap-variable-price .ap-button{margin-top:12px;display:flex;width:max-content}
+
+@media(max-width:900px){
+body.ap-enabled.ap-workspace-product .ap-product-grid{grid-template-columns:minmax(0,1fr)}
+body.ap-enabled.ap-workspace-product #woocommerce-product-data .woocommerce_options_panel .options_group{grid-template-columns:minmax(0,1fr)}
+body.ap-enabled.ap-workspace-product .ap-product-section-body{padding:16px}
+body.ap-enabled .ap-product-check ul button.is-done{display:none}
+}
+body.ap-enabled.ap-workspace-product #woocommerce-product-data .woocommerce_options_panel .form-field{position:relative}
+body.ap-enabled.ap-workspace-product #woocommerce-product-data .woocommerce_options_panel .form-field:not(.options_group>*){display:flex;flex-direction:column;gap:6px;float:none;width:auto;margin:0 0 14px;padding:0;clear:both}
+body.ap-enabled.ap-workspace-product #woocommerce-product-data .woocommerce-message{padding-right:44px}
+/* Busca de produtos: uma única caixa (o campo interno do select2 não desenha a própria borda). */
+body.ap-enabled.ap-workspace-product #woocommerce-product-data .woocommerce_options_panel .select2-container .select2-selection--multiple .select2-search__field{border:0!important;box-shadow:none!important;background:transparent!important;min-height:32px;margin:2px 0;padding:0 8px}
+body.ap-enabled.ap-workspace-product #woocommerce-product-data .woocommerce_options_panel .select2-container .select2-selection--multiple .select2-search--inline{display:block;width:100%;margin:0}

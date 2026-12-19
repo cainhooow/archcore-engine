@@ -1,0 +1,72 @@
+/**
+ * MundoM AutoComplete Cep
+ * CreatedBy: Cainhooow
+ * With: KairosDev
+ * Uses: ViaCep
+ */
+.loading-cep {
+    background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><path fill="%23666" d="M12,1A11,11,0,1,0,23,12,11,11,0,0,0,12,1Zm0,19a8,8,0,1,1,8-8A8,8,0,0,1,12,20Z" opacity=".25"/><path fill="%23666" d="M12,4a8,8,0,0,1,7.89,6.7A1.53,1.53,0,0,0,21.38,12h0a1.5,1.5,0,0,0,1.48-1.75,11,11,0,0,0-21.72,0A1.5,1.5,0,0,0,2.62,12h0a1.53,1.53,0,0,0,1.49-1.3A8,8,0,0,1,12,4Z"><animateTransform attributeName="transform" dur="0.75s" repeatCount="indefinite" type="rotate" values="0 12 12;360 12 12"/></path></svg>') !important;
+    background-repeat: no-repeat !important;
+    background-position: right 10px center !important;
+    background-size: 16px 16px !important;
+}
+
+.cep-error {
+    color: #e2401c !important;
+    font-size: 12px !important;
+    display: block !important;
+    margin-top: 5px !important;
+    animation: fadeInError 0.3s ease-in;
+}
+
+@keyframes fadeInError {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.woocommerce-checkout .form-group input.auto-filled {
+    background-color: #f8f9fa;
+    border-color: #28a745;
+    transition: all 0.3s ease;
+}
+
+.cep-success {
+    color: #28a745 !important;
+    font-size: 12px !important;
+    display: block !important;
+    margin-top: 5px !important;
+    animation: fadeInSuccess 0.3s ease-in;
+}
+
+@keyframes fadeInSuccess {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 768px) {
+    .loading-cep {
+        background-size: 14px 14px !important;
+        background-position: right 8px center !important;
+    }
+}
+
+/**
+ * MundoM AutoComplete Cep
+ * CreatedBy: Cainhooow
+ * With: KairosDev
+ * Uses: ViaCep
+ */

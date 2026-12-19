@@ -1,0 +1,826 @@
+{
+  "version": 1,
+  "timestamps": "integer offsets relative to runner time; null remains null",
+  "cases": [
+    {
+      "name": "current-confirmed",
+      "response": {
+        "version": 1,
+        "state": "confirmed",
+        "source": "pagbank",
+        "freshness": "current",
+        "checked_at": -10,
+        "expires_at": 290
+      },
+      "expected": {
+        "state": "confirmed",
+        "evidence_state": "confirmed",
+        "freshness": "current"
+      }
+    },
+    {
+      "name": "current-unconfirmed",
+      "response": {
+        "version": 1,
+        "state": "unconfirmed",
+        "source": "pagbank",
+        "freshness": "current",
+        "checked_at": -10,
+        "expires_at": 290
+      },
+      "expected": {
+        "state": "unconfirmed",
+        "evidence_state": "unconfirmed",
+        "freshness": "current"
+      }
+    },
+    {
+      "name": "current-unknown",
+      "response": {
+        "version": 1,
+        "state": "unknown",
+        "source": "pagbank",
+        "freshness": "current",
+        "checked_at": -10,
+        "expires_at": 290
+      },
+      "expected": {
+        "state": "unknown",
+        "evidence_state": "unknown",
+        "freshness": "current"
+      }
+    },
+    {
+      "name": "confirmed-expired",
+      "response": {
+        "version": 1,
+        "state": "confirmed",
+        "source": "pagbank",
+        "freshness": "current",
+        "checked_at": -300,
+        "expires_at": -1
+      },
+      "expected": {
+        "state": "unknown",
+        "evidence_state": "confirmed",
+        "freshness": "stale"
+      }
+    },
+    {
+      "name": "confirmed-expiry-boundary",
+      "response": {
+        "version": 1,
+        "state": "confirmed",
+        "source": "pagbank",
+        "freshness": "current",
+        "checked_at": -10,
+        "expires_at": 0
+      },
+      "expected": {
+        "state": "unknown",
+        "evidence_state": "confirmed",
+        "freshness": "stale"
+      }
+    },
+    {
+      "name": "producer-stale-after-timeout",
+      "response": {
+        "version": 1,
+        "state": "confirmed",
+        "source": "pagbank",
+        "freshness": "stale",
+        "checked_at": -10,
+        "expires_at": 290
+      },
+      "expected": {
+        "state": "unknown",
+        "evidence_state": "confirmed",
+        "freshness": "stale"
+      }
+    },
+    {
+      "name": "missing",
+      "response": {
+        "version": 1,
+        "state": "unknown",
+        "source": "pagbank",
+        "freshness": "missing",
+        "checked_at": null,
+        "expires_at": null
+      },
+      "expected": {
+        "state": "unknown",
+        "evidence_state": "unknown",
+        "freshness": "missing"
+      }
+    },
+    {
+      "name": "future",
+      "response": {
+        "version": 1,
+        "state": "confirmed",
+        "source": "pagbank",
+        "freshness": "current",
+        "checked_at": 10,
+        "expires_at": 290
+      },
+      "expected": {
+        "state": "unknown",
+        "evidence_state": "unknown",
+        "freshness": "missing"
+      }
+    },
+    {
+      "name": "ttl-901",
+      "response": {
+        "version": 1,
+        "state": "confirmed",
+        "source": "pagbank",
+        "freshness": "current",
+        "checked_at": -10,
+        "expires_at": 891
+      },
+      "expected": {
+        "state": "unknown",
+        "evidence_state": "unknown",
+        "freshness": "missing"
+      }
+    },
+    {
+      "name": "wrong-version",
+      "response": {
+        "version": 2,
+        "state": "confirmed",
+        "source": "pagbank",
+        "freshness": "current",
+        "checked_at": -10,
+        "expires_at": 290
+      },
+      "expected": {
+        "state": "unknown",
+        "evidence_state": "unknown",
+        "freshness": "missing"
+      }
+    },
+    {
+      "name": "unknown-source",
+      "response": {
+        "version": 1,
+        "state": "confirmed",
+        "source": "woocommerce-status",
+        "freshness": "current",
+        "checked_at": -10,
+        "expires_at": 290
+      },
+      "expected": {
+        "state": "unknown",
+        "evidence_state": "unknown",
+        "freshness": "missing"
+      }
+    },
+    {
+      "name": "invalid-enum",
+      "response": {
+        "version": 1,
+        "state": "paid",
+        "source": "pagbank",
+        "freshness": "current",
+        "checked_at": -10,
+        "expires_at": 290
+      },
+      "expected": {
+        "state": "unknown",
+        "evidence_state": "unknown",
+        "freshness": "missing"
+      }
+    },
+    {
+      "name": "string-date",
+      "response": {
+        "version": 1,
+        "state": "confirmed",
+        "source": "pagbank",
+        "freshness": "current",
+        "checked_at": "123",
+        "expires_at": 290
+      },
+      "expected": {
+        "state": "unknown",
+        "evidence_state": "unknown",
+        "freshness": "missing"
+      }
+    },
+    {
+      "name": "ttl-900",
+      "response": {
+        "version": 1,
+        "state": "confirmed",
+        "source": "pagbank",
+        "freshness": "current",
+        "checked_at": -10,
+        "expires_at": 890
+      },
+      "expected": {
+        "state": "confirmed",
+        "evidence_state": "confirmed",
+        "freshness": "current"
+      }
+    },
+    {
+      "name": "refund-none",
+      "response": {
+        "version": 1,
+        "state": "confirmed",
+        "source": "pagbank",
+        "freshness": "current",
+        "checked_at": -10,
+        "expires_at": 290,
+        "amount_minor": 10000,
+        "currency": "BRL",
+        "refund": {
+          "state": "none",
+          "amount_minor": 0,
+          "currency": "BRL",
+          "source": "pagbank",
+          "checked_at": -10
+        }
+      },
+      "expected": {
+        "state": "confirmed",
+        "refund": {
+          "state": "none",
+          "currency": "BRL",
+          "amount_minor": 0,
+          "woocommerce_amount_minor": 0,
+          "provider_amount_minor": 0,
+          "provider_freshness": "current",
+          "net_retained_minor": 10000,
+          "disagreement": false,
+          "label": "Sem reembolso na evidência"
+        }
+      },
+      "woo_refund": 0
+    },
+    {
+      "name": "refund-partial",
+      "response": {
+        "version": 1,
+        "state": "confirmed",
+        "source": "pagbank",
+        "freshness": "current",
+        "checked_at": -10,
+        "expires_at": 290,
+        "amount_minor": 10000,
+        "currency": "BRL",
+        "refund": {
+          "state": "partial",
+          "amount_minor": 2500,
+          "currency": "BRL",
+          "source": "pagbank",
+          "checked_at": -10
+        }
+      },
+      "expected": {
+        "state": "confirmed",
+        "refund": {
+          "state": "partial",
+          "currency": "BRL",
+          "amount_minor": 2500,
+          "woocommerce_amount_minor": 0,
+          "provider_amount_minor": 2500,
+          "provider_freshness": "current",
+          "net_retained_minor": 7500,
+          "disagreement": true,
+          "label": "Parcial"
+        }
+      },
+      "woo_refund": 0
+    },
+    {
+      "name": "refund-full",
+      "response": {
+        "version": 1,
+        "state": "confirmed",
+        "source": "pagbank",
+        "freshness": "current",
+        "checked_at": -10,
+        "expires_at": 290,
+        "amount_minor": 10000,
+        "currency": "BRL",
+        "refund": {
+          "state": "full",
+          "amount_minor": 10000,
+          "currency": "BRL",
+          "source": "pagbank",
+          "checked_at": -10
+        }
+      },
+      "expected": {
+        "label": "Reembolso integral registrado; não contabilizar como receita retida",
+        "refund": {
+          "state": "full",
+          "currency": "BRL",
+          "amount_minor": 10000,
+          "woocommerce_amount_minor": 0,
+          "provider_amount_minor": 10000,
+          "provider_freshness": "current",
+          "net_retained_minor": 0,
+          "disagreement": true,
+          "label": "Integral"
+        }
+      },
+      "woo_refund": 0
+    },
+    {
+      "name": "refund-overlap",
+      "response": {
+        "version": 1,
+        "state": "confirmed",
+        "source": "pagbank",
+        "freshness": "current",
+        "checked_at": -10,
+        "expires_at": 290,
+        "amount_minor": 10000,
+        "currency": "BRL",
+        "refund": {
+          "state": "partial",
+          "amount_minor": 2500,
+          "currency": "BRL",
+          "source": "pagbank",
+          "checked_at": -10
+        }
+      },
+      "expected": {
+        "state": "confirmed",
+        "refund": {
+          "state": "partial",
+          "currency": "BRL",
+          "amount_minor": 2500,
+          "woocommerce_amount_minor": 2500,
+          "provider_amount_minor": 2500,
+          "provider_freshness": "current",
+          "net_retained_minor": 7500,
+          "disagreement": false,
+          "label": "Parcial"
+        }
+      },
+      "woo_refund": 25
+    },
+    {
+      "name": "refund-woo-full",
+      "response": {
+        "version": 1,
+        "state": "confirmed",
+        "source": "pagbank",
+        "freshness": "current",
+        "checked_at": -10,
+        "expires_at": 290,
+        "amount_minor": 10000,
+        "currency": "BRL",
+        "refund": {
+          "state": "partial",
+          "amount_minor": 2500,
+          "currency": "BRL",
+          "source": "pagbank",
+          "checked_at": -10
+        }
+      },
+      "expected": {
+        "label": "Reembolso integral registrado; não contabilizar como receita retida",
+        "refund": {
+          "state": "full",
+          "currency": "BRL",
+          "amount_minor": 10000,
+          "woocommerce_amount_minor": 10000,
+          "provider_amount_minor": 2500,
+          "provider_freshness": "current",
+          "net_retained_minor": 0,
+          "disagreement": true,
+          "label": "Integral"
+        }
+      },
+      "woo_refund": 100
+    },
+    {
+      "name": "v2-manual-no-expiry",
+      "response": {
+        "version": 2,
+        "state": "confirmed",
+        "source": "manual",
+        "freshness": "current",
+        "checked_at": -100000,
+        "expires_at": null,
+        "validity": "until_revoked"
+      },
+      "expected": {
+        "state": "confirmed",
+        "freshness": "current",
+        "expires_at": null
+      },
+      "woo_refund": 0
+    },
+    {
+      "name": "v2-provider-no-expiry",
+      "response": {
+        "version": 2,
+        "state": "confirmed",
+        "source": "pagbank",
+        "freshness": "current",
+        "checked_at": -100000,
+        "expires_at": null,
+        "validity": "until_revoked"
+      },
+      "expected": {
+        "state": "unknown",
+        "freshness": "missing"
+      },
+      "woo_refund": 0
+    },
+    {
+      "name": "v1-manual-no-expiry",
+      "response": {
+        "version": 1,
+        "state": "confirmed",
+        "source": "manual",
+        "freshness": "current",
+        "checked_at": -100000,
+        "expires_at": null,
+        "validity": "until_revoked"
+      },
+      "expected": {
+        "state": "unknown",
+        "freshness": "missing"
+      },
+      "woo_refund": 0
+    },
+    {
+      "name": "v2-manual-future",
+      "response": {
+        "version": 2,
+        "state": "confirmed",
+        "source": "manual",
+        "freshness": "current",
+        "checked_at": 30,
+        "expires_at": null,
+        "validity": "until_revoked"
+      },
+      "expected": {
+        "state": "unknown",
+        "freshness": "missing"
+      },
+      "woo_refund": 0
+    },
+    {
+      "name": "v2-manual-revoked",
+      "response": {
+        "version": 2,
+        "state": "unknown",
+        "source": "manual",
+        "freshness": "missing",
+        "checked_at": null,
+        "expires_at": null,
+        "validity": "until_revoked"
+      },
+      "expected": {
+        "state": "unknown",
+        "freshness": "missing"
+      },
+      "woo_refund": 0
+    },
+    {
+      "name": "v2-provider-timed",
+      "response": {
+        "version": 2,
+        "state": "confirmed",
+        "source": "pagbank",
+        "freshness": "current",
+        "checked_at": -10,
+        "expires_at": 290,
+        "amount_minor": 10000,
+        "currency": "BRL",
+        "validity": "expires"
+      },
+      "expected": {
+        "state": "confirmed",
+        "freshness": "current"
+      },
+      "woo_refund": 0
+    },
+    {
+      "name": "v2-manual-timed",
+      "response": {
+        "version": 2,
+        "state": "confirmed",
+        "source": "manual",
+        "freshness": "current",
+        "checked_at": -10,
+        "expires_at": 290,
+        "amount_minor": 10000,
+        "currency": "BRL",
+        "validity": "expires"
+      },
+      "expected": {
+        "state": "unknown",
+        "freshness": "missing"
+      },
+      "woo_refund": 0
+    },
+    {
+      "name": "invalid-refund-negative",
+      "response": {
+        "version": 1,
+        "state": "confirmed",
+        "source": "pagbank",
+        "freshness": "current",
+        "checked_at": -10,
+        "expires_at": 290,
+        "amount_minor": 10000,
+        "currency": "BRL",
+        "refund": {
+          "state": "partial",
+          "amount_minor": -1,
+          "currency": "BRL",
+          "source": "pagbank",
+          "checked_at": -10
+        }
+      },
+      "expected": {
+        "refund": {
+          "state": "unknown",
+          "currency": "BRL",
+          "amount_minor": null,
+          "woocommerce_amount_minor": 0,
+          "provider_amount_minor": null,
+          "provider_freshness": "missing",
+          "net_retained_minor": null,
+          "disagreement": false,
+          "label": "Não determinado"
+        }
+      }
+    },
+    {
+      "name": "invalid-refund-overpaid",
+      "response": {
+        "version": 1,
+        "state": "confirmed",
+        "source": "pagbank",
+        "freshness": "current",
+        "checked_at": -10,
+        "expires_at": 290,
+        "amount_minor": 10000,
+        "currency": "BRL",
+        "refund": {
+          "state": "partial",
+          "amount_minor": 10001,
+          "currency": "BRL",
+          "source": "pagbank",
+          "checked_at": -10
+        }
+      },
+      "expected": {
+        "refund": {
+          "state": "unknown",
+          "currency": "BRL",
+          "amount_minor": null,
+          "woocommerce_amount_minor": 0,
+          "provider_amount_minor": null,
+          "provider_freshness": "missing",
+          "net_retained_minor": null,
+          "disagreement": false,
+          "label": "Não determinado"
+        }
+      }
+    },
+    {
+      "name": "invalid-refund-string",
+      "response": {
+        "version": 1,
+        "state": "confirmed",
+        "source": "pagbank",
+        "freshness": "current",
+        "checked_at": -10,
+        "expires_at": 290,
+        "amount_minor": 10000,
+        "currency": "BRL",
+        "refund": {
+          "state": "partial",
+          "amount_minor": "2500",
+          "currency": "BRL",
+          "source": "pagbank",
+          "checked_at": -10
+        }
+      },
+      "expected": {
+        "refund": {
+          "state": "unknown",
+          "currency": "BRL",
+          "amount_minor": null,
+          "woocommerce_amount_minor": 0,
+          "provider_amount_minor": null,
+          "provider_freshness": "missing",
+          "net_retained_minor": null,
+          "disagreement": false,
+          "label": "Não determinado"
+        }
+      }
+    },
+    {
+      "name": "invalid-refund-currency",
+      "response": {
+        "version": 1,
+        "state": "confirmed",
+        "source": "pagbank",
+        "freshness": "current",
+        "checked_at": -10,
+        "expires_at": 290,
+        "amount_minor": 10000,
+        "currency": "BRL",
+        "refund": {
+          "state": "partial",
+          "amount_minor": 2500,
+          "currency": "USD",
+          "source": "pagbank",
+          "checked_at": -10
+        }
+      },
+      "expected": {
+        "refund": {
+          "state": "unknown",
+          "currency": "BRL",
+          "amount_minor": null,
+          "woocommerce_amount_minor": 0,
+          "provider_amount_minor": null,
+          "provider_freshness": "missing",
+          "net_retained_minor": null,
+          "disagreement": false,
+          "label": "Não determinado"
+        }
+      }
+    },
+    {
+      "name": "invalid-refund-source",
+      "response": {
+        "version": 1,
+        "state": "confirmed",
+        "source": "pagbank",
+        "freshness": "current",
+        "checked_at": -10,
+        "expires_at": 290,
+        "amount_minor": 10000,
+        "currency": "BRL",
+        "refund": {
+          "state": "partial",
+          "amount_minor": 2500,
+          "currency": "BRL",
+          "source": "manual",
+          "checked_at": -10
+        }
+      },
+      "expected": {
+        "refund": {
+          "state": "unknown",
+          "currency": "BRL",
+          "amount_minor": null,
+          "woocommerce_amount_minor": 0,
+          "provider_amount_minor": null,
+          "provider_freshness": "missing",
+          "net_retained_minor": null,
+          "disagreement": false,
+          "label": "Não determinado"
+        }
+      }
+    },
+    {
+      "name": "invalid-refund-future",
+      "response": {
+        "version": 1,
+        "state": "confirmed",
+        "source": "pagbank",
+        "freshness": "current",
+        "checked_at": -10,
+        "expires_at": 290,
+        "amount_minor": 10000,
+        "currency": "BRL",
+        "refund": {
+          "state": "partial",
+          "amount_minor": 2500,
+          "currency": "BRL",
+          "source": "pagbank",
+          "checked_at": 30
+        }
+      },
+      "expected": {
+        "refund": {
+          "state": "unknown",
+          "currency": "BRL",
+          "amount_minor": null,
+          "woocommerce_amount_minor": 0,
+          "provider_amount_minor": null,
+          "provider_freshness": "missing",
+          "net_retained_minor": null,
+          "disagreement": false,
+          "label": "Não determinado"
+        }
+      }
+    },
+    {
+      "name": "invalid-refund-old",
+      "response": {
+        "version": 1,
+        "state": "confirmed",
+        "source": "pagbank",
+        "freshness": "current",
+        "checked_at": -10,
+        "expires_at": 290,
+        "amount_minor": 10000,
+        "currency": "BRL",
+        "refund": {
+          "state": "partial",
+          "amount_minor": 2500,
+          "currency": "BRL",
+          "source": "pagbank",
+          "checked_at": -50
+        }
+      },
+      "expected": {
+        "refund": {
+          "state": "unknown",
+          "currency": "BRL",
+          "amount_minor": null,
+          "woocommerce_amount_minor": 0,
+          "provider_amount_minor": null,
+          "provider_freshness": "missing",
+          "net_retained_minor": null,
+          "disagreement": false,
+          "label": "Não determinado"
+        }
+      }
+    },
+    {
+      "name": "invalid-refund-state",
+      "response": {
+        "version": 1,
+        "state": "confirmed",
+        "source": "pagbank",
+        "freshness": "current",
+        "checked_at": -10,
+        "expires_at": 290,
+        "amount_minor": 10000,
+        "currency": "BRL",
+        "refund": {
+          "state": "full",
+          "amount_minor": 2500,
+          "currency": "BRL",
+          "source": "pagbank",
+          "checked_at": -10
+        }
+      },
+      "expected": {
+        "refund": {
+          "state": "unknown",
+          "currency": "BRL",
+          "amount_minor": null,
+          "woocommerce_amount_minor": 0,
+          "provider_amount_minor": null,
+          "provider_freshness": "missing",
+          "net_retained_minor": null,
+          "disagreement": false,
+          "label": "Não determinado"
+        }
+      }
+    },
+    {
+      "name": "stale-refund-net-unknown",
+      "response": {
+        "version": 1,
+        "state": "confirmed",
+        "source": "pagbank",
+        "freshness": "stale",
+        "checked_at": -10,
+        "expires_at": 290,
+        "amount_minor": 10000,
+        "currency": "BRL",
+        "refund": {
+          "state": "partial",
+          "amount_minor": 2500,
+          "currency": "BRL",
+          "source": "pagbank",
+          "checked_at": -10
+        }
+      },
+      "expected": {
+        "refund": {
+          "state": "partial",
+          "currency": "BRL",
+          "amount_minor": 2500,
+          "woocommerce_amount_minor": 0,
+          "provider_amount_minor": 2500,
+          "provider_freshness": "stale",
+          "net_retained_minor": null,
+          "disagreement": true,
+          "label": "Parcial"
+        }
+      }
+    }
+  ]
+}

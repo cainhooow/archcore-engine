@@ -1,0 +1,36 @@
+/* Base que os editores esperavam do ambiente anterior: fonte, controles e botões. */
+@media(max-width:900px){button,input,select,.ap-studio a{min-height:44px}input,select,textarea{font-size:16px}.ap-studio nav{margin-left:0;flex-wrap:wrap}}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5f7;color:#161a22;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{padding:16px}
+.ap-studio{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:10px 16px;background:#fff;border-bottom:1px solid #dde1e8}
+.ap-studio nav{display:flex;gap:12px;margin-left:auto}
+.ap-studio a{color:#2446c7;display:inline-flex;align-items:center;min-height:40px}
+.ap-studio a[aria-current]{font-weight:700;text-decoration:none}
+input,select,textarea{font:inherit;color:inherit;background:#fff;border:1px solid #c3c9d4;border-radius:6px;padding:6px 8px;max-width:100%}
+button,.button{font:inherit;cursor:pointer;border:1px solid #c3c9d4;border-radius:6px;background:#fff;color:#161a22;padding:6px 12px;text-decoration:none;display:inline-block}
+.button-primary{background:#2446c7;border-color:#2446c7;color:#fff}
+.button-link{border:0;background:none;color:#2446c7;padding:4px;text-decoration:underline}
+button:disabled,.button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:2px solid #2446c7;outline-offset:2px}
+.screen-reader-text{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ap-media{width:min(760px,94vw);border:1px solid #dde1e8;border-radius:10px;padding:16px}
+.ap-media>input[type=search]{width:100%;margin-bottom:8px}
+.ap-media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:10px 0;max-height:50vh;overflow:auto}
+.ap-media-grid button{padding:2px}
+.ap-media-grid img{width:100%;aspect-ratio:1;object-fit:cover}
+
+#agme-app .agme-actions, #agme-auto .agf-actions { gap: 8px }
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --ap-surface: #20232c;
+  --ap-border: #626979;
+  --ap-text: #e8ebf2;
+  --ap-focus: #a6bfff;
+}
+[data-theme=dark] body { background: #161922; color: var(--ap-text) }
+[data-theme=dark] :is(.ap-studio, input, select, textarea, button, .button, .ap-media) {
+  background: var(--ap-surface); color: var(--ap-text); border-color: var(--ap-border)
+}
+[data-theme=dark] :is(.ap-studio a, .button-link) { color: var(--ap-focus) }
+[data-theme=dark] .button-primary { background: #304ca6; color: #fff }

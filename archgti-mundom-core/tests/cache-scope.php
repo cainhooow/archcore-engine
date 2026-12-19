@@ -1,0 +1,86 @@
+<?php
+if(!defined('WP_CLI')||!WP_CLI||wp_parse_url(home_url(),PHP_URL_HOST)!=='127.0.0.1')throw new RuntimeException('Local isolated stage only');
+if(class_exists('wps_ic_cache_integrations'))throw new RuntimeException('Use the isolated lab without an active cache provider');
+class AG_Test_Cache {public static array $calls=[];public static bool $ret=true;public static function purgeCacheFiles($key=false,$keep=false,$mode=null){self::$calls[]=[$key,$keep,$mode];return self::$ret;}}
+class AG_Test_Key {public function setup($url){return 'key:'.$url;}}
+class_alias('AG_Test_Cache','wps_ic_cache_integrations');class_alias('AG_Test_Key','wps_ic_url_key');
+$checks=[];
+$assert=static function($name,$condition)use(&$checks){if(!$condition)throw new RuntimeException($name);$checks[]=$name;};
+$registry=new \ArchGTi\MundoM\Core\Integrations\Registry();
+$registry->register('account',['settings'=>['account.*'],'urls'=>static fn()=>[home_url('/my-account/'),home_url('/my-account/?private=1'),'https://outside.example/no','http://127.0.0.1:9999/no','ftp://127.0.0.1:8877/no']]);
+$cache=new \ArchGTi\MundoM\Core\Assets\Invalidator($registry);$cache->invalidate(['revision'=>123],[],['account.card-radius']);
+$assert('local setting invalidates only its declared same-origin URL',count(AG_Test_Cache::$calls)===1&&AG_Test_Cache::$calls[0][0]==='key:'.home_url('/my-account/'));
+$assert('local invalidation preserves derived assets',AG_Test_Cache::$calls[0][1]===true);
+$assert('query, external origin, foreign port and non-HTTP URLs rejected',get_option('archgti_mundom_last_invalidation')['url_count']===1);
+AG_Test_Cache::$calls=[];$registry->register('catalog',['settings'=>['catalog.*'],'html_scope'=>'site','urls'=>static fn()=>[home_url('/shop/')]]);
+$cache->invalidate(['revision'=>124],[],['catalog.mobile-card-radius']);
+$assert('global catalog covers pagination and filter HTML in one operation',AG_Test_Cache::$calls===[[false,true,'render-flip']]);
+$assert('global scope recorded without flushing objects or sessions',get_option('archgti_mundom_last_invalidation')['html_scope']==='site-consumers');
+/* MUNDO-231/234: troca de versão do Core — solicitado ≠ confirmado ≠ verificado; só o conteúdo servido pelas URLs normais registra sucesso */
+$purged=0;$throw=false;add_action('litespeed_purge_all',static function()use(&$purged,&$throw){$purged++;if($throw)throw new RuntimeException('falha simulada');});
+$V=ARCHGTI_MUNDOM_VERSION;$ack='teste';$served=['html'=>$V,'css'=>$V,'js'=>$V,'down'=>false];$fetched=[];
+add_filter('archgti_mundom/litespeed_ack',static function()use(&$ack){return $ack;});
+add_filter('archgti_mundom/release_verify_fetch',static function()use(&$served,&$fetched){return static function(string $url)use(&$served,&$fetched){
+    $fetched[]=$url;if($served['down'])return null;$h=home_url('/');
+    if(!str_contains($url,'a.css')&&!str_contains($url,'a.js')&&!str_contains($url,'admin-ajax.php'))return ['status'=>200,'body'=>'<html><head><meta name="agm-release" content="'.$served['html'].'"><link rel="stylesheet" href="'.$h.'wp-content/litespeed/css/a.css?ver=1"><script src="'.$h.'wp-content/litespeed/js/a.js"></script></head></html>'];
+    if(str_contains($url,'a.css'))return ['status'=>200,'body'=>':root{--agm-release:"'.$served['css'].'"}'];
+    if(str_contains($url,'a.js'))return ['status'=>200,'body'=>'window.agmRelease="'.$served['js'].'";'];
+    return ['status'=>200,'body'=>''];};});
+$reset=static function()use(&$served,&$ack,&$fetched,$V){foreach(['archgti_mundom_asset_release','archgti_mundom_release_sync','archgti_mundom_release_sync_lock','archgti_mundom_last_release_purge','litespeed.purge.queue']as $o)delete_option($o);AG_Test_Cache::$calls=[];$served=['html'=>$V,'css'=>$V,'js'=>$V,'down'=>false];$ack='teste';$fetched=[];wp_clear_scheduled_hook('archgti_mundom_release_verify');};
+$age=static function(){$s=get_option('archgti_mundom_release_sync');$s['acked_at']=time()-100;update_option('archgti_mundom_release_sync',$s,true);};
+$st=static fn()=>get_option('archgti_mundom_release_sync')['status']??null;
+$web=static function(){add_filter('archgti_mundom/release_sync_cli','__return_false');};
+$reset();$purged=0;
+$cache->syncRelease();
+$assert('boot de CLI (smoke do deploy) adia: não invalida, não registra, não consome tentativa',$purged===0&&AG_Test_Cache::$calls===[]&&get_option('archgti_mundom_asset_release')===false&&get_option('archgti_mundom_release_sync')===false);
+$web();$cache->syncRelease();
+$assert('requisição web solicita LiteSpeed uma vez e WP Compress com ativos derivados',$purged===1&&AG_Test_Cache::$calls===[[false,false,'release']]);
+$assert('expurgo reconhecido NÃO é sucesso: asset_release segue vazio e o estado é acknowledged',$st()==='acknowledged'&&get_option('archgti_mundom_asset_release')===false&&count(get_option('archgti_mundom_last_release_purge')['providers'])===2);
+$assert('a verificação é agendada fora do caminho do visitante',(bool)wp_next_scheduled('archgti_mundom_release_verify')&&$fetched===[]);
+$cache->verifyRelease();
+$assert('verificação antes do atraso mínimo não busca nada nem declara sucesso',$fetched===[]&&get_option('archgti_mundom_asset_release')===false);
+$age();$cache->verifyRelease();
+$assert('conteúdo servido pelas URLs normais na release: verificado e só então registrado',$st()==='verified'&&get_option('archgti_mundom_asset_release')===$V&&get_option('archgti_mundom_last_release_purge')['status']==='verified');
+$assert('verificação usa só URLs normais, sem query nem contorno de cache',count($fetched)>=3&&!array_filter($fetched,static fn($u)=>str_contains(str_replace('?ver=1','',$u),'?'))&&$purged===1);
+$cache->syncRelease();$cache->verifyRelease();
+$assert('mesma versão verificada nunca expurga nem busca de novo',$purged===1&&count(AG_Test_Cache::$calls)===1);
+update_option('archgti_mundom_asset_release','1.0.0-old',true);delete_option('archgti_mundom_release_sync');$cache->syncRelease();
+$assert('nova versão solicita de novo',$purged===2);
+$reset();$purged=0;$throw=true;$cache->syncRelease();
+$assert('provedor que falha NÃO registra sucesso e deixa a versão pendente de nova tentativa',get_option('archgti_mundom_asset_release')===false&&$st()==='acknowledged'&&get_option('archgti_mundom_last_release_purge')['warnings']!==[]);
+$assert('trava liberada após a falha',get_option('archgti_mundom_release_sync_lock')===false);
+$reset();$purged=0;$ack='';AG_Test_Cache::$ret=false;$cache->syncRelease();
+$assert('expurgo que o LiteSpeed não emitiu (cabeçalho ausente, fila vazia) vira stale, não sucesso',$st()==='stale'&&get_option('archgti_mundom_asset_release')===false&&$purged===1);
+$ack='fila';$throw=false;AG_Test_Cache::$ret=true;$cache->syncRelease();
+$assert('próxima requisição repara: solicita de novo (tentativa 2) e reconhece',$st()==='acknowledged'&&get_option('archgti_mundom_release_sync')['attempts']===2);
+$age();$cache->verifyRelease();
+$assert('reparo verificado registra sucesso',$st()==='verified'&&get_option('archgti_mundom_asset_release')===$V);
+/* conteúdo velho apesar do expurgo reconhecido */
+$reset();$purged=0;$web();$cache->syncRelease();$served['html']='1.2.0-alpha.35';$age();$cache->verifyRelease();
+$assert('HTML velho servido apesar do hook ter retornado: não verificado, nova solicitação limitada',get_option('archgti_mundom_asset_release')===false&&$purged===2&&get_option('archgti_mundom_release_sync')['attempts']===2&&$st()==='acknowledged');
+$served['html']=$V;$age();$cache->verifyRelease();
+$assert('depois de o cache atualizar, a verificação fecha o ciclo',$st()==='verified'&&$purged===2);
+$reset();$purged=0;$cache->syncRelease();$served['css']='1.2.0-alpha.35';$age();$cache->verifyRelease();
+$assert('invalidação parcial: HTML novo e CSS agregado velho não verifica',get_option('archgti_mundom_asset_release')===false&&$purged===2);
+$reset();$purged=0;$cache->syncRelease();$served['js']='1.2.0-alpha.35';$age();$cache->verifyRelease();
+$assert('invalidação parcial: HTML e CSS novos e JS velho não verifica',get_option('archgti_mundom_asset_release')===false&&$purged===2);
+$reset();$purged=0;$cache->syncRelease();$served['down']=true;$age();$cache->verifyRelease();
+$assert('falha de transporte na verificação não é sucesso',get_option('archgti_mundom_asset_release')===false);
+$reset();$purged=0;$served['html']='1.2.0-alpha.35';$cache->syncRelease();for($i=0;$i<12;$i++){$age();$cache->verifyRelease();$cache->syncRelease();}
+$assert('conteúdo que nunca atualiza: tentativas têm teto, sem laço e sem expurgos extras',$purged===4&&get_option('archgti_mundom_release_sync')['attempts']===4&&$st()==='failed'&&get_option('archgti_mundom_asset_release')===false);
+$n=count($fetched);$cache->syncRelease();$cache->verifyRelease();
+$assert('depois de falhar fica quieto e diagnosticável',count($fetched)===$n&&$purged===4&&get_option('archgti_mundom_last_release_purge')['status']==='failed'&&get_option('archgti_mundom_release_sync')['verify']!==[]);
+$reset();$purged=0;$cache->syncRelease();update_option('litespeed.purge.queue','X-LiteSpeed-Purge: public,*',false);$served['html']='1.2.0-alpha.35';$fetched=[];$age();$cache->verifyRelease();
+$assert('fila de expurgo parada no LiteSpeed é entregue por uma requisição PHP não cacheada',(bool)array_filter($fetched,static fn($u)=>str_contains($u,'admin-ajax.php')));
+$reset();$purged=0;$_SERVER['HTTP_X_AGM_VERIFY']='1';$cache->syncRelease();$cache->verifyRelease();unset($_SERVER['HTTP_X_AGM_VERIFY']);
+$assert('requisição de verificação (loopback) nunca inicia trabalho',$purged===0&&get_option('archgti_mundom_release_sync')===false);
+$reset();$purged=0;add_filter('archgti_mundom/release_verify_urls',static fn($u)=>[home_url('/?bypass=1')],99);$cache->syncRelease();$age();$cache->verifyRelease();
+$assert('URL com query string é descartada e sem URL normal não há verificação positiva',get_option('archgti_mundom_asset_release')===false);
+remove_all_filters('archgti_mundom/release_verify_urls');
+$reset();$purged=0;add_option('archgti_mundom_release_sync_lock',time(),'',false);$cache->syncRelease();
+$assert('requisição concorrente com trava ativa não duplica o expurgo',$purged===0&&get_option('archgti_mundom_release_sync')===false);
+update_option('archgti_mundom_release_sync_lock',time()-500,false);$cache->syncRelease();
+$assert('trava vencida (requisição que morreu) é assumida por um único vencedor',$purged===1&&$st()==='acknowledged');
+$assert('marcador de release no HTML, CSS e JS acompanha a versão do plugin',str_contains((string)file_get_contents(dirname(__DIR__).'/assets/frontend/commerce.css'),'--agm-release:"'.$V.'"')&&str_contains((string)file_get_contents(dirname(__DIR__).'/assets/frontend/commerce.js'),'agmRelease="'.$V.'"'));
+$assert('verificador interno distingue release com prefixo igual',(new \ArchGTi\MundoM\Core\Assets\ReleaseVerifier(static fn($u)=>str_contains($u,'.css')?['status'=>200,'body'=>':root{--agm-release:"'.$V.'1"}']:(str_contains($u,'.js')?['status'=>200,'body'=>'window.agmRelease="'.$V.'";']:['status'=>200,'body'=>'<meta name="agm-release" content="'.$V.'"><link rel="stylesheet" href="https://x.test/a.css"><script src="https://x.test/a.js"></script>'])))->verify(['https://x.test/'],$V)['ok']===false);
+echo wp_json_encode(['passed'=>count($checks),'checks'=>$checks],JSON_PRETTY_PRINT).PHP_EOL;

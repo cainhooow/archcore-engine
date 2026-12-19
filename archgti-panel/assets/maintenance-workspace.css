@@ -1,0 +1,23 @@
+body.ap-enabled .ap-maintenance-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 16px}
+body.ap-enabled .ap-maintenance-heading h1{margin:0;padding:0;font-size:clamp(24px,3vw,32px);font-weight:650}
+body.ap-enabled .ap-maintenance-heading .page-title-action{top:auto;margin:0}
+body.ap-enabled :is(.ap-maintenance-actions,.ap-maintenance-nav){display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+body.ap-enabled .ap-maintenance-nav{margin:0 0 20px;padding:6px;border:1px solid var(--ap-border);border-radius:var(--ap-radius);background:var(--ap-surface)}
+html[data-ap-theme] body.ap-enabled #wpcontent #wpbody-content .ap-maintenance-nav a[aria-current=page]{background:var(--ap-primary);color:var(--ap-on-primary)}
+body.ap-enabled .ap-maintenance-update{margin:0 0 16px}
+body.ap-enabled .ap-maintenance-update>summary{min-height:44px;padding:12px;font-weight:650;cursor:pointer}
+body.ap-enabled .ap-maintenance-update-content{padding:0 12px 12px;min-width:0;overflow-wrap:anywhere}
+body.ap-enabled .ap-maintenance-update-content table{max-width:100%}
+body.ap-enabled .ap-maintenance-workspace :is(.wp-current-version,.response){margin-top:24px}
+body.ap-enabled .ap-maintenance-workspace .upload-plugin :is(.wp-upload-form,.wp-upload-form input){color:var(--ap-text);border-color:var(--ap-border)}
+body.ap-enabled .ap-maintenance-workspace .upload-plugin .wp-upload-form{display:flex;max-width:720px;margin:auto;padding:16px;gap:12px;border-radius:var(--ap-radius);background:var(--ap-surface)}
+body.ap-enabled .ap-maintenance-workspace .upload-plugin{top:0;padding:12px 0 20px}
+body.ap-enabled .ap-maintenance-workspace .upload-plugin .install-help{max-width:55ch;margin:0 auto 12px;font-size:14px;line-height:1.6}
+body.ap-enabled .ap-maintenance-workspace .upload-plugin .wp-upload-form input[type=file]{min-width:0;max-width:100%;padding:0}
+body.ap-enabled .ap-maintenance-workspace .upload-plugin .wp-upload-form input[type=file]::file-selector-button{min-height:44px;padding:6px 12px;margin-inline-end:8px;border:1px solid var(--ap-control-border);border-radius:7px;background:var(--ap-elevated);color:var(--ap-text);cursor:pointer}
+body.ap-enabled .ap-maintenance-workspace .upload-plugin .wp-upload-form input[type=submit]{margin:0;min-height:44px}
+@media(max-width:782px){
+ body.ap-enabled .ap-maintenance-heading{align-items:stretch;flex-direction:column}
+ body.ap-enabled .ap-maintenance-actions .ap-button,body.ap-enabled .ap-maintenance-nav .ap-button{justify-content:center;text-align:center;flex:1}
+ body.ap-enabled .ap-maintenance-workspace .upload-plugin .wp-upload-form{display:grid;justify-content:stretch}
+}

@@ -1,0 +1,17 @@
+/* Tailwind sem preflight: só o ArchPanel carrega este arquivo (documento próprio em /dashboard/). */
+@layer theme, base, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "./kit";
+@source "../shell";
+@source "../workspaces";
+@source "../screens";
+@theme inline {
+  --color-bg: var(--bg); --color-surface: var(--surface); --color-soft: var(--surface-2); --color-ink: var(--text);
+  --color-muted: var(--muted); --color-line: var(--line); --color-accent: var(--accent); --color-accent-ink: var(--accent-text); --color-tint: var(--tint);
+  --color-warn: var(--warn); --color-bad: var(--bad); --color-good: var(--good); --color-good-bg: var(--good-bg); --color-warn-bg: var(--warn-bg);
+}
+
+/* Foco e rolagem automática nunca terminam sob a barra superior fixa nem sob a barra de salvar (e a navegação inferior no celular). */
+html { scroll-padding-top: 76px; scroll-padding-bottom: 104px; }
+@media (max-width: 900px) { html { scroll-padding-top: 72px; scroll-padding-bottom: 160px; } }

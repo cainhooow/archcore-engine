@@ -1,0 +1,678 @@
+{
+"frozen": "2026-12-05",
+"rule": "Conta só com teste de API (quando há backend) E qualificação em navegador aprovados.",
+"capabilities": [
+{
+"id": "F01",
+"area": "Fundação",
+"name": "Documento próprio sem assets de tema ou wp-admin",
+"critical": true
+},
+{
+"id": "F02",
+"area": "Fundação",
+"name": "Link direto, atualizar e histórico do navegador",
+"critical": true
+},
+{
+"id": "F03",
+"area": "Fundação",
+"name": "Sessão expirada leva ao login e retorna",
+"critical": true
+},
+{
+"id": "F04",
+"area": "Fundação",
+"name": "Fronteira de erro e notificações",
+"critical": true
+},
+{
+"id": "F05",
+"area": "Fundação",
+"name": "Navegação por permissão e trilha",
+"critical": true
+},
+{
+"id": "F06",
+"area": "Fundação",
+"name": "Tema claro/escuro persistido",
+"critical": true
+},
+{
+"id": "F07",
+"area": "Fundação",
+"name": "Layout responsivo 375 a 1920",
+"critical": true
+},
+{
+"id": "F08",
+"area": "Fundação",
+"name": "Operação por teclado e diálogos acessíveis",
+"critical": true
+},
+{
+"id": "F09",
+"area": "Fundação",
+"name": "Proteção de alterações não salvas",
+"critical": true
+},
+{
+"id": "S01",
+"area": "Segurança",
+"name": "Anônimo negado em toda a API",
+"critical": true
+},
+{
+"id": "S02",
+"area": "Segurança",
+"name": "Capacidade insuficiente negada",
+"critical": true
+},
+{
+"id": "S03",
+"area": "Segurança",
+"name": "Proteção CSRF por nonce",
+"critical": true
+},
+{
+"id": "S04",
+"area": "Segurança",
+"name": "Validação no servidor",
+"critical": true
+},
+{
+"id": "S05",
+"area": "Segurança",
+"name": "Auditoria consultável",
+"critical": true
+},
+{
+"id": "S06",
+"area": "Segurança",
+"name": "Respostas privadas sem cache",
+"critical": true
+},
+{
+"id": "S07",
+"area": "Segurança",
+"name": "Segredos nunca enviados ao navegador",
+"critical": true
+},
+{
+"id": "R01",
+"area": "Rotas",
+"name": "/dashboard/ com base configurável",
+"critical": true
+},
+{
+"id": "R02",
+"area": "Rotas",
+"name": "Login em /dashboard/login/ com autenticação nativa",
+"critical": true
+},
+{
+"id": "R03",
+"area": "Rotas",
+"name": "Logout e recuperação de senha",
+"critical": true
+},
+{
+"id": "R04",
+"area": "Rotas",
+"name": "/wp-admin direto redireciona sem quebrar endpoints",
+"critical": true
+},
+{
+"id": "R05",
+"area": "Rotas",
+"name": "Administração legada restrita a autorizados",
+"critical": true
+},
+{
+"id": "R06",
+"area": "Rotas",
+"name": "Voltar do legado ao ArchPanel",
+"critical": true
+},
+{
+"id": "R07",
+"area": "Rotas",
+"name": "Recuperação de emergência",
+"critical": true
+},
+{
+"id": "X01",
+"area": "SDK",
+"name": "Extensão registra módulo e recurso",
+"critical": false
+},
+{
+"id": "X02",
+"area": "SDK",
+"name": "Extensão registra widget no dashboard",
+"critical": false
+},
+{
+"id": "X03",
+"area": "SDK",
+"name": "Extensão registra esquema de configurações",
+"critical": false
+},
+{
+"id": "X04",
+"area": "SDK",
+"name": "Indicadores de saúde e adaptadores",
+"critical": false
+},
+{
+"id": "D01",
+"area": "Dashboard",
+"name": "Indicadores operacionais por permissão",
+"critical": false
+},
+{
+"id": "D02",
+"area": "Dashboard",
+"name": "Alertas e atalhos acionáveis",
+"critical": false
+},
+{
+"id": "P01",
+"area": "Produtos",
+"name": "Listar, buscar e filtrar",
+"critical": false
+},
+{
+"id": "P02",
+"area": "Produtos",
+"name": "Criar produto simples",
+"critical": false
+},
+{
+"id": "P03",
+"area": "Produtos",
+"name": "Editar dados, preços e status",
+"critical": false
+},
+{
+"id": "P04",
+"area": "Produtos",
+"name": "Atributos de produto variável",
+"critical": false
+},
+{
+"id": "P05",
+"area": "Produtos",
+"name": "Variações (preço, estoque, SKU)",
+"critical": false
+},
+{
+"id": "P06",
+"area": "Produtos",
+"name": "Categorias de produto",
+"critical": false
+},
+{
+"id": "P07",
+"area": "Produtos",
+"name": "Tags de produto",
+"critical": false
+},
+{
+"id": "P08",
+"area": "Produtos",
+"name": "Imagem e galeria",
+"critical": false
+},
+{
+"id": "P09",
+"area": "Produtos",
+"name": "Peso e dimensões",
+"critical": false
+},
+{
+"id": "P10",
+"area": "Produtos",
+"name": "Ajuste de estoque",
+"critical": false
+},
+{
+"id": "P11",
+"area": "Produtos",
+"name": "Produtos relacionados",
+"critical": false
+},
+{
+"id": "P12",
+"area": "Produtos",
+"name": "Operações em massa",
+"critical": false
+},
+{
+"id": "P13",
+"area": "Produtos",
+"name": "Lixeira, restaurar e excluir",
+"critical": false
+},
+{
+"id": "P14",
+"area": "Produtos",
+"name": "Qualidade do catálogo",
+"critical": false
+},
+{
+"id": "P15",
+"area": "Produtos",
+"name": "Aprovação de rascunho e reversão",
+"critical": false
+},
+{
+"id": "O01",
+"area": "Pedidos",
+"name": "Listar, buscar e filtrar",
+"critical": false
+},
+{
+"id": "O02",
+"area": "Pedidos",
+"name": "Detalhe com itens, cliente e entrega",
+"critical": false
+},
+{
+"id": "O03",
+"area": "Pedidos",
+"name": "Notas do pedido",
+"critical": false
+},
+{
+"id": "O04",
+"area": "Pedidos",
+"name": "Mudança operacional de status",
+"critical": false
+},
+{
+"id": "O05",
+"area": "Pedidos",
+"name": "Corrigir dados de contato e entrega",
+"critical": false
+},
+{
+"id": "O06",
+"area": "Pedidos",
+"name": "Pedido manual",
+"critical": false
+},
+{
+"id": "C01",
+"area": "Clientes e usuários",
+"name": "Contas e assinantes",
+"critical": false
+},
+{
+"id": "C02",
+"area": "Clientes e usuários",
+"name": "Compradores e histórico de compras",
+"critical": false
+},
+{
+"id": "C03",
+"area": "Clientes e usuários",
+"name": "Editar contato",
+"critical": false
+},
+{
+"id": "C04",
+"area": "Clientes e usuários",
+"name": "Criar cliente",
+"critical": false
+},
+{
+"id": "U01",
+"area": "Clientes e usuários",
+"name": "Criar usuário da equipe",
+"critical": false
+},
+{
+"id": "U02",
+"area": "Clientes e usuários",
+"name": "Alterar papel sem escalada",
+"critical": false
+},
+{
+"id": "U03",
+"area": "Clientes e usuários",
+"name": "Excluir usuário",
+"critical": false
+},
+{
+"id": "K01",
+"area": "Cupons",
+"name": "Criar e editar",
+"critical": false
+},
+{
+"id": "K02",
+"area": "Cupons",
+"name": "Restrições, limites e validade",
+"critical": false
+},
+{
+"id": "K03",
+"area": "Cupons",
+"name": "Uso e desempenho",
+"critical": false
+},
+{
+"id": "M01",
+"area": "Marketing",
+"name": "Contatos: lista e detalhe",
+"critical": false
+},
+{
+"id": "M02",
+"area": "Marketing",
+"name": "Consentimento e supressão por contato",
+"critical": false
+},
+{
+"id": "M03",
+"area": "Marketing",
+"name": "Segmentos",
+"critical": false
+},
+{
+"id": "M04",
+"area": "Marketing",
+"name": "Modelos",
+"critical": false
+},
+{
+"id": "M05",
+"area": "Marketing",
+"name": "Campanhas: criar e editar",
+"critical": false
+},
+{
+"id": "M06",
+"area": "Marketing",
+"name": "Campanha: aprovar, agendar, pausar",
+"critical": false
+},
+{
+"id": "M07",
+"area": "Marketing",
+"name": "Envio de teste",
+"critical": false
+},
+{
+"id": "M08",
+"area": "Marketing",
+"name": "Automações: estado",
+"critical": false
+},
+{
+"id": "M09",
+"area": "Marketing",
+"name": "Editor de automação",
+"critical": false
+},
+{
+"id": "M10",
+"area": "Marketing",
+"name": "Supressões",
+"critical": false
+},
+{
+"id": "M11",
+"area": "Marketing",
+"name": "Retornos de entrega e fila",
+"critical": false
+},
+{
+"id": "M12",
+"area": "Marketing",
+"name": "Relatórios de desempenho",
+"critical": false
+},
+{
+"id": "W01",
+"area": "Favoritos e avaliações",
+"name": "Listas de favoritos",
+"critical": false
+},
+{
+"id": "W02",
+"area": "Favoritos e avaliações",
+"name": "Moderar e responder avaliações",
+"critical": false
+},
+{
+"id": "W03",
+"area": "Favoritos e avaliações",
+"name": "Satisfação",
+"critical": false
+},
+{
+"id": "W04",
+"area": "Favoritos e avaliações",
+"name": "Links de convite para avaliar",
+"critical": false
+},
+{
+"id": "T01",
+"area": "Conteúdo",
+"name": "Páginas",
+"critical": false
+},
+{
+"id": "T02",
+"area": "Conteúdo",
+"name": "Posts",
+"critical": false
+},
+{
+"id": "T03",
+"area": "Conteúdo",
+"name": "Categorias e tags de posts",
+"critical": false
+},
+{
+"id": "T04",
+"area": "Conteúdo",
+"name": "Comentários",
+"critical": false
+},
+{
+"id": "T05",
+"area": "Conteúdo",
+"name": "Menus",
+"critical": false
+},
+{
+"id": "T06",
+"area": "Conteúdo",
+"name": "Saída controlada para editores externos",
+"critical": false
+},
+{
+"id": "G01",
+"area": "Mídia",
+"name": "Listar e buscar",
+"critical": false
+},
+{
+"id": "G02",
+"area": "Mídia",
+"name": "Enviar com validação",
+"critical": false
+},
+{
+"id": "G03",
+"area": "Mídia",
+"name": "Editar texto alternativo e título",
+"critical": false
+},
+{
+"id": "G04",
+"area": "Mídia",
+"name": "Excluir com confirmação",
+"critical": false
+},
+{
+"id": "E01",
+"area": "Configurações",
+"name": "Gerais do site",
+"critical": false
+},
+{
+"id": "E02",
+"area": "Configurações",
+"name": "Leitura",
+"critical": false
+},
+{
+"id": "E03",
+"area": "Configurações",
+"name": "Discussão",
+"critical": false
+},
+{
+"id": "E04",
+"area": "Configurações",
+"name": "Links permanentes",
+"critical": false
+},
+{
+"id": "E05",
+"area": "Configurações",
+"name": "Loja",
+"critical": false
+},
+{
+"id": "E06",
+"area": "Configurações",
+"name": "Produtos e estoque",
+"critical": false
+},
+{
+"id": "B01",
+"area": "Operação",
+"name": "Unidades e horários",
+"critical": false
+},
+{
+"id": "B02",
+"area": "Operação",
+"name": "Feriados e fechamentos",
+"critical": false
+},
+{
+"id": "B03",
+"area": "Operação",
+"name": "Disponibilidade do WhatsApp",
+"critical": false
+},
+{
+"id": "B04",
+"area": "Operação",
+"name": "Identidade de suporte ArchGTi",
+"critical": false
+},
+{
+"id": "V01",
+"area": "Operação",
+"name": "Configuração de consentimento",
+"critical": false
+},
+{
+"id": "V02",
+"area": "Operação",
+"name": "Pedidos de exportação e apagamento de dados",
+"critical": false
+},
+{
+"id": "Y01",
+"area": "Sistema",
+"name": "Plugins: ativar e desativar",
+"critical": false
+},
+{
+"id": "Y02",
+"area": "Sistema",
+"name": "Temas: ativar",
+"critical": false
+},
+{
+"id": "Y03",
+"area": "Sistema",
+"name": "Situação de atualizações",
+"critical": false
+},
+{
+"id": "Y04",
+"area": "Sistema",
+"name": "Aplicar atualizações",
+"critical": false
+},
+{
+"id": "Y05",
+"area": "Sistema",
+"name": "Diagnóstico e saúde",
+"critical": false
+},
+{
+"id": "Y06",
+"area": "Sistema",
+"name": "Registros de log",
+"critical": false
+},
+{
+"id": "Y07",
+"area": "Sistema",
+"name": "Ferramentas de manutenção",
+"critical": false
+},
+{
+"id": "H01",
+"area": "Relatórios",
+"name": "Vendas",
+"critical": false
+},
+{
+"id": "H02",
+"area": "Relatórios",
+"name": "Estoque",
+"critical": false
+},
+{
+"id": "H03",
+"area": "Relatórios",
+"name": "Clientes e marketing",
+"critical": false
+},
+{
+"id": "Q01",
+"area": "Qualificação",
+"name": "Fluxos com HPOS",
+"critical": false
+},
+{
+"id": "Q02",
+"area": "Qualificação",
+"name": "Fluxos com CPT",
+"critical": false
+},
+{
+"id": "Q03",
+"area": "Qualificação",
+"name": "Orçamento de desempenho",
+"critical": false
+},
+{
+"id": "Q04",
+"area": "Qualificação",
+"name": "Pacote instalável e rollback ensaiado",
+"critical": false
+}
+]
+}

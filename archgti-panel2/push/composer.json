@@ -1,0 +1,7 @@
+{
+  "name": "archgti/archpanel2-push",
+  "description": "Criptografia e VAPID do Web Push. O envio usa o HTTP do WordPress, por isso o cliente HTTP da biblioteca é dispensado.",
+  "require": { "minishlink/web-push": "^10.1" },
+  "replace": { "guzzlehttp/guzzle": "*", "guzzlehttp/promises": "*", "guzzlehttp/psr7": "*", "psr/http-client": "*", "psr/http-factory": "*", "psr/http-message": "*", "psr/log": "*", "ralouphie/getallheaders": "*", "symfony/polyfill-php80": "*", "symfony/polyfill-php83": "*" },
+  "config": { "vendor-dir": "../src/vendor-push", "prepend-autoloader": false, "platform": { "php": "8.3.0", "ext-curl": "8", "ext-gmp": "8" }, "optimize-autoloader": true }
+}

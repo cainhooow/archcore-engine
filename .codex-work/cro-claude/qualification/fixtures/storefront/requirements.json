@@ -1,0 +1,52 @@
+{
+ "theme": "hello-biz-lab",
+ "orders": "hpos",
+ "products_min": 12,
+ "categories": [
+  "bermudas",
+  "camisetas",
+  "tenis",
+  "calcas",
+  "acessorios",
+  "promocoes"
+ ],
+ "shipping_methods": [
+  "flat_rate",
+  "local_pickup",
+  "motorista"
+ ],
+ "pages": [
+  "shop",
+  "cart",
+  "checkout",
+  "my-account",
+  "oportunidades",
+  "sobre-nos",
+  "trocas-e-devolucoes",
+  "formas-de-pagamento",
+  "lista-de-desejos",
+  "login",
+  "auth",
+  "track"
+ ],
+ "plugins": [
+  "archgti-cart-checkout-ui/archgti-cart-checkout-ui.php",
+  "archgti-consent/archgti-consent.php",
+  "archgti-conversion-engine/archgti-conversion-engine.php",
+  "archgti-marketing-engine/archgti-marketing-engine.php",
+  "archgti-mundom-core/archgti-mundom-core.php",
+  "archgti-panel2/archgti-panel2.php",
+  "archgti-reviews/archgti-reviews.php",
+  "archgti-wishlist/archgti-wishlist.php",
+  "delirevey/index.php",
+  "fluid-checkout/fluid-checkout.php",
+  "modal-api/plugin.php",
+  "pagbank-for-woocommerce/pagbank-for-woocommerce.php",
+  "parcelamento-pagbank-custom/parcelamento-pagbank-custom.php",
+  "shipping-simulator-for-woocommerce/main.php",
+  "variation-swatches-woo/variation-swatches-woo.php",
+  "woo-checkout-field-editor-pro/checkout-form-designer.php",
+  "woocommerce-extra-checkout-fields-for-brazil/woocommerce-extra-checkout-fields-for-brazil.php",
+  "woocommerce/woocommerce.php"
+ ]
+}

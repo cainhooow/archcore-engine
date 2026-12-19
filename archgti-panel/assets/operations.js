@@ -1,0 +1,31 @@
+(()=>{'use strict';const cfg=window.ArchPanelOps;if(!cfg)return;
+const el=(tag,attrs={},...children)=>{const node=document.createElement(tag);for(const [key,value]of Object.entries(attrs)){if(value===null||value===undefined||value===false)continue;if(key==='class')node.className=value;else if(key==='value')node.value=value;else if(key==='checked'||key==='disabled'||key==='required'||key==='multiple')node[key]=!!value;else node.setAttribute(key,String(value));}for(const child of children.flat()){if(child!==undefined&&child!==null)node.append(child instanceof Node?child:document.createTextNode(String(child)));}return node;};
+const field=(label,name,type='text',value='',extra={})=>el('label',{class:'ap-field'},el('span',{},label),el('input',{name,type,value,...extra}));
+const select=(label,name,options,value='')=>{const input=el('select',{name});for(const opt of options){const o=el('option',{value:opt.value},opt.label);o.selected=String(opt.value)===String(value);input.append(o);}return el('label',{class:'ap-field'},el('span',{},label),input);};
+async function api(path,{method='GET',body,signal,native=false,token}={}){const headers={'X-WP-Nonce':cfg.nonce};if(body!==undefined){headers['Content-Type']='application/json';headers['X-ArchPanel-Request']=token||crypto.randomUUID();}const response=await fetch(window.ArchPanelRestUrl(native?cfg.native:cfg.rest,path),{method,headers,body:body===undefined?undefined:JSON.stringify(body),signal,credentials:'same-origin',cache:'no-store'});let data;try{data=await response.json();}catch{throw Error('O servidor retornou uma resposta inválida. Confira a sessão e tente atualizar.');}if(!response.ok){const error=Error(data.message||'A operação não pôde ser concluída.');error.status=response.status;error.code=data.code;throw error;}return {data,headers:response.headers};}
+const money=(value,currency=cfg.currency)=>new Intl.NumberFormat('pt-BR',{style:'currency',currency}).format(Number(value));
+const route=(id,params={})=>{const url=new URL(cfg.admin);url.searchParams.set('page','archgti-panel');url.searchParams.set('route',id);for(const[k,v]of Object.entries(params))url.searchParams.set(k,v);return url.href;};
+const badge=(label,status)=>el('span',{class:'ap-badge','data-status':status},label);
+const feedback=(message,error=false)=>{const n=document.querySelector('.ap-feedback');if(n){n.textContent=message;n.setAttribute('role',error?'alert':'status');n.classList.toggle('ap-error',error);}};
+function confirmation(title,text){return new Promise(resolve=>{const d=el('dialog',{class:'ap-dialog ap-confirm','aria-labelledby':'ap-confirm-title'}),heading=el('h2',{id:'ap-confirm-title'},title),cancel=el('button',{type:'button',class:'ap-button ap-secondary',autofocus:''},'Cancelar'),submit=el('button',{type:'button',class:'ap-button'},'Confirmar');d.append(heading,el('p',{},text),el('div',{class:'ap-form-actions'},cancel,submit));document.body.append(d);const finish=value=>{d.close();d.remove();resolve(value);};cancel.addEventListener('click',()=>finish(false));submit.addEventListener('click',()=>finish(true));d.addEventListener('cancel',e=>{e.preventDefault();finish(false);});d.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const first=cancel,last=submit;if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}});d.showModal();cancel.focus();});}
+let dirty=false;const markDirty=state=>{dirty=state;};window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});document.addEventListener('click',async e=>{const a=e.target.closest('a[href]');if(dirty&&a&&!a.target&&!a.hasAttribute('download')&&!a.href.startsWith(location.href+'#')){e.preventDefault();if(await confirmation('Descartar alterações?','Há alterações não salvas neste formulário. Deseja sair?')){dirty=false;location.href=a.href;}}});
+function disclosure(title,...children){
+ const content=el('div',{class:'ap-form-grid'},...children);
+ return el('details',{class:'ap-card ap-disclosure'},el('summary',{},title),content);
+}
+function stickyActions(...actions){
+ return el('div',{class:'ap-sticky-actions'},...actions);
+}
+function watch(form){
+ form.addEventListener('invalid',event=>{
+  const section=event.target.closest('details.ap-disclosure');
+  if(section)section.open=true;
+ },true);
+ form.addEventListener('input',()=>dirty=true);form.addEventListener('change',()=>dirty=true);}
+function pager(page,pages,total,change){const nav=el('nav',{class:'ap-pagination','aria-label':'Paginação'}),prev=el('button',{type:'button',class:'ap-button ap-secondary',disabled:page<=1},'Anterior'),next=el('button',{type:'button',class:'ap-button ap-secondary',disabled:page>=pages||!pages},'Próxima');prev.addEventListener('click',()=>change(page-1));next.addEventListener('click',()=>change(page+1));nav.append(prev,el('span',{},`${total} ${total===1?'item':'itens'} · Página ${page} de ${Math.max(1,pages)}`),next);return nav;}
+function skeleton(target,label='Carregando…',kind){target.setAttribute('aria-busy','true');target.setAttribute('aria-label',label);if(target.dataset.loaded==='true'){target.classList.add('ap-refreshing');return;}kind=kind||(target.matches('[data-ap-orders]')?'table':target.matches('[data-ap-order-detail]')?'details':'rows');const template=document.createElement('template');template.innerHTML=cfg.loading?.[kind]||'';target.replaceChildren(template.content.cloneNode(true));}
+const scrollTop=()=>{const container=document.querySelector('body.ap-app-page #wpcontent');if(container)container.scrollTo({top:0,behavior:'instant'});else window.scrollTo({top:0,behavior:'instant'});};
+window.ArchPanel={scrollTop,el,field,select,api,money,route,badge,feedback,confirmation,markDirty,watch,pager,skeleton,disclosure,stickyActions,cfg};
+})();
+// Filtros vindos de atalhos (ex.: "3 pedidos para preparar"): aplicados antes da primeira consulta das listas.
+(()=>{const query=new URLSearchParams(location.search);document.querySelectorAll('form.ap-filter-bar').forEach(form=>{for(const field of form.elements)if(field.name&&query.has(field.name)&&field.type!=='checkbox')field.value=query.get(field.name);});})();

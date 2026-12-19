@@ -1,0 +1,41 @@
+/* ArchCore — tema sazonal (componentes). Cores vêm dos tokens --ac-* emitidos pelo design; aqui só estrutura. */
+.acs-band{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;min-height:44px;padding:8px 16px;background:var(--ac-surface);color:var(--ac-text);border-bottom:2px solid var(--ac-accent);font:600 .875rem/1.3 var(--ac-font-body,system-ui,sans-serif);text-align:center;overflow:hidden}
+.acs-band::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 12% 50%,var(--ac-accent),transparent 50%),radial-gradient(circle at 88% 50%,var(--ac-accent),transparent 50%);opacity:.16;pointer-events:none}
+.acs-band>*{position:relative}
+.acs-band-name{letter-spacing:.06em;text-transform:uppercase;color:var(--ac-accent)}
+.acs-band-txt{overflow-wrap:anywhere}
+.acs-band-art,.acs-artbox{display:inline-block;flex:none;color:var(--ac-accent);pointer-events:none}
+.acs-band-art{width:36px;height:31px}
+.acs-band-art svg,.acs-artbox svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:no-preference){.acs-band-art{animation:acs-bob 4s ease-in-out infinite}@keyframes acs-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}}
+.ac-site-header{box-shadow:0 2px 0 0 var(--ac-accent)}
+.ac-site-footer{border-top:3px solid var(--ac-accent);background-image:linear-gradient(180deg,var(--ac-surface),transparent 120px)}
+/* efeitos: tela inteira, acima do conteúdo, nunca captura clique */
+.acs-fx{position:fixed;inset:0;z-index:40;width:100%;height:100%;pointer-events:none;--fx-a:#fff;--fx-b:var(--ac-accent)}
+html[data-ag-theme="light"] .acs-fx{--fx-a:var(--ac-accent)}
+@media (prefers-reduced-motion:reduce){.acs-fx{display:none}}
+@media (forced-colors:active){.acs-fx,.acs-band-art,.acs-artbox{display:none}}
+/* banner de coleção */
+.acs-wrap{container-type:inline-size;margin:0 0 24px;padding:12px;border-radius:28px;background:var(--ac-bg);color:var(--ac-text)}
+.acs-card{display:grid;grid-template-columns:64% 1fr;grid-template-areas:"label art" "copy art";align-items:center;column-gap:24px;padding:40px;border-radius:20px;background:var(--ac-surface)}
+.acs-eyebrow{grid-area:label;margin:0 0 8px;font:700 .8125rem/1.4 var(--ac-font-body,system-ui,sans-serif);letter-spacing:.06em;text-transform:uppercase;color:var(--ac-accent)}
+.acs-copy{grid-area:copy;min-width:0}
+.acs-copy h2{margin:0 0 8px;font:700 clamp(1.5rem,4vw,3rem)/1.12 var(--ac-font-head,var(--ac-font-body,system-ui,sans-serif));color:var(--ac-text);overflow-wrap:anywhere}
+.acs-copy p{margin:0 0 16px;font:400 1rem/1.5 var(--ac-font-body,system-ui,sans-serif);color:var(--ac-muted)}
+.acs-cta{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 24px;border-radius:999px;background:var(--ac-accent-fill);color:#fff;font:700 1rem/1.2 var(--ac-font-body,system-ui,sans-serif);text-decoration:none;box-shadow:0 0 0 2px var(--ac-accent)}
+.acs-cta:hover{text-decoration:underline}
+html[data-ag-theme="light"] .acs-cta{box-shadow:none}
+.acs-wrap a:focus-visible{outline:3px solid var(--ac-accent);outline-offset:3px;box-shadow:0 0 0 3px var(--ac-surface)}
+.acs-artbox{grid-area:art;justify-self:end;width:100%;max-width:220px;aspect-ratio:140/120;stroke-width:5}
+@container (max-width:1023px){.acs-card{grid-template-columns:68% 1fr;padding:24px}.acs-artbox{max-width:190px}}
+@container (max-width:599px){.acs-card{grid-template-columns:1fr 64px;grid-template-areas:"label art" "copy copy";padding:16px;row-gap:8px}.acs-artbox{width:64px;height:55px}.acs-cta{display:flex;width:100%}}
+@container (max-width:359px){.acs-artbox{display:none}.acs-card{grid-template-columns:1fr}}
+@media (max-width:599px){.acs-band{gap:8px;padding:8px 12px;font-size:.8125rem}.acs-band-art:last-child{display:none}.acs-band-art{width:28px;height:24px}}
+
+/* enfeite: neve acumulada escorrendo no topo da mídia dos cards de produto (tema Natal). Decorativo: não captura clique e fica abaixo do coração/visão rápida. */
+.acs-orn-snowcap{--acs-tw:10rem;--acs-snow-a:#fff;--acs-snow-b:#cfe3ee}
+html[data-ag-theme="light"] .acs-orn-snowcap{--acs-snow-a:#fbfdff;--acs-snow-b:#c3d9e6}
+.acs-orn-snowcap .ac-card__media::before{content:"";position:absolute;left:0;right:0;top:0;z-index:1;height:calc(var(--acs-tw)*.2875);pointer-events:none;background:linear-gradient(180deg,var(--acs-snow-a) 0,var(--acs-snow-a) 35%,var(--acs-snow-b));-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 160 46%22 width=%22160%22 height=%2246%22%3E%3Cpath d=%22M0 0H160V17q-10 9-20 2t-20-1t-20 4t-20-3t-20 3t-20-4t-20 4t-20-3Z%22/%3E%3Crect x=%2226%22 y=%2212%22 width=%2210%22 height=%2226%22 rx=%225%22/%3E%3Crect x=%2284%22 y=%2212%22 width=%2210%22 height=%2219%22 rx=%225%22/%3E%3Crect x=%22127%22 y=%2212%22 width=%2210%22 height=%2232%22 rx=%225%22/%3E%3Ccircle cx=%2231%22 cy=%2243%22 r=%222.2%22/%3E%3C/svg%3E") repeat-x left top/var(--acs-tw) auto;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 160 46%22 width=%22160%22 height=%2246%22%3E%3Cpath d=%22M0 0H160V17q-10 9-20 2t-20-1t-20 4t-20-3t-20 3t-20-4t-20 4t-20-3Z%22/%3E%3Crect x=%2226%22 y=%2212%22 width=%2210%22 height=%2226%22 rx=%225%22/%3E%3Crect x=%2284%22 y=%2212%22 width=%2210%22 height=%2219%22 rx=%225%22/%3E%3Crect x=%22127%22 y=%2212%22 width=%2210%22 height=%2232%22 rx=%225%22/%3E%3Ccircle cx=%2231%22 cy=%2243%22 r=%222.2%22/%3E%3C/svg%3E") repeat-x left top/var(--acs-tw) auto}
+.acs-orn-snowcap .ac-card__media::after{content:"";position:absolute;left:0;right:0;top:2px;z-index:0;height:calc(var(--acs-tw)*.2875);pointer-events:none;background:rgba(18,52,72,.42);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 160 46%22 width=%22160%22 height=%2246%22%3E%3Cpath d=%22M0 0H160V17q-10 9-20 2t-20-1t-20 4t-20-3t-20 3t-20-4t-20 4t-20-3Z%22/%3E%3Crect x=%2226%22 y=%2212%22 width=%2210%22 height=%2226%22 rx=%225%22/%3E%3Crect x=%2284%22 y=%2212%22 width=%2210%22 height=%2219%22 rx=%225%22/%3E%3Crect x=%22127%22 y=%2212%22 width=%2210%22 height=%2232%22 rx=%225%22/%3E%3Ccircle cx=%2231%22 cy=%2243%22 r=%222.2%22/%3E%3C/svg%3E") repeat-x left top/var(--acs-tw) auto;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 160 46%22 width=%22160%22 height=%2246%22%3E%3Cpath d=%22M0 0H160V17q-10 9-20 2t-20-1t-20 4t-20-3t-20 3t-20-4t-20 4t-20-3Z%22/%3E%3Crect x=%2226%22 y=%2212%22 width=%2210%22 height=%2226%22 rx=%225%22/%3E%3Crect x=%2284%22 y=%2212%22 width=%2210%22 height=%2219%22 rx=%225%22/%3E%3Crect x=%22127%22 y=%2212%22 width=%2210%22 height=%2232%22 rx=%225%22/%3E%3Ccircle cx=%2231%22 cy=%2243%22 r=%222.2%22/%3E%3C/svg%3E") repeat-x left top/var(--acs-tw) auto}
+@media (max-width:599px){.acs-orn-snowcap{--acs-tw:6.5rem}}
+@media (forced-colors:active){.acs-orn-snowcap .ac-card__media::before,.acs-orn-snowcap .ac-card__media::after{display:none}}

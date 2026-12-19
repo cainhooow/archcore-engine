@@ -1,0 +1,255 @@
+body.ap-enabled .ap-extension-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-block-end: 16px;
+}
+
+body.ap-enabled .ap-extension-nav [aria-current="page"] {
+    border-color: var(--ap-primary);
+    color: var(--ap-primary);
+}
+
+body.ap-extension-webp #wpbody-content > .wrap > div:has(+ #webpexpress_settings) {
+    background: var(--ap-surface) !important;
+    border: 1px solid var(--ap-border) !important;
+    border-inline-start: 4px solid var(--ap-primary) !important;
+    border-radius: var(--ap-radius);
+    color: var(--ap-text) !important;
+}
+
+body.ap-extension-webp #webpexpress_settings fieldset {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    border-color: var(--ap-border);
+}
+
+body.ap-extension-webp #webpexpress_settings .buttons .ap-native-table-scroll {
+    overflow: visible;
+}
+
+body.ap-extension-webp #webpexpress_settings .buttons input[type="submit"] {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    min-height: 44px;
+    white-space: normal;
+    line-height: 1.35;
+}
+
+body.ap-extension-webp #converters li {
+    background: var(--ap-elevated);
+    border-color: var(--ap-control-border);
+    color: var(--ap-text);
+}
+
+body.ap-extension-webp #converters li.deactivated {
+    background: var(--ap-surface);
+    color: var(--ap-muted);
+}
+
+body.ap-extension-webp :is(#webpexpress_settings .popup, .das-popup, #webpconvert-filemanager .modal-container, #webpconvert-filemanager .modal-container .title) {
+    background: var(--ap-surface);
+    color: var(--ap-text);
+    border-color: var(--ap-border);
+}
+
+body.ap-extension-webp #webpconvert-filemanager {
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius);
+}
+
+body.ap-extension-webp #webpconvert-filemanager .splitpanes__splitter {
+    background: var(--ap-elevated);
+    border-color: var(--ap-border);
+}
+
+body.ap-extension-wishlist #wpbody-content .tinvwl-header {
+    background: var(--ap-surface);
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius);
+}
+
+body.ap-extension-wishlist #wpbody-content .tinvwl-header :is(.row,.tinvwl-cell,.tinwl-logo-title,.tinvwl-status-panel) {
+    background: transparent;
+    color: var(--ap-text);
+}
+
+body.ap-extension-wishlist #wpbody-content .tinvwl-content :is(.tinvwl-panel,.tinvwl-table) {
+    max-width: 100%;
+    min-width: 0;
+}
+
+body.ap-extension-wishlist #wpbody-content .tinvwl-empty-page-notice .notice-dismiss::before {
+    color: var(--ap-text);
+}
+
+@media (max-width: 782px) {
+    body.ap-extension-wishlist #wpbody-content .tinvwl-pic-col > .col-lg-6 {
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 100%;
+    }
+
+    body.ap-extension-wishlist #wpbody-content .tinvwl-pic-col .tinvwl-btn {
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    body.ap-extension-webp #webpexpress_settings .buttons :is(table,tbody,tr,td) {
+        display: block;
+        padding: 0 !important;
+        width: 100%;
+    }
+
+    body.ap-extension-webp #webpexpress_settings .buttons .submit {
+        margin: 0 0 8px;
+        padding: 0;
+    }
+
+    body.ap-extension-webp #webpconvert-filemanager > .splitpanes--vertical {
+        flex-direction: column;
+    }
+
+    body.ap-extension-webp #webpconvert-filemanager > .splitpanes--vertical > .splitpanes__pane {
+        width: 100% !important;
+    }
+
+    body.ap-extension-webp #webpconvert-filemanager > .splitpanes--vertical > .splitpanes__pane:first-child {
+        min-height: 150px;
+        height: 27%;
+        overflow: auto;
+        border-bottom: 1px solid var(--ap-border);
+    }
+
+    body.ap-extension-webp #webpconvert-filemanager > .splitpanes--vertical > .splitpanes__splitter {
+        display: none;
+    }
+
+    body.ap-extension-wishlist #wpbody-content .tinvwl-quick-btns {
+        inset-inline-end: 16px;
+        inset-inline-start: auto;
+        width: auto;
+    }
+
+    body.ap-extension-wishlist #wpbody-content .tinvwl-status-panel .row {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin: 0;
+    }
+
+    body.ap-extension-wishlist #wpbody-content .tinvwl-status-panel .row > * {
+        width: auto;
+    }
+}
+
+/* Ryviu native settings only. Keep vendor forms and dashboard action intact. */
+body.ap-extension-ryviu #wpbody-content :is(.ryviu-page--header,.ryviu-settings-card) {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    background: var(--ap-surface);
+    color: var(--ap-text);
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius);
+}
+body.ap-extension-ryviu #wpbody-content .ryviu-page--header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 20px;
+    margin: 0 0 20px;
+}
+body.ap-extension-ryviu #wpbody-content .ryviu-page--intro {
+    min-width: 0;
+    flex: 1 1 250px;
+    color: var(--ap-text);
+    overflow-wrap: anywhere;
+}
+body.ap-extension-ryviu #wpbody-content .ryviu-page--image {
+    max-width: 100%;
+    width: 80px;
+    height: auto;
+    object-fit: contain;
+    align-self: flex-start;
+}
+body.ap-extension-ryviu #wpbody-content :is(.ryviu-page--title,.ryviu-settings-card__title,.ryviu-section-desc,.description,.info) {
+    color: var(--ap-text);
+}
+body.ap-extension-ryviu #wpbody-content :is(.ryviu-connection-status,.ryviu-section-header) {
+    background: var(--ap-elevated);
+    color: var(--ap-text);
+    border-color: var(--ap-border);
+}
+body.ap-extension-ryviu #wpbody-content .ryviu-page--btn {
+    box-sizing: border-box;
+    max-width: 100%;
+    margin: 4px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    background: var(--ap-elevated);
+    color: var(--ap-text);
+    border: 1px solid var(--ap-control-border);
+}
+body.ap-extension-ryviu #wpbody-content :is(input.regular-text,input.medium-text,select,code) {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+}
+body.ap-extension-ryviu #wpbody-content code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+@media (max-width: 782px) {
+    body.ap-extension-ryviu #wpbody-content :is(.form-table, .form-table tbody, .form-table tr, .form-table th, .form-table td) {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+    }
+    body.ap-extension-ryviu #wpbody-content .ryviu-page--header {
+        flex-direction: column;
+    }
+    body.ap-extension-ryviu #wpbody-content .ryviu-page--intro {
+        flex-basis: auto;
+        width: 100%;
+    }
+}
+body.ap-extension-ryviu #wpcontent #wpbody-content code {
+    display: block;
+    box-sizing: border-box;
+    max-width: 100%;
+    margin-inline: 0;
+}
+body.ap-extension-ryviu #wpcontent #wpbody-content :is(input.medium-text,input.regular-text) {
+    width: 100%;
+    max-width: 100%;
+}
+/* Vendor shortcode examples set an inline minimum wider than mobile cards. */
+body.ap-extension-ryviu #wpcontent #wpbody-content input.medium-text {
+    min-width: 0 !important;
+}
+body.ap-extension-ryviu #wpcontent #wpbody-content .custom_position_display_reviews {
+    background: var(--ap-elevated);
+    color: var(--ap-text);
+}
+body.ap-extension-ryviu #wpcontent #wpbody-content .custom_position_display_reviews input {
+    color: var(--ap-text) !important;
+}
+body.ap-extension-ryviu #wpcontent #wpbody-content input.tgl {
+    display: block;
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    margin: 0;
+}
+body.ap-extension-ryviu #wpcontent #wpbody-content input.tgl:focus-visible + .tgl-btn {
+    outline: 2px solid var(--ap-primary);
+    outline-offset: 3px;
+}

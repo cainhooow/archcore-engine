@@ -1,0 +1,17 @@
+body.ap-enabled.ap-workspace-fields .ap-settings-section-hidden{display:none!important}
+body.ap-enabled.ap-workspace-fields .ap-settings-nav button[aria-pressed=true]{background:var(--ap-primary);color:var(--ap-on-primary)}
+body.ap-enabled.ap-workspace-fields .ap-settings-select{display:none}
+body.ap-enabled.ap-workspace-fields .ap-workspace-heading .page-title-action{top:auto;margin:0}
+body.ap-enabled.ap-workspace-fields .ap-wc-settings-category{display:none}
+body.ap-enabled.ap-workspace-fields #wpbody-content .wrap.woocommerce #mainform .ap-settings-nav{margin-inline:0}
+body.ap-enabled.ap-workspace-fields #wpbody-content .wrap.woocommerce #mainform .form-table th .woocommerce-help-tip{float:none;margin-inline-start:6px;vertical-align:middle}
+body.ap-enabled.ap-workspace-fields .form-table td .description{color:var(--ap-muted)}
+body.ap-enabled.ap-workspace-fields .form-table td :is(input[type=text],input[type=email],input[type=url],textarea,select){width:min(100%,520px);max-width:100%;box-sizing:border-box}
+@media(max-width:782px){
+ body.ap-enabled.ap-workspace-fields #wpbody-content .wrap.woocommerce #mainform{padding-inline:0}
+ body.ap-enabled.ap-workspace-fields .ap-settings-nav{display:none}
+ body.ap-enabled.ap-workspace-fields .ap-settings-select{display:block;width:100%;margin:0 0 20px}
+ body.ap-enabled.ap-workspace-fields #wpcontent #wpbody-content .ap-wc-settings-native-categories{display:none!important}
+ body.ap-enabled.ap-workspace-fields .ap-wc-settings-category{display:grid;gap:6px;margin:0 0 16px;color:var(--ap-text)}
+ body.ap-enabled.ap-workspace-fields .ap-wc-settings-category select{width:100%;max-width:none;min-height:44px}
+}

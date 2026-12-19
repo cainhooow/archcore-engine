@@ -1,0 +1,15 @@
+body.ap-enabled .ap-moderation-heading{margin-block:0 16px}
+body.ap-enabled .ap-moderation-heading :is(h1,h2){font-size:clamp(24px,3vw,32px);font-weight:650;line-height:1.25;margin:0;padding:0}
+body.ap-enabled .ap-moderation-nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px;padding:6px;background:var(--ap-surface);border:1px solid var(--ap-border);border-radius:var(--ap-radius)}
+html[data-ap-theme] body.ap-enabled #wpcontent #wpbody-content .ap-moderation-nav a[aria-current=page]{color:var(--ap-on-primary);background:var(--ap-primary)}
+body.ap-enabled .ap-moderation-status .subsubsub{float:none;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px}
+body.ap-enabled .ap-moderation-status .subsubsub a{display:inline-flex;gap:4px;align-items:center;min-height:40px;padding:4px 8px;border-radius:7px}
+body.ap-enabled .ap-moderation-status .subsubsub a.current{background:var(--ap-elevated);color:var(--ap-text)}
+body.ap-enabled .ap-moderation-workspace .wp-list-table :is(.column-comment,.column-content,.column-author){overflow-wrap:anywhere}
+body.ap-enabled.ap-moderation-ready #replyrow :is(td,.comment-reply,#replycontainer){background:var(--ap-surface);border-color:var(--ap-border);color:var(--ap-text)}
+body.ap-enabled.ap-moderation-ready #replyrow textarea{width:100%;min-height:110px}
+body.ap-enabled .ap-moderation-workspace #namediv .form-table{max-width:760px}
+@media(max-width:782px){
+ body.ap-enabled .ap-moderation-nav .ap-button{flex:1;justify-content:center;text-align:center}
+ body.ap-enabled .ap-moderation-status .subsubsub a{min-height:44px}
+}

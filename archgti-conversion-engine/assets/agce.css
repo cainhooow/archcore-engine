@@ -1,0 +1,69 @@
+/* Atalhos na página: mesma superfície, cantos e pílulas dos diálogos da Modal API (tokens do Core). */
+.agce-offer,.agce-lead-box,.agce-prefs-box{box-sizing:border-box;width:100%;margin:16px 0;text-align:left;line-height:1.45}
+.agce-offer[hidden],.agce-lead-box[hidden],.agce-slot[hidden],.agce-check[hidden],.agce-sheet[hidden]{display:none!important}
+.agce-slot{box-sizing:border-box;width:100%;max-width:1140px;margin:0 auto;padding:0 12px}
+.agce-center{display:flex;flex-direction:column;max-width:880px;margin:0 auto}
+button.agce-trigger{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;box-sizing:border-box;width:100%;min-height:64px;margin:0;padding:14px 16px 14px 20px;border:1px solid #ffffff14;border-radius:var(--ag-dialogs-mobile-radius,20px);background:var(--ag-surface,linear-gradient(110deg,#382d2d,#38382e));color:var(--ag-text,#f4efeb);box-shadow:0 8px 24px #0002;font:inherit;font-family:var(--ag-font-family,inherit);text-align:left;text-transform:none;white-space:normal;cursor:pointer}
+button.agce-trigger:hover{background:var(--ag-surface,linear-gradient(110deg,#382d2d,#38382e));color:var(--ag-text,#f4efeb);box-shadow:0 12px 32px #0003}
+button.agce-trigger:focus-visible,.agce-modal .agce-content button:focus-visible{outline:3px solid var(--ag-focus,#b8bbff);outline-offset:3px}
+.agce-trigger-text{display:flex;flex:1 1 180px;flex-direction:column;min-width:0}
+.agce-trigger .agce-title{font-weight:500;font-size:1rem}
+.agce-kind{display:block;margin:0 0 4px;color:var(--ag-muted,#c7bdb6);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.agce-countdown{display:block;font-size:.875rem;font-weight:700;font-variant-numeric:tabular-nums}
+.agce-countdown:empty{display:none}
+.agce-pill{display:inline-flex;align-items:center;min-height:40px;padding:8px 18px;border-radius:var(--ag-button-radius,99px);background:var(--ag-primary,#d4c6b4);color:var(--ag-on-primary,#2d2926);font-size:.875rem;font-weight:500}
+/* Conteúdo dentro do diálogo (ou no próprio local, quando a Modal API não existe). */
+.agce-content p{margin:0 0 12px}
+.agce-content p:last-child{margin-bottom:0}
+.agce-terms,.agce-consent,.agce-flag{font-size:13px}
+.agce-terms{color:var(--ag-muted,inherit)}
+.agce-clock .agce-countdown{font-size:1.5rem}
+.agce-coupon{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 14px;border:1px dashed var(--ag-border,#8f8178);border-radius:12px}
+.agce-coupon code{background:transparent;color:inherit;font-size:1rem;font-weight:700}
+.agce-content button{min-height:44px;padding:10px 20px;border:1px solid var(--ag-border,#8f8178);border-radius:var(--ag-button-radius,99px);background:transparent;color:inherit;font:inherit;font-size:.875rem;text-transform:none;cursor:pointer}
+.agce-content .agce-coupon button{margin-left:auto}
+.agce-lead button[type=submit]{border-color:var(--ag-primary,#d4c6b4);background:var(--ag-primary,#d4c6b4);color:var(--ag-on-primary,#2d2926);font-weight:500}
+.agce-content .agce-lead label,.agce-content .agce-lead legend,.agce-content .agce-lead summary{color:inherit!important;line-height:1.45}
+.agce-content summary{display:list-item;min-height:40px;padding:8px 0;font-weight:500;cursor:pointer}
+.agce-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.agce-modal .agce-row input[type=email],.agce-sheet .agce-row input[type=email]{flex:1 1 200px;width:auto;min-width:0}
+.agce-row button{flex:1 0 auto}
+.agce-lead fieldset{min-width:0;margin:0 0 12px;padding:0;border:0}
+.agce-check,.agce-consent{display:flex;gap:10px;align-items:flex-start;min-height:32px}
+.agce-check input,.agce-consent input{flex:0 0 auto;width:18px;height:18px;margin-top:3px}
+.agce-consent{display:block}
+.agce-consent input{vertical-align:middle;margin:0 6px 0 0}
+.agce-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));column-gap:16px}
+.agce-grid legend{font-weight:500}
+.agce-hp{position:absolute!important;left:-9999px;width:1px;height:1px}
+/* O tema (hello) pinta qualquer button em foco/hover de rosa: mantém as cores do diálogo. */
+.modal-api-container.archgti-modal.agce-modal .modal-api-close:is(:hover,:focus){background:#8883;color:var(--archgti-text);border-color:var(--archgti-border)}
+button.agce-trigger:focus{background:var(--ag-surface,linear-gradient(110deg,#382d2d,#38382e));color:var(--ag-text,#f4efeb)}
+.agce-content button:not([type=submit]):is(:hover,:focus){background:#8882;color:inherit}
+.agce-content button[type=submit]:is(:hover,:focus){background:var(--ag-primary-hover,var(--ag-primary,#e3d6c5));color:var(--ag-on-primary,#2d2926)}
+/* Central de oportunidades: superfícies transparentes, herdando texto do tema claro ou escuro. */
+.agce-hub{max-width:1140px;padding:0 4px}
+.agce-hub section{margin:0 0 32px}
+.agce-hub h2{margin:0 0 16px;font-size:1.375rem}
+.agce-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:16px 12px;margin:0 0 16px!important;padding:0!important;list-style:none}
+.agce-item{display:flex;flex-direction:column;gap:6px;min-width:0;padding:10px;border:1px solid #8884;border-radius:16px;list-style:none}
+.agce-item-media img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:10px}
+.agce-item-name{margin:0!important;font-size:.9rem!important;font-weight:500;line-height:1.35;overflow-wrap:anywhere}
+.agce-item-name a{color:inherit}
+.agce-item-price{margin:0;font-weight:700}
+.agce-item-price del{display:block;font-weight:400;font-size:.8125rem;opacity:.7}
+.agce-item-price ins{text-decoration:none;background:transparent}
+.agce-item-options{display:flex;flex-direction:column;margin-top:auto}
+.agce-item>.agce-item-button{margin-top:auto}
+.agce-hub .agce-item-button{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;padding:8px 14px;border:1px solid #8888;border-radius:var(--ag-button-radius,99px);background:transparent;color:inherit;font:inherit;font-size:.875rem;text-align:center;text-decoration:none;text-transform:none;white-space:normal;cursor:pointer}
+.agce-hub .agce-item-button:is(:hover,:focus){background:#8882;color:inherit}
+.agce-filters,.agce-pages{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px}
+.agce-filters a,.agce-pages a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border:1px solid #8886;border-radius:99px;color:inherit;text-decoration:none}
+.agce-filters a[aria-current]{border-color:currentColor;font-weight:700;box-shadow:inset 0 0 0 1px currentColor}
+.agce-hub a:focus-visible,.agce-hub button:focus-visible{outline:3px solid var(--ag-focus,#8b8fe0);outline-offset:2px}
+.agce-empty{padding:20px;border:1px dashed #8886;border-radius:16px}
+.agce-sizes{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px!important;padding:0!important}
+.agce-sizes li{padding:6px 12px;border:1px solid #8886;border-radius:99px;list-style:none;font-size:.875rem}
+.agce-hub h1{margin:16px 0 20px;font-size:1.75rem}
+.agce-item .pagbank-product-installments{margin:0;font-size:.8125rem;line-height:1.35}
+.agce-item p.agce-terms{margin:0}

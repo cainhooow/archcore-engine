@@ -1,0 +1,27 @@
+body.ap-enabled .ap-tools-heading{margin:0 0 16px}
+body.ap-enabled .ap-tools-heading h1{font-size:clamp(24px,3vw,32px);line-height:1.25;font-weight:650;margin:0;padding:0}
+body.ap-enabled .ap-tools-nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 22px;padding:6px;border:1px solid var(--ap-border);border-radius:var(--ap-radius);background:var(--ap-surface)}
+body.ap-enabled .ap-tools-location{display:none}
+html[data-ap-theme] body.ap-enabled #wpcontent #wpbody-content .ap-tools-nav a[aria-current=page]{background:var(--ap-primary);color:var(--ap-on-primary)}
+body.ap-enabled .health-check-header+.ap-tools-nav{margin:16px auto;max-width:960px}
+body.ap-enabled .ap-tools-workspace .importers{background:var(--ap-surface);border:1px solid var(--ap-border);border-radius:var(--ap-radius);padding:12px}
+body.ap-enabled .ap-tools-workspace .importers :is(td,th){color:var(--ap-text)}
+body.ap-enabled .ap-tools-import #import-upload-form{max-width:760px;padding:18px;border:1px solid var(--ap-border);border-radius:var(--ap-radius);background:var(--ap-surface)}
+body.ap-enabled .ap-tools-import #import-upload-form input[type=file]{max-width:100%;min-height:44px}
+body.ap-enabled .ap-tools-import #import-upload-form input[type=file]::file-selector-button{min-height:44px;margin-inline-end:8px;padding:6px 12px;border:1px solid var(--ap-control-border);border-radius:7px;background:var(--ap-elevated);color:var(--ap-text)}
+body.ap-enabled .ap-export-options{max-width:840px;padding:18px}
+body.ap-enabled .ap-export-options :is(label,p,li){color:var(--ap-text)}
+body.ap-enabled .ap-tools-workspace .ap-tools-views{display:flex;float:none;width:auto;flex-wrap:wrap;gap:5px 8px;margin:0 0 14px}
+body.ap-enabled .ap-tools-views a{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:4px 8px;border-radius:7px}
+body.ap-enabled .ap-tools-views a.current{background:var(--ap-elevated);color:var(--ap-text)}
+body.ap-enabled .ap-tools-workspace :is(.column-hook,.column-source,.column-message,.column-log_entries){overflow-wrap:anywhere}
+body.ap-enabled #wpbody-content .ap-tools-workspace .subtitle{color:var(--ap-muted)}
+@media(max-width:782px){
+ body.ap-enabled .ap-tools-nav{display:none}
+ body.ap-enabled #wpcontent #wpbody-content .ap-tools-native-log-tabs{display:none!important}
+ body.ap-enabled .ap-tools-location{display:grid;gap:6px;margin:12px 0 16px;color:var(--ap-text)}
+ body.ap-enabled .ap-tools-location select{width:100%;max-width:none;min-height:44px}
+ body.ap-enabled .ap-tools-workspace .importers tr{display:grid;gap:6px;padding:12px 0;border-bottom:1px solid var(--ap-border)}
+ body.ap-enabled .ap-tools-workspace .importers :is(td,th){width:auto;padding:0 8px}
+}
+body.ap-enabled .ap-tools-import #import-upload-form input[type=submit]:disabled{background:var(--ap-elevated)!important;color:var(--ap-muted)!important;border-color:var(--ap-border)}

@@ -1,0 +1,52 @@
+/* Native WordPress media controls, scoped to the opted-in administration. */
+body.ap-enabled .media-frame,body.ap-enabled .media-modal-content,body.ap-enabled .media-frame-content,body.ap-enabled .media-frame .media-toolbar,body.ap-enabled .media-frame .media-frame-toolbar .media-toolbar{background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border);box-shadow:none}
+body.ap-enabled .media-frame-title h1{font-size:20px;font-weight:600;line-height:50px;margin:0;padding:0 54px 0 16px;color:var(--ap-text);letter-spacing:0}
+body.ap-enabled .media-frame-router{top:50px;height:44px}
+body.ap-enabled .media-frame-content{top:94px}
+body.ap-enabled .media-router{padding:0 6px;min-height:44px;background:var(--ap-sidebar)}
+body.ap-enabled .media-router .media-menu-item{box-sizing:border-box;height:44px;min-height:44px;line-height:24px;padding:10px 12px;margin:0;background:transparent;border:0;border-bottom:2px solid transparent;color:var(--ap-muted)}
+body.ap-enabled .media-router .media-menu-item.active{background:var(--ap-surface);border-color:var(--ap-primary);color:var(--ap-text)}
+body.ap-enabled .media-frame :where(p,h2,h3,label,.description,.filename,.attachment-details .setting span){color:var(--ap-text)}
+body.ap-enabled .media-frame :where(.upload-instructions,.max-upload-size,.attachment-info,.attachment-details .setting span,.count){color:var(--ap-muted)}
+body.ap-enabled .media-sidebar{box-sizing:content-box;background:var(--ap-sidebar);color:var(--ap-text);border-color:var(--ap-border)}
+body.ap-enabled .media-frame .media-menu{background:var(--ap-sidebar);border-color:var(--ap-border)}
+body.ap-enabled .media-frame .media-menu .media-menu-item{color:var(--ap-muted);min-height:44px}
+body.ap-enabled .media-frame .media-menu .media-menu-item.active{background:var(--ap-elevated);color:var(--ap-primary)}
+body.ap-enabled .media-frame .attachments-browser .media-toolbar,body.ap-enabled .media-frame .uploader-inline,body.ap-enabled .media-frame .media-selection{background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-border)}
+body.ap-enabled .media-frame .attachment-preview,body.ap-enabled .media-frame .attachment .thumbnail{background:var(--ap-elevated);box-shadow:none;color:var(--ap-text)}
+body.ap-enabled .media-frame .attachment.selected .attachment-preview{outline:2px solid var(--ap-primary);outline-offset:2px}
+body.ap-enabled .media-modal .button{color:var(--ap-text);background:var(--ap-elevated);border:1px solid var(--ap-control-border);box-shadow:none;min-height:40px;text-shadow:none}
+body.ap-enabled .media-modal .button-primary{color:var(--ap-on-primary);background:var(--ap-primary);border-color:var(--ap-primary)}
+body.ap-enabled .media-modal .button-primary:disabled{background:var(--ap-elevated)!important;border-color:var(--ap-border)!important;color:var(--ap-muted)!important;box-shadow:none;text-shadow:none}
+body.ap-enabled .media-modal-close{color:var(--ap-muted);background:none;min-width:44px;min-height:44px}
+body.ap-enabled .media-modal-close .media-modal-icon::before{color:var(--ap-muted)}
+body.ap-enabled .media-frame input[type=search]{min-height:40px;margin-top:4px}
+body.ap-enabled .media-frame .attachment-filters{min-height:40px;margin-top:4px;color:var(--ap-text)}
+body.ap-enabled .media-frame .selection-info{color:var(--ap-muted)}
+body.ap-enabled .media-frame .attachment .filename{background:var(--ap-elevated);color:var(--ap-text)}
+@media(max-width:1023px){body.ap-enabled .media-modal{bottom:calc(104px + env(safe-area-inset-bottom))}body.ap-enabled .media-frame-title h1{font-size:17px}body.ap-enabled .media-router .media-menu-item{font-size:12px}}
+body.ap-enabled .media-frame :where(input[type=text],input[type=search],input[type=url],input[type=number],textarea,select){box-sizing:border-box;background:var(--ap-elevated);color:var(--ap-text);border:1px solid var(--ap-control-border);border-radius:7px;min-height:40px}
+body.ap-enabled .media-frame .attachments-browser .media-toolbar{height:88px;padding-top:8px;overflow:visible}
+body.ap-enabled .media-frame .attachments-browser .attachments{top:96px}
+body.ap-enabled .media-frame .attachments-browser .uploader-inline{top:96px}
+body.ap-enabled .media-frame .media-search-input-label,body.ap-enabled .media-frame .media-attachments-filter-heading{display:block;font-size:12px;line-height:18px;margin:0 0 4px;color:var(--ap-muted)}
+body.ap-enabled .media-frame .attachment .filename,body.ap-enabled .media-frame .attachment .filename div{background:var(--ap-elevated);color:var(--ap-text)}
+body.ap-enabled .media-frame .attachment .check{background:var(--ap-primary);border-color:var(--ap-primary);box-shadow:none}
+body.ap-enabled .media-frame .attachment .check .media-modal-icon::before{color:var(--ap-on-primary)}
+body.ap-enabled .media-frame .media-toolbar-primary.search-form{padding-top:0}
+@media(max-width:640px){body.ap-enabled .media-frame .attachments-browser .media-toolbar{height:112px}body.ap-enabled .media-frame .attachments-browser .attachments,body.ap-enabled .media-frame .attachments-browser .uploader-inline{top:120px}}
+body.ap-enabled .media-frame .attachment:not(:has(.filename))::after{background:var(--ap-elevated);color:var(--ap-text);box-shadow:none;border-top:1px solid var(--ap-border)}
+body.ap-enabled .media-frame .media-selection .attachment::after{content:none}
+@media(max-width:640px){
+body.ap-enabled .media-modal .attachments-browser .media-toolbar{display:flex;gap:12px;height:88px;padding:8px 16px;align-items:flex-start}
+body.ap-enabled .media-modal .media-toolbar-secondary,body.ap-enabled .media-modal .media-toolbar-primary.search-form{float:none;flex:1;max-width:none;min-width:0;width:auto;height:auto}
+body.ap-enabled .media-modal .media-toolbar .attachment-filters,body.ap-enabled .media-modal .media-toolbar input[type=search]{width:100%;max-width:100%;margin:0}
+body.ap-enabled .media-modal .media-search-input-label,body.ap-enabled .media-modal .media-attachments-filter-heading{white-space:nowrap}
+body.ap-enabled .media-modal .attachments-browser .attachments,body.ap-enabled .media-modal .attachments-browser .uploader-inline{top:96px}
+}
+body.ap-enabled .media-modal{overflow:hidden;border-radius:12px}
+body.ap-enabled .media-frame-toolbar .media-toolbar{display:flex;align-items:center;justify-content:flex-end;gap:12px;min-height:60px;padding:8px 16px}
+body.ap-enabled .media-frame-toolbar .media-toolbar-primary,body.ap-enabled .media-frame-toolbar .media-toolbar-primary.search-form{float:none;flex:0 0 auto;margin-left:auto;width:auto;height:auto}
+body.ap-enabled .media-frame-toolbar .media-toolbar-secondary{flex:1;min-width:0}
+body.ap-enabled .media-frame-toolbar .media-toolbar-primary>.media-button{margin:0}
+body.ap-enabled .media-modal-close:focus-visible{outline-offset:-4px}

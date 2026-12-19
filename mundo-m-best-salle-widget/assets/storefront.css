@@ -1,0 +1,278 @@
+/* Product-card purchase button.
+ *
+ * Keep this selector scoped to Elementor loop template 1677 so checkout,
+ * account and payment buttons retain their own visual treatment.
+ */
+.elementor-1677 .elementor-element.elementor-element-439a1170 {
+    margin-top: auto;
+    width: 100%;
+}
+
+.elementor-1677 .elementor-element.elementor-element-439a1170 .elementor-button-wrapper {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+.elementor-1677 .elementor-element.elementor-element-439a1170 .elementor-button {
+    align-items: center;
+    background: #1f5edb !important;
+    border: 1px solid #1f5edb !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    color: #fff !important;
+    display: inline-flex;
+    fill: #fff !important;
+    justify-content: center;
+    margin: 0 !important;
+    max-width: 100%;
+    min-height: 42px;
+    padding: 12px 24px !important;
+    text-align: center;
+    text-shadow: none !important;
+    width: min(100%, 180px);
+}
+
+.elementor-1677 .elementor-element.elementor-element-439a1170 .elementor-button:hover,
+.elementor-1677 .elementor-element.elementor-element-439a1170 .elementor-button:focus-visible {
+    background: #1748b8 !important;
+    border-color: #1748b8 !important;
+    color: #fff !important;
+}
+
+.elementor-1677 .elementor-element.elementor-element-d2a1d4a {
+    height: auto !important;
+    min-height: 24px !important;
+}
+
+.elementor-1677 .elementor-element.elementor-element-d2a1d4a > .elementor-widget-container {
+    background-color: transparent !important;
+    margin: 0 !important;
+    min-height: 24px;
+}
+
+.elementor-1677 .elementor-element.elementor-element-d2a1d4a .rv-stars-shortcode-stars {
+    align-items: center;
+    display: flex;
+    min-height: 24px;
+}
+
+.elementor-1677 .elementor-element.elementor-element-0ae72e3 {
+    margin-top: 0 !important;
+}
+
+.bestsellers-loop-sentinel {
+    height: 1px;
+    pointer-events: none;
+    width: 100%;
+}
+
+.bestsellers-loop-status {
+    align-items: center;
+    color: #d8d8d8;
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 0.875rem;
+    gap: 10px;
+    justify-content: center;
+    margin: 24px 16px 0;
+    min-height: 44px;
+    text-align: center;
+}
+
+.bestsellers-loop-status[hidden],
+.bestsellers-loop-retry[hidden],
+.bestsellers-loop-fallback[hidden] {
+    display: none !important;
+}
+
+.bestsellers-loop-fallback {
+    color: #fff !important;
+    padding: 9px 4px;
+    text-decoration: underline;
+}
+
+.bestsellers-loop-spinner {
+    animation: mundom-bestsellers-spin 0.8s linear infinite;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: #fff;
+    height: 18px;
+    width: 18px;
+}
+
+.bestsellers-loop-status.is-finished .bestsellers-loop-spinner,
+.bestsellers-loop-status.is-error .bestsellers-loop-spinner {
+    display: none;
+}
+
+.bestsellers-loop-retry {
+    background: #1f5edb !important;
+    border: 1px solid #1f5edb !important;
+    border-radius: 0 !important;
+    color: #fff !important;
+    cursor: pointer;
+    padding: 9px 14px;
+}
+
+@keyframes mundom-bestsellers-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Homepage surface palette.
+ *
+ * Elementor's global "primary" color is black and was also assigned to
+ * backgrounds. The rest of the dark theme inherits its gray from the page, so
+ * those assignments produced black bands between otherwise continuous sections.
+ * Keep the override limited to backgrounds; text and brand colors still use
+ * their original global values. Transparency also prevents the dark-mode color
+ * processor from shifting a duplicated hard-coded gray to a slightly different
+ * shade.
+ */
+body.home .elementor-18,
+body.home .elementor-18 .elementor-element.elementor-element-ec88484,
+body.home .elementor-18 .elementor-element.elementor-element-aebeaf4,
+body.home .elementor-18 .elementor-element.elementor-element-20926fd,
+body.home .elementor-18 .elementor-element.elementor-element-24bcfb2,
+body.home .elementor-1006 .elementor-element.elementor-element-4b3239c {
+    background-color: transparent !important;
+}
+
+body.home .elementor-18 .elementor-element.elementor-element-aebeaf4::before {
+    background-color: transparent !important;
+}
+
+body.home .elementor-18 .elementor-element.elementor-element-4f53571 > .elementor-widget-container,
+body.home .elementor-18 .elementor-element.elementor-element-73137e3 > .elementor-widget-container,
+body.home .elementor-18 .elementor-element.elementor-element-96e773c > .elementor-widget-container,
+body.home .elementor-18 .elementor-element.elementor-element-91ed8bb > .elementor-widget-container {
+    background-color: transparent !important;
+}
+
+body.home .elementor-18 .elementor-element.elementor-element-73137e3 .elementor-social-icon {
+    background-color: transparent !important;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bestsellers-loop-spinner {
+        animation-duration: 1.8s;
+    }
+}
+
+@media (min-width: 768px) {
+    .elementor-1677 .elementor-element.elementor-element-488ef397 {
+        height: 100%;
+    }
+
+    .elementor-1677 .elementor-element.elementor-element-8db9631 {
+        flex: 1 1 auto !important;
+    }
+
+    .elementor-18 .elementor-element.elementor-element-ac82e5c {
+        margin-top: 40px;
+        padding-inline: clamp(32px, 4vw, 64px);
+    }
+
+    .elementor-18 .elementor-element.elementor-element-9a5b2c6 {
+        margin-top: 18px;
+        padding-inline: clamp(32px, 4vw, 64px);
+    }
+
+    .elementor-18 .elementor-element.elementor-element-85a3c17 {
+        margin-bottom: 28px;
+        margin-top: 40px;
+        padding-inline: clamp(32px, 4vw, 64px);
+    }
+
+    .elementor-18 .bestsellers-loop-grid {
+        box-sizing: border-box;
+        column-gap: clamp(20px, 2vw, 32px) !important;
+        margin-inline: auto;
+        max-width: 1440px;
+        padding: 0 clamp(32px, 4vw, 64px) 16px;
+        row-gap: 48px !important;
+        width: 100%;
+    }
+}
+
+@media (max-width: 767px) {
+    .elementor-18 .elementor-element.elementor-element-ac82e5c {
+        margin-top: 24px;
+        padding-inline: 16px;
+    }
+
+    .elementor-18 .elementor-element.elementor-element-9a5b2c6 {
+        margin-top: 14px;
+        padding-inline: 24px;
+    }
+
+    .elementor-18 .elementor-element.elementor-element-85a3c17 {
+        margin-bottom: 18px;
+        margin-top: 28px;
+        padding-inline: 16px;
+    }
+
+    .elementor-18 .bestsellers-loop-grid {
+        box-sizing: border-box;
+        column-gap: 16px !important;
+        padding: 0 16px 8px;
+        row-gap: 28px !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .elementor-1677 .elementor-element.elementor-element-488ef397 {
+        height: 100%;
+    }
+
+    .elementor-1677 .elementor-element.elementor-element-8db9631 {
+        flex: 1 1 auto !important;
+        min-height: 284px;
+    }
+
+    .elementor-1677 .elementor-element.elementor-element-439a1170 .elementor-button {
+        min-width: 0;
+        width: 100%;
+    }
+}
+
+/* Lightweight placeholders use existing image/card dimensions, so they add no layout shift. */
+.mm-image-loading,
+.mm-product-skeleton::before,
+.mm-product-skeleton > span {
+    background-color: #3b3d3d;
+    animation: mm-skeleton-pulse 1.3s ease-in-out infinite alternate;
+}
+
+.mm-product-skeleton {
+    min-width: 0;
+}
+
+.mm-product-skeleton::before {
+    content: '';
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+}
+
+.mm-product-skeleton > span {
+    display: block;
+    height: 16px;
+    margin-top: 14px;
+    width: 85%;
+}
+
+.mm-product-skeleton > span:nth-child(3) { width: 55%; }
+
+@keyframes mm-skeleton-pulse { from { opacity: .55; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+    .mm-image-loading,
+    .mm-product-skeleton::before,
+    .mm-product-skeleton > span {
+        animation: none;
+    }
+}
