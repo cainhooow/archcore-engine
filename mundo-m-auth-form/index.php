@@ -3,7 +3,7 @@
 /**
  * Plugin Name: Auth Form Mundo Masculino12
  * Description: Plugin integração com Ultimate Member para autenticação Mundo Masculino - de forma exclusiva  
- * Version: 2.0.12
+ * Version: 2.0.13
  * Requires Plugins: modal-api, woocommerce, ultimate-member
  * Author: Cainhooow
  */
@@ -40,7 +40,7 @@ class AuthFormMundoM12
     public function enqueue_scripts()
     {
         wp_enqueue_style('auth-form-mundom', plugin_dir_url(__FILE__) . 'assets/style.min.css', array(), '2.0.9');
-        wp_register_script('auth-form-mundom-js', plugin_dir_url(__FILE__) . 'assets/script-2.0.11.js', array(), '2.0.11', array(
+        wp_register_script('auth-form-mundom-js', plugin_dir_url(__FILE__) . 'assets/script-2.0.12.js', array(), '2.0.12', array(
             'in_footer' => true,
             'strategy' => 'defer'
         ));
@@ -164,7 +164,16 @@ class AuthFormMundoM12
             return;
         }
 
-        switch (sanitize_key(wp_unslash($_POST['mundom_action']))) {
+        $action = sanitize_key(wp_unslash($_POST['mundom_action']));
+        // MUNDO-237: verificação humana (ArchGTi Core) antes de qualquer conta, senha ou e-mail; sem ela ativa o filtro devolve true.
+        $human = apply_filters('mundom_auth_human_check', true, $action);
+        if (is_wp_error($human)) {
+            $key = ['register' => 'register_error', 'forgot_password' => 'forgot_error'][$action] ?? 'login_error';
+            wp_safe_redirect(add_query_arg($key, 'human_check', wp_get_referer() ?: home_url('/')));
+            exit;
+        }
+
+        switch ($action) {
             case 'login':
                 $this->process_login();
                 break;
@@ -537,6 +546,7 @@ class AuthFormMundoM12
                 <label for="forgot_email">E-mail</label>
                 <input type="email" id="forgot_email" name="user_email" placeholder="Digite seu e-mail" required />
             </div>
+            <?php do_action('mundom_auth_form_fields', 'forgot_password'); ?>
             <div class="mundom-form-actions">
                 <button type="submit" class="mundom-submit-btn">Enviar Link</button>
             </div>
@@ -609,6 +619,7 @@ class AuthFormMundoM12
             echo '</div>';
         }
 
+        do_action('mundom_auth_form_fields', 'login');
         echo '<div class="mundom-form-actions">';
         echo '<button type="submit" class="mundom-submit-btn">Entrar</button>';
         echo '</div>';
@@ -689,6 +700,7 @@ class AuthFormMundoM12
             echo '</div>';
         }
 
+        do_action('mundom_auth_form_fields', 'register');
         echo '<div class="mundom-form-actions">';
         echo '<button type="submit" class="mundom-submit-btn">Registrar</button>';
         echo '</div>';

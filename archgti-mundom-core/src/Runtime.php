@@ -32,6 +32,7 @@ final class Runtime {
         });
         $this->studio=new Layout\Studio($this);$this->studio->boot();
         Seasonal\Module::boot();
+        Security\Turnstile::boot();
         (new Assets\Invalidator($this->integrations))->boot();
         Theme\Compatibility::boot();
         (new Theme\Manager($this->config,$this->assets))->boot();
