@@ -24,6 +24,12 @@ const pw = require(ROOT + '/web/node_modules/@playwright/test');
       await p.getByPlaceholder(/Recursos, pedidos/).fill('novo prod');
       const item = p.getByRole('option', { name: /Novo produto/ }); await item.first().waitFor(); await item.first().click(); await p.waitForURL(/produtos\/novo/);
     });
+    await t(`${name}: a busca explica para que serve a tela (ajuda contextual)`, async () => {
+      await p.goto(URL_ + '/dashboard/', { waitUntil: 'networkidle' });
+      await (mobile ? p.getByRole('button', { name: /pesquis|busca/i }).first().click() : p.keyboard.press('Control+K'));
+      await p.getByPlaceholder(/Recursos, pedidos/).fill('retenção');
+      const h = p.locator('[data-slot=help]').first(); await h.waitFor(); assert.ok((await h.innerText()).length > 20, 'sem texto de ajuda');
+    });
     await p.context().close(); await a.api('/preferences', 'POST', { favorites: [] });
   }
   await t('conta sem permissão de criar não vê a ação (servidor)', async () => { const s = await a.api('/schema'); assert.ok(s.data.screens.every((x) => x.type !== 'settings' || !x.create)); });

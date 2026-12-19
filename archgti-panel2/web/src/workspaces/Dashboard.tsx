@@ -16,11 +16,13 @@ import { useMarkRead, useNotices } from './notifications';
 import { usePreferences } from '../shell/preferences';
 
 export const WIDGETS = { agenda: 'Minha agenda', kpis: 'Desempenho comercial', grafico: 'Gráfico de vendas', atencao: 'Central de atenção', avisos: 'Acontecimentos recentes', favoritos: 'Favoritos', pedidos: 'Pedidos recentes', vendidos: 'Mais vendidos', google: 'Google Shopping' } as const;
-type Widget = { id: keyof typeof WIDGETS; on: boolean };
+type Size = 'small' | 'medium' | 'large';
+type Widget = { id: keyof typeof WIDGETS; on: boolean; size?: Size };
+const SIZES: [Size, string, string][] = [['small', 'Pequeno (1/3)', ''], ['medium', 'Médio (2/3)', 'min-[901px]:col-span-2'], ['large', 'Largura total', 'col-span-full']];
 const DEFAULT = (Object.keys(WIDGETS) as Widget['id'][]).map((id) => ({ id, on: true }));
 /** A ordem salva manda; bloco novo (que a conta ainda não conhece) entra no fim, visível. */
-export const layout = (saved?: { id: string; on: boolean }[]): Widget[] => {
-  const known = (saved ?? []).filter((w): w is Widget => w.id in WIDGETS);
+export const layout = (saved?: { id: string; on: boolean; size?: string }[]): Widget[] => {
+  const known = (saved ?? []).filter((w): w is Widget => w.id in WIDGETS && (!w.size || SIZES.some(([k]) => k === w.size)));
   return [...known, ...DEFAULT.filter((d) => !known.some((k) => k.id === d.id))];
 };
 export const greeting = (hour: number) => (hour < 5 ? 'Boa noite' : hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite');
@@ -116,7 +118,7 @@ export function Dashboard({ screens }: { screens: Screen[] }) {
         <Button aria-label="Personalizar painel" onClick={() => setCustom(true)}><Settings2 className="inline size-4 min-[901px]:mr-1" aria-hidden="true" /><span className="max-[900px]:hidden">Personalizar painel</span></Button>
       </div>
       {query.isError ? <Failure error={query.error} retry={() => query.refetch()} /> : !query.data ? <Skeleton /> : (
-        <div data-slot="grid" aria-busy={query.isFetching} className="grid grid-cols-1 items-start gap-4 min-[901px]:grid-cols-3">{widgets.map((w) => <div key={w.id} className={cn('min-w-0', SPAN[w.id], !preferences.widgets?.length && MOBILE_ORDER[w.id])}>{render[w.id]()}</div>)}</div>
+        <div data-slot="grid" aria-busy={query.isFetching} className="grid grid-cols-1 items-start gap-4 min-[901px]:grid-cols-3">{widgets.map((w) => <div key={w.id} className={cn('min-w-0', w.size ? SIZES.find(([k]) => k === w.size)![2] : SPAN[w.id], !preferences.widgets?.length && MOBILE_ORDER[w.id])}>{render[w.id]()}</div>)}</div>
       )}
       {custom && <Customize list={layout(preferences.widgets)} onClose={() => setCustom(false)} onSave={(widgets) => { save({ widgets }); setCustom(false); }} />}
     </>
@@ -143,6 +145,9 @@ function Customize({ list, onClose, onSave }: { list: Widget[]; onClose: () => v
       {draft.map((w, n) => (
         <div key={w.id} data-slot="row" className="flex items-center gap-1 border-b border-line py-1">
           <label className="flex min-h-11 flex-1 items-center gap-2 text-sm"><input type="checkbox" checked={w.on} onChange={(e) => setDraft((d) => d.map((x) => (x.id === w.id ? { ...x, on: e.target.checked } : x)))} />{WIDGETS[w.id]}</label>
+          <select aria-label={`Tamanho de ${WIDGETS[w.id]}`} className="!w-auto text-sm" value={w.size ?? ''} onChange={(e) => setDraft((d) => d.map((x) => (x.id === w.id ? { ...x, size: (e.target.value || undefined) as Size | undefined } : x)))}>
+            <option value="">Padrão</option>{SIZES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+          </select>
           <IconButton aria-label={`Subir ${WIDGETS[w.id]}`} disabled={!n} className="disabled:opacity-30" onClick={() => move(n, n - 1)}><ArrowUp className="size-4" /></IconButton>
           <IconButton aria-label={`Descer ${WIDGETS[w.id]}`} disabled={n === draft.length - 1} className="disabled:opacity-30" onClick={() => move(n, n + 1)}><ArrowDown className="size-4" /></IconButton>
         </div>

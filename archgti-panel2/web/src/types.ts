@@ -8,7 +8,7 @@ export type Field = {
 export type Action = { id: string; label: string; confirm: string; danger: boolean; bulk: boolean; fields: Field[] };
 export type Screen = { href?: string; component?: string; id: string; type: 'resource' | 'settings' | 'view'; label: string; module: string; icon: string; nav: boolean; help: string; workspace?: string; group?: string; create?: boolean; singular?: string };
 export type Favorite = { id: string; label?: string };
-export type Preferences = { theme?: string; favorites?: Favorite[]; recent?: string[]; widgets?: { id: string; on: boolean }[] };
+export type Preferences = { theme?: string; favorites?: Favorite[]; recent?: string[]; widgets?: { id: string; on: boolean; size?: string }[] };
 export type Link = { label: string; url?: string; legacy?: string; to?: string; external?: boolean };
 export type Block = {
   type: 'stats' | 'table' | 'chart' | 'text' | 'alerts' | 'image' | 'legacy' | 'preview' | 'lines'; html?: string; text_alt?: string; title?: string; note?: string; collapsed?: boolean; totals?: { label: string; value: string }[]; empty?: string; text?: string; url?: string;

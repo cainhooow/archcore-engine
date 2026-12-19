@@ -42,7 +42,13 @@ export function Palette({ screens, open, onClose }: { screens: Screen[]; open: b
       <Icon name={r.screen.icon} /><span className="min-w-0"><span className="block truncate font-medium">{r.title}</span><small className="block truncate text-muted">{workspaceOf(r.screen).label} / {r.screen.module}</small></span>
     </Command.Item>
   );
-  const resource = (s: Screen, prefix: string) => row({ id: s.id, screen: s, to: screenPath(s.id), title: s.label }, prefix);
+  // Ajuda contextual: a primeira frase da ajuda da tela explica "para que serve" já na busca, sem abrir a tela.
+  const firstSentence = (h: string) => { const t = h.replace(/\s+/g, ' ').trim(); const i = t.search(/[.!?](\s|$)/); const f = i > 0 ? t.slice(0, i + 1) : t; return f.length > 110 ? f.slice(0, 107) + '…' : f; };
+  const resource = (s: Screen, prefix: string) => (
+    <Command.Item key={prefix + s.id} value={prefix + s.id} data-slot="command-item" className={item} onSelect={() => go(screenPath(s.id))}>
+      <Icon name={s.icon} /><span className="min-w-0"><span className="block truncate font-medium">{s.label}</span><small className="block truncate text-muted">{workspaceOf(s).label} / {s.module}</small>{s.help && <small data-slot="help" className="block text-muted">{firstSentence(s.help)}</small>}</span>
+    </Command.Item>
+  );
   const loading = query.length >= 2 && (query !== term || records.some((r) => r.isFetching));
   const failed = records.some((r) => r.isError);
   return (

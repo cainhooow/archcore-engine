@@ -3,6 +3,10 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { Client, RESULTS, URL_ } from './client.mjs';
+// Causa raiz da "contaminação": os casos criam cadastros de nome fixo (produto, cupom, categoria, cliente) e partem do laboratório recém-semeado.
+// Em vez de uma cascata de falhas enganosas numa segunda execução, a suíte marca o laboratório como usado e recusa rodar de novo sem recriá-lo.
+{ const wpEval = (c) => execFileSync('docker', ['exec', '-u', 'www-data', (process.env.LAB_NAME || 'mm-ap2') + '-web', 'php', '-r', 'require "/var/www/html/wp-load.php"; ' + c], { encoding: 'utf8' });
+  if (wpEval('echo get_option("ap2_api_suite_used") ? "usado" : "novo"; update_option("ap2_api_suite_used", time(), false);') === 'usado') { console.error('Laboratório já usado por esta suíte: recrie com lab.sh down && lab.sh up (os casos criam cadastros de nome fixo).'); process.exit(3); } }
 
 const results = [];
 async function t(ids, name, fn) {
@@ -12,6 +16,7 @@ async function t(ids, name, fn) {
 const admin = await new Client().login('admin');
 const must = async (c, route, method = 'GET', body) => { const r = await c.api(route, method, body); assert.equal(r.status, 200, `${method} ${route} -> ${r.status} ${JSON.stringify(r.data).slice(0, 300)}`); return r.data; };
 const get = (route) => must(admin, route);
+const RUN = Date.now().toString(36); // fixtures únicas por execução: reexecutar no mesmo laboratório não colide com sobras da anterior
 const create = async (screen, values) => (await must(admin, `/r/${screen}`, 'POST', { values })).id;
 const save = async (screen, id, values) => { const cur = await get(`/r/${screen}/${id}`); return must(admin, `/r/${screen}/${id}`, 'PUT', { values, revision: cur.revision }); };
 const act = (screen, id, action, values = {}) => must(admin, `/r/${screen}/${id}/actions/${action}`, 'POST', { values, confirm: true });
@@ -233,7 +238,7 @@ await t('B02', 'feriados e fechamentos', async () => { const r = await settings(
 await t('B03', 'whatsapp', async () => { assert.equal((await settings('unidade-registro', { service_hours_mon: '10:00-16:00' })).values.service_hours_mon, '10:00-16:00'); assert.equal((await settings('mensagens-whatsapp', { cta_open: 'Falar agora' })).values.cta_open, 'Falar agora'); });
 await t('B04', 'identidade ArchGTi', async () => { assert.equal((await settings('suporte-archgti', { support_text: 'Suporte API' })).values.support_text, 'Suporte API'); });
 await t('V01', 'consentimento', async () => { assert.equal((await settings('consentimento', { title: 'Cookies API' })).values.title, 'Cookies API'); });
-await t('V02', 'solicitações LGPD', async () => { const id = await create('solicitacoes-de-dados', { email: 'titular@example.invalid', kind: 'export_personal_data' }); assert.equal((await get(`/r/solicitacoes-de-dados/${id}`)).values._status, 'request-pending'); await act('solicitacoes-de-dados', id, 'reenviar'); });
+await t('V02', 'solicitações LGPD', async () => { const id = await create('solicitacoes-de-dados', { email: `titular-${RUN}@example.invalid`, kind: 'export_personal_data' }); assert.equal((await get(`/r/solicitacoes-de-dados/${id}`)).values._status, 'request-pending'); await act('solicitacoes-de-dados', id, 'reenviar'); });
 
 /* Sistema */
 await t('Y01', 'plugins', async () => { const w = (await get('/r/plugins?search=Wishlist')).items[0] || (await get('/r/plugins?search=Favoritos')).items[0]; assert(w, 'plugin não encontrado'); await act('plugins', w.id, 'desativar'); assert.equal((await get(`/r/plugins/${w.id}`)).values._active, false); await act('plugins', w.id, 'ativar'); const me = (await get('/r/plugins?search=ArchPanel')).items[0]; assert.equal((await admin.api(`/r/plugins/${me.id}/actions/desativar`, 'POST', { confirm: true })).status, 409); });
@@ -256,7 +261,7 @@ await t('S07', 'sem segredos', async () => {
 });
 await t('S02', 'sem tomada de conta pela tela de clientes', async () => {
   const cur = await get('/r/usuarios/1');
-  const mixed = await create('usuarios', { login: 'misto_api', email: 'misto@example.invalid', role: 'editor' });
+  const mixed = await create('usuarios', { login: `misto_${RUN}`, email: `misto-${RUN}@example.invalid`, role: 'editor' });
   const manager = await new Client().login('gerente');
   assert.equal((await manager.api('/r/clientes/1')).status, 404);
   assert.equal((await manager.api(`/r/clientes/${mixed}`, 'PUT', { values: { email: 'x@example.invalid' }, revision: cur.revision })).status !== 200, true);
@@ -351,6 +356,13 @@ await t('F06B', 'cliente: papel WP, relação, pedidos e consentimento aparecem 
   const p = d.panels.find((x) => x.title === 'Situação desta conta'); assert.ok(p, 'painel'); assert.deepEqual(p.items.map((x) => x.label), ['Papel no WordPress', 'Relação comercial', 'Pedidos válidos', 'Consentimento de marketing']);
   const consent = p.items[3].value; assert.ok(['Consentiu', 'Revogado', 'Sem registro', 'Indisponível'].includes(consent), consent);
   assert.ok(!d.fields.some((f) => /papel|role/i.test(f.label)), 'papel não é editável aqui');
+});
+await t('F145', 'opções avançadas: salvar, recarregar, desfazer, recusar inválido e negar sem permissão', async () => {
+  const r = await get('/settings/config-loja-avancado'), v = r.values; await settings('config-loja-avancado', { ...v, market: !v.market });
+  assert.equal((await get('/settings/config-loja-avancado')).values.market, !v.market); await settings('config-loja-avancado', v); assert.equal((await get('/settings/config-loja-avancado')).values.market, v.market);
+  const t0 = await get('/settings/impostos-opcoes'); const bad = await admin.api('/settings/impostos-opcoes', 'PUT', { values: { ...t0.values, total: 'xx' }, revision: t0.revision }); assert.equal(bad.status, 422);
+  assert.equal((await get('/settings/impostos-opcoes')).values.total, t0.values.total, 'mudou apesar do erro');
+  assert.equal((await (await new Client().login('editora')).api('/settings/config-loja-avancado')).status, 403);
 });
 await t('F06A', 'favoritos aceitam atalho de criar só onde a conta cria; telas sem criação e ids soltos são recusados', async () => {
   const schema = await get('/schema'); const prod = schema.screens.find((x) => x.id === 'produtos'); assert.equal(prod.create, true); assert.ok(prod.singular);

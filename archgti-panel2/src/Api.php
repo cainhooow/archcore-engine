@@ -210,7 +210,9 @@ final class Api {
             foreach ($body['widgets'] as $widget) {
                 $id = is_array($widget) ? ($widget['id'] ?? null) : null;
                 if (!in_array($id, $known, true)) return \archpanel2_error('Bloco do painel inválido.', 422);
-                $clean['widgets'][$id] = ['id' => $id, 'on' => !empty($widget['on'])];
+                $size = $widget['size'] ?? null;
+                if ($size !== null && !in_array($size, ['small', 'medium', 'large'], true)) return \archpanel2_error('Tamanho do bloco inválido.', 422);
+                $clean['widgets'][$id] = ['id' => $id, 'on' => !empty($widget['on'])] + ($size ? ['size' => $size] : []);
             }
             $clean['widgets'] = array_values($clean['widgets']);
         }

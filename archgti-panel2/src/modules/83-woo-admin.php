@@ -88,6 +88,7 @@ ap2_option_settings(['id' => 'impostos-opcoes', 'label' => 'Impostos: opções',
     'round' => ['woocommerce_tax_round_at_subtotal', ['label' => 'Arredondar no subtotal, não por item', 'type' => 'boolean']],
     'shop' => ['woocommerce_tax_display_shop', ['label' => 'Preços na loja', 'type' => 'select', 'options' => archpanel2_options(['incl' => 'Com imposto', 'excl' => 'Sem imposto'])]],
     'cart' => ['woocommerce_tax_display_cart', ['label' => 'Preços no carrinho e checkout', 'type' => 'select', 'options' => archpanel2_options(['incl' => 'Com imposto', 'excl' => 'Sem imposto'])]],
+    'total' => ['woocommerce_tax_total_display', ['label' => 'Mostrar o total de impostos', 'type' => 'select', 'options' => archpanel2_options(['itemized' => 'Item por item', 'single' => 'Em uma só linha'])]],
     'suffix' => ['woocommerce_price_display_suffix', ['label' => 'Texto após o preço', 'type' => 'text', 'max' => 100]],
 ]);
 archpanel2_resource([
