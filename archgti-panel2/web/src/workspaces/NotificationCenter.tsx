@@ -61,7 +61,7 @@ function History() {
   );
 }
 
-type Values = { in_app: boolean; muted: string[]; min_priority: number; quiet: boolean; quiet_from: string; quiet_to: string; low_stock: number; summary: string };
+type Values = { in_app: boolean; push: boolean; muted: string[]; min_priority: number; quiet: boolean; quiet_from: string; quiet_to: string; low_stock: number; summary: string };
 
 function Preferences() {
   const client = useQueryClient();
@@ -81,7 +81,7 @@ function Preferences() {
   };
   return (
     <div className="grid gap-3">
-      <Card>{check('Receber avisos no painel', draft.in_app, (v) => set('in_app', v))}</Card>
+      <Card>{check('Receber avisos no painel', draft.in_app, (v) => set('in_app', v))}{check('Receber avisos no celular ou computador', draft.push, (v) => set('push', v))}</Card>
       <Card><h2>Assuntos</h2>{query.data.categories.map((c) => check(c.label, !draft.muted.includes(c.value), (v) => set('muted', v ? draft.muted.filter((m) => m !== c.value) : [...draft.muted, c.value])))}</Card>
       <Card className="grid gap-3">
         <label className="text-sm">Prioridade mínima<select value={draft.min_priority} onChange={(e) => set('min_priority', Number(e.target.value))}><option value={1}>Todas</option><option value={2}>Normal e alta</option><option value={3}>Só alta</option></select></label>

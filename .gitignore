@@ -13,6 +13,10 @@
 !/archgti-reviews/
 !/archgti-shipping-recovery/
 !/archgti-wishlist/
+!/account-manager/
+/account-manager/engine/vendor/
+/account-manager/**/evidence/
+/account-manager/.vscode/
 !/delirevey/
 !/modal-api/
 !/mundo-m-*/

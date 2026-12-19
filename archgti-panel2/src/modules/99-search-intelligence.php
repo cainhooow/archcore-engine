@@ -43,8 +43,15 @@ function ap2_search_thresholds(array $p): array {
 function ap2_search_stock_of($product): array {
     if (!$product) return [0, 1];
     if ($product->is_type('variable')) {
-        $units = 0; $unknown = 0;
-        foreach ($product->get_children() as $vid) { $v = wc_get_product($vid); if (!$v || !$v->is_in_stock()) continue; if ($v->managing_stock()) $units += max(0, (int) $v->get_stock_quantity()); elseif ($product->managing_stock()) { $units += max(0, (int) $product->get_stock_quantity()); break; } else $unknown = 1; }
+        $units = 0; $unknown = 0; $counted = [];
+        foreach ($product->get_children() as $vid) {
+            $v = wc_get_product($vid);
+            if (!$v || !$v->is_in_stock()) continue;
+            if (!$v->managing_stock()) { $unknown = 1; continue; }
+            // Variações que herdam o estoque do produto pai dividem as mesmas unidades: cada dono de estoque conta uma vez.
+            $owner = $v->get_stock_managed_by_id();
+            if (!isset($counted[$owner])) { $counted[$owner] = true; $units += max(0, (int) $v->get_stock_quantity()); }
+        }
         return [$units, $unknown];
     }
     return $product->managing_stock() ? [max(0, (int) $product->get_stock_quantity()), 0] : [0, 1];

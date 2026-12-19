@@ -1,0 +1,19 @@
+{
+  "name": "mundomasculino/identity-engine",
+  "description": "Motor de identidade independente de clientes do Mundo Masculino (sem WordPress, sem Ultimate Member).",
+  "type": "library",
+  "license": "proprietary",
+  "require": {
+    "php": ">=8.2",
+    "ext-openssl": "*",
+    "ext-json": "*",
+    "spomky-labs/otphp": "^11.6",
+    "web-auth/webauthn-lib": "^5.3.19",
+    "firebase/php-jwt": "^7.3"
+  },
+  "autoload": { "classmap": ["src/"] },
+  "config": { "sort-packages": true, "optimize-autoloader": true, "preferred-install": "dist",
+    "platform": {
+      "php": "8.2.0"
+    } }
+}

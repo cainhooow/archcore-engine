@@ -14,7 +14,8 @@ final class Notifications {
         'avaliacoes' => ['Avaliações', 'moderate_comments'], 'marketing' => ['Campanhas', 'manage_woocommerce'],
         'resumo' => ['Resumo de vendas', 'view_woocommerce_reports'], 'sistema' => ['Sistema e segurança', 'manage_options'],
     ];
-    private const SCHEMA = '1';
+    private const SCHEMA = '2';
+    private const PAGE = 200;
 
     public static function table(): string { global $wpdb; return $wpdb->prefix . 'archpanel2_notifications'; }
 
@@ -34,6 +35,7 @@ final class Notifications {
             link varchar(190) NOT NULL DEFAULT '',
             created_at datetime NOT NULL,
             read_at datetime NULL,
+            in_app tinyint(1) unsigned NOT NULL DEFAULT 1,
             PRIMARY KEY  (id),
             UNIQUE KEY user_event (user_id, event_key),
             KEY user_read (user_id, read_at),
@@ -54,31 +56,35 @@ final class Notifications {
         global $wpdb;
         self::install();
         [$label, $cap] = self::CATEGORIES[$event['category']];
-        // A capacidade do painel é calculada em tempo real (não fica no perfil): lista a equipe e confere um a um.
-        $users = get_users(['role__not_in' => ['customer', 'subscriber'], 'fields' => 'ID', 'number' => 200]);
-        foreach ($users as $id) {
-            $id = (int) $id;
-            if (!user_can($id, 'archpanel_access') || !user_can($id, $cap) || !self::wants($id, $event)) continue;
-            $inserted = $wpdb->query($wpdb->prepare(
-                'INSERT IGNORE INTO ' . self::table() . ' (user_id,event_key,category,priority,title,body,link,created_at) VALUES (%d,%s,%s,%d,%s,%s,%s,%s)',
-                $id, mb_substr($key, 0, 150), $event['category'], $event['priority'] ?? 2, mb_substr(wp_strip_all_tags($event['title']), 0, 190),
-                mb_substr(wp_strip_all_tags($event['body'] ?? ''), 0, 400), mb_substr($event['link'] ?? '', 0, 190), current_time('mysql', true)
-            ));
-            if ($inserted) do_action('archpanel2/notification_created', $id, (int) $wpdb->insert_id, $event);
+        // A capacidade do painel é calculada em tempo real (não fica no perfil): percorre a equipe inteira, em páginas por ID, e confere um a um.
+        for ($page = 1; ; $page++) {
+            $users = get_users(['role__not_in' => ['customer', 'subscriber'], 'fields' => 'ID', 'number' => self::PAGE, 'paged' => $page, 'orderby' => 'ID', 'order' => 'ASC']);
+            foreach ($users as $id) {
+                $id = (int) $id;
+                if (!user_can($id, 'archpanel_access') || !user_can($id, $cap) || !self::wants($id, $event)) continue;
+                // A linha existe mesmo com o painel desligado: é dela que o aviso no aparelho lê o texto. A coluna in_app decide se aparece na central.
+                $inserted = $wpdb->query($wpdb->prepare(
+                    'INSERT IGNORE INTO ' . self::table() . ' (user_id,event_key,category,priority,title,body,link,created_at,in_app) VALUES (%d,%s,%s,%d,%s,%s,%s,%s,%d)',
+                    $id, mb_substr($key, 0, 150), $event['category'], $event['priority'] ?? 2, mb_substr(wp_strip_all_tags($event['title']), 0, 190),
+                    mb_substr(wp_strip_all_tags($event['body'] ?? ''), 0, 400), mb_substr($event['link'] ?? '', 0, 190), current_time('mysql', true), self::preferences($id)['in_app'] ? 1 : 0
+                ));
+                if ($inserted) do_action('archpanel2/notification_created', $id, (int) $wpdb->insert_id, $event);
+            }
+            if (count($users) < self::PAGE) break;
         }
     }
 
     public static function preferences(int $user): array {
         $saved = get_user_meta($user, 'archpanel2_notify', true);
         return (is_array($saved) ? $saved : []) + [
-            'in_app' => true, 'muted' => [], 'min_priority' => 1, 'quiet' => false, 'quiet_from' => '22:00', 'quiet_to' => '07:00',
+            'in_app' => true, 'push' => true, 'muted' => [], 'min_priority' => 1, 'quiet' => false, 'quiet_from' => '22:00', 'quiet_to' => '07:00',
             'low_stock' => (int) get_option('woocommerce_notify_low_stock_amount', 2), 'summary' => 'diario',
         ];
     }
 
     private static function wants(int $user, array $event): bool {
         $p = self::preferences($user);
-        if (!$p['in_app'] || in_array($event['category'], $p['muted'], true) || ($event['priority'] ?? 2) < $p['min_priority']) return false;
+        if ((!$p['in_app'] && !$p['push']) || in_array($event['category'], $p['muted'], true) || ($event['priority'] ?? 2) < $p['min_priority']) return false;
         if (isset($event['stock']) && $event['stock'] > 0 && $event['stock'] > $p['low_stock']) return false;
         return !isset($event['summary']) || $event['summary'] === $p['summary'];
     }
@@ -107,8 +113,8 @@ final class Notifications {
         if (!$allowed) return ['items' => [], 'unread' => 0, 'total' => 0, 'page' => 1, 'categories' => []];
         $in = implode(',', array_fill(0, count($allowed), '%s'));
         $t = self::table();
-        $unread = (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $t WHERE user_id=%d AND read_at IS NULL AND category IN ($in)", $user, ...$allowed));
-        $where = "user_id=%d AND category IN ($in)";
+        $unread = (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $t WHERE user_id=%d AND in_app=1 AND read_at IS NULL AND category IN ($in)", $user, ...$allowed));
+        $where = "user_id=%d AND in_app=1 AND category IN ($in)";
         $args = [$user, ...$allowed];
         if ($r->get_param('unread')) $where .= ' AND read_at IS NULL';
         if (in_array($r->get_param('category'), $allowed, true)) { $where .= ' AND category=%s'; $args[] = $r->get_param('category'); }
@@ -150,7 +156,7 @@ final class Notifications {
             || !in_array((int) ($b['min_priority'] ?? 0), [1, 2, 3], true) || !$time($b['quiet_from'] ?? null) || !$time($b['quiet_to'] ?? null)
             || !is_numeric($b['low_stock'] ?? null) || $b['low_stock'] < 0 || $b['low_stock'] > 20) return \archpanel2_error('Preferências inválidas.', 422);
         update_user_meta(get_current_user_id(), 'archpanel2_notify', [
-            'in_app' => !empty($b['in_app']), 'muted' => array_values(array_unique($b['muted'])), 'min_priority' => (int) $b['min_priority'], 'quiet' => !empty($b['quiet']),
+            'in_app' => !empty($b['in_app']), 'push' => (bool) ($b['push'] ?? self::preferences(get_current_user_id())['push']), 'muted' => array_values(array_unique($b['muted'])), 'min_priority' => (int) $b['min_priority'], 'quiet' => !empty($b['quiet']),
             'quiet_from' => $b['quiet_from'], 'quiet_to' => $b['quiet_to'], 'low_stock' => (int) $b['low_stock'], 'summary' => $b['summary'],
         ]);
         return self::readPreferences();
@@ -161,5 +167,6 @@ final class Notifications {
         self::install();
         $days = max(7, min(365, (int) get_option('archpanel2_notify_retention', 90)));
         $wpdb->query($wpdb->prepare('DELETE FROM ' . self::table() . ' WHERE created_at < %s LIMIT 5000', gmdate('Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS)));
+        Push::purge($days);
     }
 }

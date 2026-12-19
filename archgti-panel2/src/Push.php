@@ -62,6 +62,52 @@ final class Push {
         else delete_user_meta($user, self::META);
     }
 
+    /** Leitura e gravação da lista de aparelhos sob trava: um envio em andamento não desfaz revogação nem remoção de outro processo. */
+    private static function mutate(int $user, callable $change): void {
+        global $wpdb;
+        $lock = $wpdb->prefix . 'ap2_push_' . $user;
+        $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s,5)', $lock));
+        try {
+            wp_cache_delete($user, 'user_meta');
+            self::store($user, $change(self::devices($user)));
+        } finally {
+            $wpdb->get_var($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $lock));
+        }
+    }
+
+    private static function log(): string { global $wpdb; return $wpdb->prefix . 'archpanel2_push_log'; }
+
+    /** Uma linha por aviso e aparelho: quem já recebeu (ou está recebendo) não recebe de novo em repetição ou execução simultânea. */
+    private static function install(): void {
+        if (get_option('archpanel2_push_log_schema') === '1') return;
+        global $wpdb;
+        require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+        $t = self::log();
+        dbDelta("CREATE TABLE $t (
+            notification_id bigint(20) unsigned NOT NULL,
+            device char(24) NOT NULL,
+            status varchar(10) NOT NULL,
+            updated_at datetime NOT NULL,
+            PRIMARY KEY  (notification_id, device),
+            KEY updated (updated_at)
+        ) {$wpdb->get_charset_collate()};");
+        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $t)) === $t) update_option('archpanel2_push_log_schema', '1');
+    }
+
+    /** Só a primeira tentativa ou uma falha transitória anterior podem reservar o envio. */
+    private static function claim(int $notification, string $device): bool {
+        global $wpdb;
+        $now = gmdate('Y-m-d H:i:s');
+        if ($wpdb->query($wpdb->prepare('INSERT IGNORE INTO ' . self::log() . " (notification_id,device,status,updated_at) VALUES (%d,%s,'sending',%s)", $notification, $device, $now)) === 1) return true;
+        return $wpdb->query($wpdb->prepare('UPDATE ' . self::log() . " SET status='sending', updated_at=%s WHERE notification_id=%d AND device=%s AND status='retry'", $now, $notification, $device)) === 1;
+    }
+
+    public static function purge(int $days): void {
+        global $wpdb;
+        self::install();
+        $wpdb->query($wpdb->prepare('DELETE FROM ' . self::log() . ' WHERE updated_at < %s LIMIT 20000', gmdate('Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS)));
+    }
+
     public static function status(): array {
         $keys = self::keys();
         $devices = [];
@@ -81,21 +127,17 @@ final class Push {
         // O mesmo aparelho em outra conta deixa de receber pela conta anterior.
         foreach (get_users(['meta_key' => self::META, 'fields' => 'ID']) as $other) {
             $list = self::devices((int) $other);
-            if ((int) $other !== get_current_user_id() && isset($list[$id])) { unset($list[$id]); self::store((int) $other, $list); }
+            if ((int) $other !== get_current_user_id() && isset($list[$id])) self::mutate((int) $other, static function (array $l) use ($id) { unset($l[$id]); return $l; });
         }
-        $list = self::devices(get_current_user_id());
-        unset($list[$id]);
-        $list[$id] = ['endpoint' => self::seal($endpoint), 'p256dh' => self::seal($p256dh), 'auth' => self::seal($auth), 'label' => mb_substr(sanitize_text_field((string) ($b['label'] ?? 'Aparelho')), 0, 40) ?: 'Aparelho', 'created' => gmdate('c')];
-        self::store(get_current_user_id(), array_slice($list, -self::MAX_DEVICES, null, true));
+        $device = ['endpoint' => self::seal($endpoint), 'p256dh' => self::seal($p256dh), 'auth' => self::seal($auth), 'label' => mb_substr(sanitize_text_field((string) ($b['label'] ?? 'Aparelho')), 0, 40) ?: 'Aparelho', 'created' => gmdate('c')];
+        self::mutate(get_current_user_id(), static function (array $l) use ($id, $device) { unset($l[$id]); $l[$id] = $device; return array_slice($l, -self::MAX_DEVICES, null, true); });
         \archpanel2_audit('push_subscribe', 'notificacoes', $id);
         return self::status();
     }
 
     public static function revoke(\WP_REST_Request $r): array {
         $id = (string) $r->get_param('id');
-        $list = self::devices(get_current_user_id());
-        unset($list[$id]);
-        self::store(get_current_user_id(), $list);
+        self::mutate(get_current_user_id(), static function (array $l) use ($id) { unset($l[$id]); return $l; });
         \archpanel2_audit('push_revoke', 'notificacoes', substr(preg_replace('/[^a-f0-9]/', '', $id), 0, 24));
         return self::status();
     }
@@ -123,24 +165,33 @@ final class Push {
         $n = $wpdb->get_row($wpdb->prepare('SELECT category,title,link,read_at FROM ' . Notifications::table() . ' WHERE id=%d AND user_id=%d', $notification, $user), ARRAY_A);
         if (!$n || $n['read_at'] !== null || !isset(Notifications::CATEGORIES[$n['category']])) return;
         if (!user_can($user, 'archpanel_access')) { delete_user_meta($user, self::META); return; }
-        if (!user_can($user, Notifications::CATEGORIES[$n['category']][1]) || Notifications::quiet($user)) return;
+        if (!user_can($user, Notifications::CATEGORIES[$n['category']][1]) || !Notifications::preferences($user)['push'] || Notifications::quiet($user)) return;
         // Só o assunto vai para a tela bloqueada; detalhes ficam atrás do login.
-        $result = self::send($user, ['title' => $n['title'], 'body' => 'Toque para abrir no painel.', 'path' => $n['link'] ?: 'notificacoes', 'tag' => 'ap2-' . $notification]);
+        $result = self::send($user, ['title' => $n['title'], 'body' => 'Toque para abrir no painel.', 'path' => $n['link'] ?: 'notificacoes', 'tag' => 'ap2-' . $notification], $notification);
         if ($result['retry'] && $attempt < 3 && function_exists('as_schedule_single_action')) as_schedule_single_action(time() + 300 * $attempt * $attempt, 'archpanel2_push', [$user, $notification, $attempt + 1], 'archpanel2');
     }
 
+    private static function settle(int $notification, string $device, string $status): void {
+        global $wpdb;
+        if ($notification) $wpdb->update(self::log(), ['status' => $status, 'updated_at' => gmdate('Y-m-d H:i:s')], ['notification_id' => $notification, 'device' => $device]);
+    }
+
     /** @return array{sent:int,failed:int,retry:bool} */
-    private static function send(int $user, array $message): array {
+    private static function send(int $user, array $message, int $notification = 0): array {
         $out = ['sent' => 0, 'failed' => 0, 'retry' => false];
         $list = self::devices($user);
         $keys = $list ? self::keys() : null;
         if (!$keys || !self::library()) return $out;
         $list = self::devices($user);
+        if ($notification) self::install();
+        $gone = []; $results = [];
         $message['icon'] = ARCHPANEL2_URL . 'assets/icon-192.png';
         foreach ($list as $id => $d) {
+            $id = (string) $id;
+            if ($notification && !self::claim($notification, $id)) continue;
             try {
                 $endpoint = (string) self::open($d['endpoint']);
-                if (!self::endpointAllowed($endpoint)) { unset($list[$id]); continue; }
+                if (!self::endpointAllowed($endpoint)) { $gone[] = $id; self::settle($notification, $id, 'dead'); continue; }
                 $encoding = \Minishlink\WebPush\ContentEncoding::aes128gcm;
                 $payload = \Minishlink\WebPush\Encryption::padPayload((string) wp_json_encode($message), 512, $encoding);
                 $box = \Minishlink\WebPush\Encryption::encrypt($payload, (string) self::open($d['p256dh']), (string) self::open($d['auth']), $encoding);
@@ -154,13 +205,23 @@ final class Push {
                 error_log('[archpanel2] push: ' . get_class($e) . ' ' . $e->getMessage());
                 $code = -1;
             }
-            if ($code >= 200 && $code < 300) { $out['sent']++; $list[$id]['last_ok'] = gmdate('c'); unset($list[$id]['error']); continue; }
+            if ($code >= 200 && $code < 300) { $out['sent']++; $results[$id] = ''; self::settle($notification, $id, 'ok'); continue; }
             $out['failed']++;
-            if ($code === 404 || $code === 410) { unset($list[$id]); continue; }
-            $list[$id]['error'] = $code > 0 ? 'Serviço de avisos respondeu ' . $code : 'Falha de envio';
-            if ($code === 0 || $code === 429 || $code >= 500) $out['retry'] = true;
+            if ($code === 404 || $code === 410) { $gone[] = $id; self::settle($notification, $id, 'dead'); continue; }
+            $results[$id] = $code > 0 ? 'Serviço de avisos respondeu ' . $code : 'Falha de envio';
+            $transient = $code === 0 || $code === 429 || $code >= 500;
+            self::settle($notification, $id, $transient ? 'retry' : 'dead');
+            if ($transient) $out['retry'] = true;
         }
-        self::store($user, $list);
+        // Aplica só o resultado deste envio sobre a lista atual.
+        self::mutate($user, static function (array $l) use ($gone, $results) {
+            foreach ($gone as $id) unset($l[$id]);
+            foreach ($results as $id => $error) {
+                if (!isset($l[$id])) continue;
+                if ($error === '') { $l[$id]['last_ok'] = gmdate('c'); unset($l[$id]['error']); } else $l[$id]['error'] = $error;
+            }
+            return $l;
+        });
         return $out;
     }
 }

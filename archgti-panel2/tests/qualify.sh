@@ -37,6 +37,7 @@ group() { # group <id> : executes the suites of that group sequentially (each in
     d) run studio hpos bash -c 'tests/lab-plugins.sh && timeout 590 node tests/studio.mjs; r=$?; node tests/baseui.mjs || r=1; exit $r' || rc=1
        run studio-suites hpos bash -c 'r=0; for t in studio-pro studio-parity studio-library studio-zoom studio-viewports native-header-footer; do timeout 280 node tests/$t.cjs || r=1; done; exit $r' || rc=1 ;;
     e) run screens hpos bash -c 'timeout 590 node tests/screens.mjs' || rc=1
+       run notify-stock hpos bash -c 'node tests/notify-delivery.mjs && docker cp tests/shared-stock.php "$LAB_NAME-web:/tmp/s.php" && docker exec -u www-data "$LAB_NAME-web" php /tmp/s.php' || rc=1
        run rollback hpos bash -c 'node tests/rollback.mjs' || rc=1 ;;
   esac
   stage "END rc=$rc"; return $rc

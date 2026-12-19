@@ -1,0 +1,177 @@
+/* Exclusivo da área da conta. Não altera header, footer nem checkout. */
+.cas-account-shell { --cas-text:var(--ag-text,#f4efeb); --cas-muted:var(--ag-muted,#c7bdb6); --cas-surface:var(--ag-surface,linear-gradient(110deg,#382d2d,#38382e)); background:transparent; padding:clamp(28px,5vw,64px) clamp(16px,4vw,48px); color:var(--cas-text); }
+.cas-account-shell *, .cas-account-shell *::before, .cas-account-shell *::after { box-sizing:border-box; }
+.cas-account { width:100%; max-width:var(--ag-account-width,680px); margin:0 auto; font-family:var(--ag-font-family,inherit); }
+.cas-account .cas-card { background:var(--cas-surface); border:1px solid rgba(255,255,255,.04); border-radius:var(--ag-account-card-radius,28px); padding:var(--ag-account-card-padding,32px); box-shadow:var(--ag-card-shadow,none); color:var(--cas-text); }
+.cas-account .cas-profile { margin-bottom:14px; }
+.cas-account .cas-profile-top { display:grid; grid-template-columns:152px minmax(0,1fr); gap:26px; align-items:center; }
+.cas-account .cas-avatar { position:relative; display:grid; place-items:center; width:152px; height:152px; border-radius:50%; overflow:hidden; background:#6264cd; color:#f5eee8; font-size:64px; font-weight:400; line-height:1; }
+.cas-account .cas-avatar-image { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; margin:0; border-radius:50%; }
+.cas-account .cas-avatar-image[hidden] { display:none; }
+.cas-account .cas-identity { min-width:0; }
+.cas-account .cas-eyebrow { font-size:10px; font-weight:600; letter-spacing:.18em; margin:0 0 8px; color:var(--cas-muted); }
+.cas-account h1 { color:var(--cas-text); font-family:var(--ag-font-family,inherit); font-size:clamp(24px,3vw,36px); font-weight:500; line-height:1.15; letter-spacing:-.035em; margin:0 0 8px; overflow-wrap:anywhere; }
+.cas-account .cas-email { font-size:13px; line-height:1.5; color:var(--cas-muted); overflow-wrap:anywhere; margin:0 0 14px; }
+.cas-account a { text-decoration:none; }
+.cas-account svg { flex-shrink:0; }
+.cas-account .cas-empty-icon svg { width:24px; height:24px; }
+.cas-account .cas-edit-profile { display:flex; align-items:center; justify-content:center; gap:8px; min-height:36px; padding:6px 12px; background:rgba(255,255,255,.09); border-radius:var(--ag-button-radius,99px); color:var(--cas-text); font-size:11px; letter-spacing:.04em; text-transform:uppercase; }
+.cas-account .cas-profile-actions { margin-top:28px; display:grid; gap:16px; }
+.cas-account .cas-secondary-actions { display:grid; grid-template-columns:1fr 1fr; background:rgba(255,255,255,.075); border-radius:99px; overflow:hidden; }
+.cas-account .cas-secondary-actions a { display:flex; justify-content:center; align-items:center; min-height:48px; padding:10px; font-size:13px; color:var(--cas-text); text-transform:uppercase; letter-spacing:.025em; }
+.cas-account .cas-secondary-actions a + a { border-left:1px solid rgba(255,255,255,.09); }
+.cas-account .cas-signout { display:flex; justify-content:center; align-items:center; gap:10px; min-height:46px; padding:10px 16px; border:1px solid #d85f5c; border-radius:16px; background:rgba(191,72,69,.26); color:#fff2ef; text-transform:uppercase; font-size:13px; }
+.cas-account a:hover { filter:brightness(1.15); }
+.cas-account a:focus-visible, .cas-account button:focus-visible { outline:3px solid var(--ag-focus,#b8bbff); outline-offset:4px; }
+.cas-account .cas-history { min-height:300px; padding:26px 24px 30px; }
+.cas-account .cas-history-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:0 0 22px; }
+.cas-account .cas-history-heading h2 { color:var(--cas-text); font-family:var(--ag-font-family,inherit); font-size:18px; font-weight:500; margin:0; line-height:1.4; }
+.cas-account .cas-history-heading > span { color:var(--cas-muted); font-size:11px; }
+.cas-account .cas-empty { text-align:center; padding:14px 10px 24px; }
+.cas-account .cas-empty-icon { display:grid; place-items:center; width:46px; height:46px; margin:0 auto 16px; border:1px solid #726762; border-radius:50%; color:#e8d9ce; font-size:25px; }
+.cas-account .cas-empty h3 { color:var(--cas-text); font-family:var(--ag-font-family,inherit); font-size:18px; font-weight:500; margin:0 0 10px; line-height:1.4; }
+.cas-account .cas-empty p { color:var(--cas-muted); max-width:345px; margin:0 auto 18px; font-size:13px; line-height:1.7; }
+.cas-account .cas-text-link { display:inline-flex; gap:20px; align-items:center; min-height:44px; color:var(--cas-text); font-size:12px; border-bottom:1px solid #a89b90; }
+.cas-account .cas-orders-wrapper { width:100%; margin:0; }
+.cas-account .cas-orders { width:100%; border:0; border-collapse:separate; border-spacing:0 8px; margin:0; background:transparent; font-size:12px; }
+.cas-account .cas-orders th, .cas-account .cas-orders td { border:0; padding:13px 10px; text-align:left; color:var(--cas-text); background:rgba(255,255,255,.055); vertical-align:middle; }
+.cas-account .cas-orders th { font-weight:400; color:var(--cas-muted); background:rgba(255,255,255,.075); }
+.cas-account .cas-orders tr > :first-child { border-radius:14px 0 0 14px; }
+.cas-account .cas-orders tr > :last-child { border-radius:0 14px 14px 0; }
+.cas-account .cas-orders a { color:var(--cas-text); }
+.cas-account .cas-order-number { font-weight:600; }
+.cas-account .cas-order-status { display:inline-block; font-size:10px; padding:4px 7px; border:1px solid #74695f; border-radius:99px; }
+.cas-account .cas-order-details a { display:inline-flex; align-items:center; min-height:44px; gap:5px; text-decoration:underline; text-underline-offset:4px; }
+.cas-account .cas-pagination { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:14px; margin-top:18px; font-size:12px; color:var(--cas-muted); }
+.cas-account .cas-pagination a { display:inline-flex; min-height:44px; align-items:center; color:var(--cas-text); }
+.cas-account .cas-history[aria-busy="true"] { opacity:.65; cursor:progress; }
+.cas-account .cas-sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+/* Os endpoints preservam os formulários e a autorização nativos do WooCommerce. */
+.cas-account-endpoint { max-width:900px; padding:28px; border-radius:24px; background:var(--cas-surface); }
+.cas-account-endpoint .woocommerce { color:var(--cas-text); }
+.cas-account-endpoint .woocommerce-MyAccount-navigation { float:none; width:100%; margin:0 0 24px; }
+.cas-account-endpoint .woocommerce-MyAccount-navigation ul { list-style:none; padding:0; margin:0; display:flex; flex-wrap:wrap; gap:8px; }
+.cas-account-endpoint .woocommerce-MyAccount-navigation a { display:flex; align-items:center; padding:10px 14px; min-height:44px; border-radius:99px; background:rgba(255,255,255,.08); color:var(--cas-text); font-size:12px; }
+.cas-account-endpoint .woocommerce-MyAccount-navigation .is-active a { background:#6264ad; }
+.cas-account-endpoint .woocommerce-MyAccount-content { float:none; width:100%; }
+.cas-account-endpoint h2, .cas-account-endpoint h3, .cas-account-endpoint legend, .cas-account-endpoint label { color:var(--cas-text); }
+.cas-account-endpoint a { color:#d4d5ff; }
+.cas-account-endpoint .woocommerce form .form-row .input-text, .cas-account-endpoint .woocommerce form select, .cas-account-endpoint .woocommerce form textarea { background:var(--ag-field,#49413d); color:var(--ag-text,#f4efeb); border:1px solid var(--ag-border,#8f8178); border-radius:10px; padding:12px; min-height:46px; max-width:100%; }
+.cas-account-endpoint .woocommerce form { border-color:#70635b; border-radius:16px; }
+.cas-account-endpoint .woocommerce fieldset { border:1px solid #70635b; padding:16px; margin:24px 0; border-radius:12px; }
+.cas-account-endpoint .woocommerce button.button, .cas-account-endpoint .woocommerce a.button { background:#6264ad; border-radius:12px; color:white; padding:14px 20px; min-height:44px; }
+.cas-account-endpoint .woocommerce table.shop_table { border-color:#70635b; background:transparent; color:var(--cas-text); }
+.cas-account-endpoint .woocommerce table.shop_table th, .cas-account-endpoint .woocommerce table.shop_table td { background:transparent; color:var(--cas-text); border-color:#70635b; }
+.cas-account-endpoint .woocommerce form .form-row { padding:0; margin-bottom:18px; }
+.cas-account-endpoint .woocommerce .woocommerce-error, .cas-account-endpoint .woocommerce .woocommerce-message, .cas-account-endpoint .woocommerce .woocommerce-info { color:#2e2826; background:#f5ece4; }
+@media (max-width:600px) {
+    .cas-account .cas-card { padding:24px 20px; border-radius:23px; }
+    .cas-account .cas-profile-top { grid-template-columns:96px minmax(0,1fr); gap:16px; }
+    .cas-account .cas-avatar { width:96px; height:96px; font-size:40px; }
+    .cas-account h1 { font-size:25px; }
+    .cas-account .cas-eyebrow { font-size:9px; margin-bottom:6px; }
+    .cas-account .cas-email { font-size:11px; margin-bottom:10px; }
+    .cas-account .cas-profile-actions { margin-top:26px; gap:14px; }
+    .cas-account .cas-secondary-actions a { font-size:11px; min-height:48px; }
+    .cas-account .cas-history-heading { align-items:flex-start; flex-direction:column; gap:4px; }
+    .cas-account .cas-history { min-height:300px; }
+    .cas-account .cas-orders, .cas-account .cas-orders tbody { display:block; }
+    .cas-account .cas-orders thead { display:none; }
+    .cas-account .cas-orders tr { display:grid; grid-template-columns:1fr 1fr; padding:10px 14px; margin-bottom:12px; border-radius:14px; background:rgba(255,255,255,.055); }
+    .cas-account .cas-orders td { display:flex; flex-direction:column; gap:6px; padding:8px 4px; background:none; border-radius:0; }
+    .cas-account .cas-orders td::before { content:attr(data-label); color:var(--cas-muted); font-size:10px; }
+    .cas-account .cas-orders .cas-order-details { grid-column:1/-1; border-top:1px solid #5d524b; margin-top:8px; }
+    .cas-account .cas-order-details::before { display:none; }
+    .cas-account .cas-order-status { align-self:flex-start; }
+    .cas-account-endpoint { padding:22px 16px; }
+    .cas-account-endpoint .woocommerce form .form-row-first, .cas-account-endpoint .woocommerce form .form-row-last { float:none; width:100%; }
+}
+@media (prefers-reduced-motion:reduce) { .cas-account * { scroll-behavior:auto; transition:none; } }
+
+.cas-account-endpoint .woocommerce .select2-container .select2-selection { background:var(--ag-field,#49413d); color:var(--ag-text,#f4efeb); min-height:46px; border:1px solid var(--ag-border,#8f8178); border-radius:10px; }
+.cas-account-endpoint .woocommerce .select2-container .select2-selection__rendered { color:var(--ag-text,#f4efeb); line-height:44px; }
+.cas-account-endpoint .woocommerce form .form-row .description { color:var(--cas-muted); }
+
+.cas-account-endpoint .woocommerce form .form-row .input-text::placeholder { color:#cec1b8; opacity:1; }
+.cas-account-endpoint .woocommerce form .form-row .input-text:focus, .cas-account-endpoint .woocommerce form select:focus, .cas-account-endpoint .woocommerce form textarea:focus { border-color:#c5c7ff; outline:2px solid var(--ag-focus,#b8bbff); outline-offset:2px; }
+.cas-account-endpoint .woocommerce form .show-password-input { color:var(--ag-text,#f4efeb); }
+.cas-account-endpoint .woocommerce form .show-password-input::before { filter:brightness(0) invert(1); }
+
+/* Mesmo sistema de cartões em todos os endpoints, sem painel externo ou abas em pílulas. */
+.cas-account-endpoint { max-width:680px; padding:0; border:0; border-radius:0; background:none; }
+.cas-account-endpoint > .woocommerce { background:none; }
+.cas-account .cas-account-navigation { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:0 0 28px; color:var(--cas-muted); }
+.cas-account .cas-back-link { display:inline-flex; align-items:center; gap:12px; min-height:44px; font-size:13px; color:var(--cas-text); }
+.cas-account .cas-back-link span { font-size:20px; }
+.cas-account .cas-nav-menu { position:relative; z-index:20; }
+.cas-account .cas-nav-menu summary { display:flex; align-items:center; gap:12px; min-height:44px; padding:8px 15px; border:1px solid #74665c; border-radius:99px; color:var(--cas-text); font-size:12px; cursor:pointer; list-style:none; }
+.cas-account .cas-nav-menu summary::-webkit-details-marker { display:none; }
+.cas-account .cas-nav-menu summary:focus-visible { outline:3px solid var(--ag-focus,#b8bbff); outline-offset:4px; }
+.cas-account .cas-nav-menu ul { position:absolute; top:calc(100% + 8px); right:0; min-width:220px; max-width:calc(100vw - 40px); margin:0; padding:8px; list-style:none; border:1px solid #75675c; border-radius:18px; background:#39332f; box-shadow:0 16px 35px #0005; }
+.cas-account .cas-nav-menu li { margin:0; padding:0; }
+.cas-account .cas-nav-menu li a { display:flex; align-items:center; min-height:44px; padding:10px 14px; border-radius:12px; font-size:13px; color:var(--cas-text); }
+.cas-account .cas-nav-menu li a:hover, .cas-account .cas-nav-menu li a.cas-current { background:#ffffff12; color:#d7d8ff; }
+.cas-account .cas-endpoint-heading { margin:0 0 26px; }
+.cas-account .cas-endpoint-heading h1 { font-size:32px; font-weight:500; margin:0 0 10px; letter-spacing:-.035em; }
+.cas-account .cas-endpoint-heading > p:not(.cas-eyebrow) { color:var(--cas-muted); font-size:13px; line-height:1.6; margin:0; }
+.cas-account .cas-endpoint-heading .cas-eyebrow { margin-bottom:10px; }
+.cas-account-endpoint .woocommerce-MyAccount-content { float:none; width:100%; background:none; }
+.cas-account-endpoint .woocommerce form { margin:0; padding:0; border:0; border-radius:0; background:none; }
+.cas-account .cas-form-card { margin:0 0 16px; }
+.cas-account .cas-section-heading { display:flex; align-items:center; gap:14px; margin:0 0 26px; }
+.cas-account .cas-section-index { display:grid; place-items:center; flex:none; width:36px; height:36px; border:1px solid #77695f; border-radius:50%; font-size:11px; color:#e0d3c8; }
+.cas-account .cas-section-heading h2 { color:var(--cas-text); font-size:21px; font-weight:500; margin:0 0 5px; line-height:1.3; letter-spacing:-.02em; }
+.cas-account .cas-section-heading p { margin:0; color:var(--cas-muted); font-size:12px; line-height:1.6; }
+.cas-account-endpoint .woocommerce fieldset.cas-password-card { display:block; width:100%; margin:0 0 16px; padding:32px; border:1px solid #ffffff0a; border-radius:28px; background:var(--cas-surface); }
+.cas-account-endpoint .woocommerce .cas-form-card label { display:block; margin:0 0 9px; font-size:13px; line-height:1.4; font-weight:400; color:#e9dfd8; }
+.cas-account-endpoint .woocommerce .cas-form-card .required { color:#d8aca2; }
+.cas-account-endpoint .woocommerce .cas-form-card .form-row { margin-bottom:22px; }
+.cas-account-endpoint .woocommerce .cas-form-card .form-row:last-child { margin-bottom:0; }
+.cas-account-endpoint .woocommerce .cas-form-card input.input-text, .cas-account-endpoint .woocommerce .cas-form-card select, .cas-account-endpoint .woocommerce .cas-form-card textarea { font-size:14px; line-height:1.5; min-height:48px; padding:12px 14px; background:var(--ag-field,#49413d); color:var(--ag-text,#f4efeb); border:1px solid var(--ag-border,#8f8178); border-radius:12px; }
+.cas-account-endpoint .woocommerce .cas-form-card input.input-text:focus { border-color:#c5c7ff; outline:2px solid var(--ag-focus,#b8bbff); outline-offset:2px; }
+.cas-account-endpoint .woocommerce .cas-form-card em, .cas-account-endpoint .woocommerce #account_display_name_description { color:var(--cas-muted); font-size:11px; font-style:normal; line-height:1.7; display:block; margin-top:7px; }
+.cas-account-endpoint .woocommerce form .cas-form-footer { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:24px 0 0; }
+.cas-account-endpoint .woocommerce form .cas-form-footer button.button, .cas-account-endpoint .woocommerce a.cas-card-action, .cas-account-endpoint .woocommerce .cas-generic-card a.button, .cas-account-endpoint .woocommerce .woocommerce-info a.button, .cas-account-endpoint .woocommerce .woocommerce-message a.button { display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:46px; padding:12px 22px; border:1px solid #ffffff0d; border-radius:99px; background:#ffffff12; color:var(--ag-text,#f4efeb); font-size:12px; line-height:1.4; font-weight:400; text-transform:uppercase; letter-spacing:.025em; text-decoration:none; box-shadow:none; }
+.cas-account-endpoint .woocommerce form .cas-form-footer button.button:hover, .cas-account-endpoint .woocommerce a.cas-card-action:hover { background:#ffffff20; }
+.cas-account .cas-cancel { display:inline-flex; align-items:center; min-height:44px; color:var(--cas-muted); font-size:12px; text-decoration:underline; text-underline-offset:4px; }
+.cas-account .cas-address-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.cas-account .cas-address-grid .cas-address-card { display:flex; flex-direction:column; min-width:0; padding:28px 24px; }
+.cas-account .cas-address-card .cas-section-heading { margin-bottom:22px; }
+.cas-account .cas-address-card h2 { color:var(--cas-text); font-size:24px; line-height:1.25; font-weight:500; letter-spacing:-.025em; margin:0 0 22px; }
+.cas-account .cas-address-card address { color:#dbd0c8; font-size:13px; font-style:normal; line-height:1.9; overflow-wrap:anywhere; margin:0 0 26px; }
+.cas-account .cas-address-card address p { margin:0; }
+.cas-account .cas-address-card .cas-address-empty { color:var(--cas-muted); min-height:100px; }
+.cas-account-endpoint .woocommerce .cas-address-card .cas-card-action { width:100%; margin-top:auto; }
+.cas-account-endpoint .woocommerce .woocommerce-info, .cas-account-endpoint .woocommerce .woocommerce-message, .cas-account-endpoint .woocommerce .woocommerce-error { border:1px solid #726259; border-radius:20px; padding:20px 22px; margin:0 0 18px; background:var(--cas-surface); color:var(--cas-text); font-size:13px; line-height:1.7; }
+.cas-account-endpoint .woocommerce .woocommerce-info, .cas-account-endpoint .woocommerce .woocommerce-message { display:flex; flex-direction:column; align-items:flex-start; gap:12px; }
+.cas-account-endpoint .woocommerce .woocommerce-info::before, .cas-account-endpoint .woocommerce .woocommerce-message::before, .cas-account-endpoint .woocommerce .woocommerce-error::before { display:none; }
+.cas-account-endpoint .woocommerce .woocommerce-info a.button, .cas-account-endpoint .woocommerce .woocommerce-message a.button { float:none; order:1; margin:0; }
+.cas-account-endpoint .woocommerce .cas-generic-card .woocommerce-info { border:0; background:none; padding:10px 0; margin:0; }
+.cas-account-endpoint .woocommerce .cas-generic-card { padding:32px; font-size:14px; line-height:1.7; }
+.cas-account-endpoint .woocommerce .cas-generic-card h2, .cas-account-endpoint .woocommerce .cas-generic-card h3 { color:var(--cas-text); font-weight:500; font-size:22px; line-height:1.3; margin:0 0 20px; }
+.cas-account-endpoint .woocommerce .cas-generic-card table.shop_table { border:0; border-collapse:separate; border-spacing:0 8px; font-size:13px; }
+.cas-account-endpoint .woocommerce .cas-generic-card table.shop_table th, .cas-account-endpoint .woocommerce .cas-generic-card table.shop_table td { border:0; background:#ffffff0c; padding:14px 12px; }
+.cas-account .cas-orders { border-spacing:6px 10px; width:calc(100% + 12px); margin:0 -6px; }
+.cas-account .cas-orders thead th { border-radius:99px; text-align:center; }
+.cas-account .cas-orders thead th:last-child { background:none; }
+.cas-account-endpoint .woocommerce .cas-orders-wrapper .cas-orders { border:0; }
+.cas-account-endpoint .woocommerce .cas-orders-wrapper .cas-orders td { background:#ffffff0e; }
+.cas-account .cas-history .cas-history-heading { margin-bottom:16px; }
+@media (max-width:600px) {
+    .cas-account-endpoint { padding:0; }
+    .cas-account .cas-account-navigation { margin-bottom:22px; }
+    .cas-account .cas-endpoint-heading h1 { font-size:28px; }
+    .cas-account .cas-endpoint-heading { margin-bottom:22px; }
+    .cas-account .cas-address-grid { grid-template-columns:1fr; gap:14px; }
+    .cas-account .cas-address-grid .cas-address-card { padding:24px 22px; }
+    .cas-account .cas-address-card .cas-address-empty { min-height:50px; }
+    .cas-account-endpoint .woocommerce fieldset.cas-password-card { padding:24px 20px; border-radius:23px; }
+    .cas-account-endpoint .woocommerce .cas-generic-card { padding:24px 20px; }
+    .cas-account-endpoint .woocommerce form .cas-form-footer { flex-direction:column-reverse; align-items:stretch; gap:10px; }
+    .cas-account-endpoint .woocommerce form .cas-form-footer .cas-cancel { justify-content:center; }
+    .cas-account .cas-orders { width:100%; margin:0; }
+    .cas-account-endpoint .woocommerce .cas-orders-wrapper .cas-orders td { background:none; }
+}
+
+.cas-account .cas-order-actions { display:flex; flex-wrap:wrap; gap:4px 12px; }
+.cas-account .cas-order-actions a { font-size:11px; }

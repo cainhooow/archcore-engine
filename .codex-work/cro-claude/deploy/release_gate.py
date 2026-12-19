@@ -18,6 +18,9 @@ VQA = HERE.parents[1] / '2026-12-06-archpanel-production/visual-qa'
 PROFILES = ('desktop', 'mobile', 'webkit')
 MAX_AGE = 86400
 PERF_ENFORCED_FROM = '2026-12-19T00:00:00Z'  # attestations issued before this carry no performance evidence (rc.40 and older) and stay verifiable
+# rc.40 (release 20261219T010108Z) was signed and deployed after the date above but before the rule existed. Only that exact
+# attestation (sha256 of its signed bytes) is exempt; its evidence is never edited or re-signed.
+PERF_PRE_ENFORCEMENT = frozenset({'57cc17b224a68b5e01e69369c902a2b886b261920d8ddf17df3a0dea73deb22f'})
 PERF = HERE.parents[0] / 'archpanel2/tests/performance.json'  # medição do gate de desempenho do painel (tests/perf.mjs)
 KEY_PATH = pathlib.Path(os.path.expanduser('~/.config/archgti/release-gate-ed25519.pem'))
 PROD_PUBKEY = """-----BEGIN PUBLIC KEY-----
@@ -277,7 +280,7 @@ def verify(manifest, rel_dir, now=None):
         if not g.get('pass') or g.get('errors') or g.get('failures') or not g.get('routes'): raise ValueError(f'G3 {p} reprovado')
         if g['runtime_sha256'] != g3['runtime_sha256']: raise ValueError(f'G3 {p} não corresponde ao runtime homologado')
         if (now - parse(g['date'])).total_seconds() > MAX_AGE: raise ValueError(f'G3 {p} vencido')
-    if g3['plugin'] == 'archgti-panel2' and a['environment'] == 'production' and parse(a['issued_at']) >= parse(PERF_ENFORCED_FROM):
+    if g3['plugin'] == 'archgti-panel2' and a['environment'] == 'production' and parse(a['issued_at']) >= parse(PERF_ENFORCED_FROM) and sha(data) not in PERF_PRE_ENFORCEMENT:
         pe = a.get('perf'); pf = evdir / 'performance.json'
         if not pe or not pf.is_file(): raise ValueError('evidência do gate de desempenho ausente')
         if sha(pf.read_bytes()) != pe['sha256']: raise ValueError('gate de desempenho adulterado')
