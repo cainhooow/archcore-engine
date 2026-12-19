@@ -5,7 +5,7 @@ defined('ABSPATH') || exit;
 final class PostRevisions {
     private static function parentPost(\WP_REST_Request $r): \WP_Post|\WP_Error {
         $post = get_post((int) $r['item']);
-        $type = $r['screen'] === 'paginas' ? 'page' : 'post';
+        $type = ['paginas' => 'page', 'posts' => 'post', 'padroes-sincronizados' => 'wp_block', 'menus-de-blocos' => 'wp_navigation'][$r['screen']] ?? '';
         if (!$post || $post->post_type !== $type) return \archpanel2_error('Conteúdo não encontrado.', 404);
         if (!current_user_can(get_post_type_object($type)->cap->edit_posts) || !current_user_can('edit_post', $post->ID))
             return \archpanel2_error('Você não pode editar este conteúdo.', 403);

@@ -26,6 +26,7 @@ function ap2_post_resource(string $screen, string $type, string $label, string $
             ['key' => 'status', 'label' => 'Situação', 'type' => 'select', 'options' => archpanel2_options(['draft' => 'Rascunho', 'pending' => 'Aguardando revisão', 'publish' => 'Publicado', 'private' => 'Privado'])],
             $builder ? ['key' => 'content', 'label' => 'Conteúdo', 'type' => 'readonly', 'help' => "Esta página usa o {$builder}. Edite o conteúdo pelo botão “Abrir no {$builder}” para não perder o layout."]
                      : ['key' => 'content', 'label' => 'Conteúdo (aceita HTML simples)', 'type' => 'html'],
+            ['key' => 'password', 'label' => 'Senha para ver (vazio: sem senha)', 'type' => 'text', 'max' => 100, 'help' => 'Não vale para conteúdo privado.'],
             ['key' => 'excerpt', 'label' => 'Resumo', 'type' => 'textarea'],
             ['key' => 'image', 'label' => 'Imagem destacada', 'type' => 'media'],
         ];
@@ -38,6 +39,14 @@ function ap2_post_resource(string $screen, string $type, string $label, string $
     $save = static function (array $data, int $id = 0) use ($type, $publish) {
         $post = ['post_type' => $type];
         if ($id) $post['ID'] = $id;
+        if (array_key_exists('password', $data)) {
+            // Senha e “privado” não se combinam no WordPress; e trocar a senha de algo publicado é publicar de novo.
+            $status = $data['status'] ?? ($id ? get_post_status($id) : 'draft');
+            if ($data['password'] !== '' && $status === 'private') return archpanel2_error('Conteúdo privado não usa senha. Mude a situação primeiro.', 422);
+            $changed = (string) $data['password'] !== ($id ? (string) get_post_field('post_password', $id, 'raw') : '');
+            if ($changed && in_array($status, ['publish', 'private', 'future'], true) && !current_user_can($publish)) return archpanel2_error('Você não pode mudar a senha de conteúdo publicado.', 403);
+            $post['post_password'] = (string) $data['password'];
+        }
         foreach (['title' => 'post_title', 'slug' => 'post_name', 'status' => 'post_status', 'content' => 'post_content', 'excerpt' => 'post_excerpt'] as $key => $column) if (array_key_exists($key, $data)) $post[$column] = $data[$key];
         if (isset($data['status']) && in_array($data['status'], ['publish', 'private'], true) && !current_user_can($publish)) return archpanel2_error('Você não pode publicar.', 403);
         $result = $id ? wp_update_post(wp_slash($post), true) : wp_insert_post(wp_slash($post + ['post_status' => 'draft']), true);
@@ -66,7 +75,9 @@ function ap2_post_resource(string $screen, string $type, string $label, string $
             if (is_wp_error($p)) return $p;
             $builder = ap2_external_editor($p->ID);
             $values = ['title' => $p->post_title, 'slug' => $p->post_name, 'status' => $p->post_status, 'content' => $p->post_content, 'excerpt' => $p->post_excerpt, 'image' => (int) get_post_thumbnail_id($p),
-                '_title' => $p->post_title ?: '(sem título)', '_status' => $p->post_status, '_links' => []];
+                'password' => $p->post_password, '_title' => $p->post_title ?: '(sem título)', '_status' => $p->post_status, '_links' => []];
+            $menus = ap2_menus_linking($p->ID, $type);
+            if ($menus) $values['_panels'] = [['type' => 'stats', 'items' => [['label' => 'Nos menus', 'value' => implode(', ', $menus)]]]];
             if ($builder) $values['content'] = wp_trim_words(wp_strip_all_tags($p->post_content), 60);
             if ($type === 'post') {
                 $values['categories'] = array_map('strval', wp_get_post_categories($p->ID));
@@ -93,6 +104,14 @@ function ap2_post_resource(string $screen, string $type, string $label, string $
         'actions' => ['restaurar' => ['label' => 'Restaurar da lixeira', 'visible' => static fn($v) => $v['_status'] === 'trash', 'run' => static fn(string $id) => wp_untrash_post((int) $id) ? true : archpanel2_error('Não foi possível restaurar.')]],
     ]);
 }
+/** Menus clássicos que têm um item apontando para este conteúdo (só leitura). @return string[] */
+function ap2_menus_linking(int $id, string $type): array {
+    $items = get_posts(['post_type' => 'nav_menu_item', 'post_status' => 'publish', 'numberposts' => 100, 'fields' => 'ids',
+        'meta_query' => [['key' => '_menu_item_object_id', 'value' => (string) $id], ['key' => '_menu_item_object', 'value' => $type]]]);
+    $names = [];
+    foreach ($items as $item) foreach ((array) wp_get_object_terms($item, 'nav_menu') as $menu) if ($menu instanceof WP_Term) $names[$menu->term_id] = html_entity_decode($menu->name, ENT_QUOTES, 'UTF-8');
+    return array_values($names);
+}
 function ap2_terms_options_any(string $taxonomy): array {
     $terms = get_terms(['taxonomy' => $taxonomy, 'hide_empty' => false, 'number' => 500]);
     return is_wp_error($terms) ? [] : array_map(static fn($t) => ['value' => (string) $t->term_id, 'label' => html_entity_decode($t->name, ENT_QUOTES, 'UTF-8')], $terms);
@@ -104,6 +123,79 @@ if (function_exists('ap2_taxonomy_resource')) {
     ap2_taxonomy_resource('categorias-de-posts', 'category', 'Categorias de posts', 'Categoria', 'Conteúdo', 32, 'manage_categories');
     ap2_taxonomy_resource('tags-de-posts', 'post_tag', 'Tags de posts', 'Tag', 'Conteúdo', 33, 'manage_categories');
 }
+
+/* ---------- Padrões sincronizados e menus de blocos (MUNDO-139) ---------- */
+/** Estrutura navegável: um item por bloco, recuada pela profundidade. O conteúdo dos blocos não é reescrito aqui. */
+function ap2_block_outline(array $blocks, int $depth = 0, array &$lines = []): array {
+    foreach ($blocks as $block) {
+        if (!$block['blockName']) continue;
+        $type = class_exists('WP_Block_Type_Registry') ? WP_Block_Type_Registry::get_instance()->get_registered($block['blockName']) : null;
+        $text = $block['attrs']['label'] ?? wp_trim_words(wp_strip_all_tags($block['innerHTML']), 12);
+        $url = isset($block['attrs']['url']) ? ' → ' . $block['attrs']['url'] : '';
+        $lines[] = str_repeat('— ', $depth) . ($type && $type->title ? $type->title : $block['blockName']) . ($text !== '' ? ': ' . html_entity_decode((string) $text, ENT_QUOTES, 'UTF-8') : '') . $url;
+        if (count($lines) >= 200) break;
+        ap2_block_outline($block['innerBlocks'], $depth + 1, $lines);
+    }
+    return $lines;
+}
+/** Quantos conteúdos referenciam cada padrão ou menu (uma única consulta para a página inteira da lista). */
+function ap2_block_usage(array $ids): array {
+    global $wpdb;
+    $count = array_fill_keys($ids, 0);
+    if (!$ids) return $count;
+    foreach ($wpdb->get_col("SELECT post_content FROM $wpdb->posts WHERE post_status NOT IN ('trash','auto-draft','inherit') AND post_content LIKE '%\"ref\":%'") as $content) {
+        preg_match_all('/"ref":(\d+)[,}]/', $content, $found);
+        foreach (array_unique($found[1]) as $id) if (isset($count[(int) $id])) $count[(int) $id]++;
+    }
+    return $count;
+}
+function ap2_block_resource(string $screen, string $type, string $label, string $singular, int $order): void {
+    $object = get_post_type_object($type);
+    if (!$object) return;
+    $find = static function (string $id) use ($type) {
+        $post = get_post((int) $id);
+        return $post && $post->post_type === $type ? $post : archpanel2_error('Conteúdo não encontrado.', 404);
+    };
+    archpanel2_resource([
+        'id' => $screen, 'label' => $label, 'singular' => $singular, 'module' => 'Conteúdo', 'icon' => 'page', 'order' => $order,
+        'caps' => ['list' => $object->cap->edit_posts, 'update' => $object->cap->edit_posts],
+        'object_cap' => static fn(string $verb, string $id) => !get_post((int) $id) || current_user_can('edit_post', (int) $id),
+        'columns' => [['key' => 'title', 'label' => 'Título'], ['key' => 'uses', 'label' => 'Usado em'], ['key' => 'date', 'label' => 'Atualizado']],
+        'list' => static function (array $q) use ($type): array {
+            $query = new WP_Query(['post_type' => $type, 'post_status' => ['publish', 'draft'], 'posts_per_page' => $q['per_page'], 'paged' => $q['page'], 's' => $q['search'], 'orderby' => 'modified']);
+            $uses = ap2_block_usage(wp_list_pluck($query->posts, 'ID'));
+            return ['total' => (int) $query->found_posts, 'items' => array_map(static fn($p) => ['id' => (string) $p->ID, 'title' => $p->post_title ?: '(sem título)',
+                'uses' => (string) $uses[$p->ID], 'date' => mysql2date('d/m/Y H:i', $p->post_modified)], $query->posts)];
+        },
+        'fields' => static fn() => [
+            ['key' => 'title', 'label' => 'Título', 'type' => 'text', 'required' => true, 'max' => 200],
+            ['key' => 'structure', 'label' => 'Estrutura dos blocos', 'type' => 'readonly', 'help' => 'Para mudar os blocos, use “Editar no editor de blocos”. Aqui você renomeia, confere onde é usado e restaura versões.'],
+            ['key' => 'uses', 'label' => 'Usado em', 'type' => 'readonly'],
+        ],
+        'get' => static function (string $id) use ($find) {
+            $p = $find($id);
+            if (is_wp_error($p)) return $p;
+            $uses = ap2_block_usage([$p->ID])[$p->ID];
+            return ['title' => $p->post_title, 'structure' => implode("\n", ap2_block_outline(parse_blocks($p->post_content))) ?: 'Sem blocos.',
+                'uses' => $uses . ($uses === 1 ? ' conteúdo' : ' conteúdos'), '_title' => $p->post_title ?: '(sem título)', '_status' => $p->post_status,
+                '_links' => [['label' => 'Editar no editor de blocos', 'legacy' => 'post.php?post=' . $p->ID . '&action=edit']]];
+        },
+        'update' => static function (string $id, array $data) use ($find) {
+            $p = $find($id);
+            if (is_wp_error($p)) return $p;
+            // Só o título: o wp_update_post regravaria o conteúdo pelos filtros e poderia alterar os blocos.
+            if (!array_key_exists('title', $data) || $data['title'] === $p->post_title) return true;
+            require_once ABSPATH . 'wp-admin/includes/post.php';
+            if (wp_check_post_lock($p->ID)) return archpanel2_error('Outra pessoa está editando este conteúdo no editor de blocos.', 409);
+            global $wpdb;
+            if ($wpdb->update($wpdb->posts, ['post_title' => $data['title'], 'post_modified' => current_time('mysql'), 'post_modified_gmt' => current_time('mysql', true)], ['ID' => $p->ID]) === false) return archpanel2_error('Não foi possível salvar.');
+            clean_post_cache($p->ID);
+            return true;
+        },
+    ]);
+}
+ap2_block_resource('padroes-sincronizados', 'wp_block', 'Padrões sincronizados', 'Padrão', 33);
+ap2_block_resource('menus-de-blocos', 'wp_navigation', 'Menus de blocos', 'Menu de blocos', 35);
 
 /* ---------- Comentários ---------- */
 $ap2_comment_status = static function (string $status, string $label, array $extra = []): array {

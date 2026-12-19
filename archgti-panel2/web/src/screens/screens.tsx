@@ -181,7 +181,7 @@ export function RecordScreen({ screen }: { screen: Screen }) {
     <>
       <Head title={creating ? novo(data.singular) : data.title}>
         {toggle}
-        {!creating && data.can?.update && ['paginas','posts'].includes(screen.id) && <Button onClick={()=>setHistory(true)}>Revisões</Button>}
+        {!creating && data.can?.update && ['paginas','posts','padroes-sincronizados','menus-de-blocos'].includes(screen.id) && <Button onClick={()=>setHistory(true)}>Revisões</Button>}
         {(data.links ?? []).map((l) => l.legacy ? <Button key={l.label} onClick={() => openLegacy(l.legacy!, toast)}>{l.label} ↗</Button>
           : l.to ? <Link key={l.label} className={s.linkButton} to={'/' + l.to}>{l.label}</Link>
           : <a key={l.label} className={s.linkButton} href={l.url} target="_blank" rel="noopener noreferrer">{l.label} ↗</a>)}

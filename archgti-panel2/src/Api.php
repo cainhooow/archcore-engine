@@ -69,7 +69,7 @@ final class Api {
         $add("/r/$id", 'POST', [self::class, 'create']);
         $add("/r/$id/new", 'GET', [self::class, 'blank']);
         $add("/r/$id/bulk", 'POST', [self::class, 'bulk']);
-        $history = '/r/(?P<screen>posts|paginas)/(?P<item>[1-9][0-9]*)/revisoes';
+        $history = '/r/(?P<screen>posts|paginas|padroes-sincronizados|menus-de-blocos)/(?P<item>[1-9][0-9]*)/revisoes';
         $add($history, 'GET', [PostRevisions::class, 'read']);
         $add($history, 'POST', static fn($r) => self::locked('r:' . $r['screen'] . ':' . $r['item'], static fn() => PostRevisions::restore($r)));
         $add("/r/$id/$item", 'GET', [self::class, 'read']);
