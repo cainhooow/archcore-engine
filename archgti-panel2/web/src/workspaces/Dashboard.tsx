@@ -15,7 +15,7 @@ import { AgendaCard } from './AgendaCard';
 import { useMarkRead, useNotices } from './notifications';
 import { usePreferences } from '../shell/preferences';
 
-export const WIDGETS = { agenda: 'Minha agenda', kpis: 'Desempenho comercial', grafico: 'Gráfico de vendas', atencao: 'Central de atenção', avisos: 'Acontecimentos recentes', favoritos: 'Favoritos', pedidos: 'Pedidos recentes' } as const;
+export const WIDGETS = { agenda: 'Minha agenda', kpis: 'Desempenho comercial', grafico: 'Gráfico de vendas', atencao: 'Central de atenção', avisos: 'Acontecimentos recentes', favoritos: 'Favoritos', pedidos: 'Pedidos recentes', vendidos: 'Mais vendidos', google: 'Google Shopping' } as const;
 type Widget = { id: keyof typeof WIDGETS; on: boolean };
 const DEFAULT = (Object.keys(WIDGETS) as Widget['id'][]).map((id) => ({ id, on: true }));
 /** A ordem salva manda; bloco novo (que a conta ainda não conhece) entra no fim, visível. */
@@ -24,18 +24,19 @@ export const layout = (saved?: { id: string; on: boolean }[]): Widget[] => {
   return [...known, ...DEFAULT.filter((d) => !known.some((k) => k.id === d.id))];
 };
 export const greeting = (hour: number) => (hour < 5 ? 'Boa noite' : hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite');
-const SPAN: Record<Widget['id'], string> = { agenda: 'col-span-full', kpis: 'col-span-full', grafico: 'min-[901px]:col-span-2', atencao: '', avisos: 'col-span-full', favoritos: 'col-span-full', pedidos: 'col-span-full' };
-const MOBILE_ORDER: Record<Widget['id'], string> = { agenda: 'max-[900px]:order-2', kpis: 'max-[900px]:order-1', atencao: 'max-[900px]:order-2', favoritos: 'max-[900px]:order-3', grafico: 'max-[900px]:order-4', avisos: 'max-[900px]:order-5', pedidos: 'max-[900px]:order-6' };
+const SPAN: Record<Widget['id'], string> = { agenda: 'col-span-full', kpis: 'col-span-full', grafico: 'min-[901px]:col-span-2', atencao: '', avisos: 'col-span-full', favoritos: 'col-span-full', pedidos: 'col-span-full', vendidos: '', google: '' };
+const MOBILE_ORDER: Record<Widget['id'], string> = { agenda: 'max-[900px]:order-2', kpis: 'max-[900px]:order-1', atencao: 'max-[900px]:order-2', favoritos: 'max-[900px]:order-3', grafico: 'max-[900px]:order-4', avisos: 'max-[900px]:order-5', pedidos: 'max-[900px]:order-6', vendidos: 'max-[900px]:order-7', google: 'max-[900px]:order-8' };
 const PERIODS = [['hoje', 'Hoje · comparar com ontem'], ['7d', '7 dias · comparar'], ['30d', '30 dias · comparar']];
 
 export function Dashboard({ screens }: { screens: Screen[] }) {
   const [params, setParams] = useSearchParams();
   const period = params.get('periodo') ?? 'hoje';
   const { preferences, save } = usePreferences();
-  const [custom, setCustom] = useState(false);
+  const [custom, setCustomState] = useState(() => params.has('personalizar')); // o menu da conta abre direto em "Personalizar"
+  const setCustom = (open: boolean) => { setCustomState(open); if (!open && params.has('personalizar')) set({ personalizar: '' }); };
   const query = useQuery({ queryKey: ['view', 'painel', period], placeholderData: keepPreviousData, staleTime: 60_000, queryFn: () => api<{ blocks: Block[] }>('/view/painel?periodo=' + period) });
   const block = (id: string) => query.data?.blocks.find((b) => b.id === id);
-  const kpis = block('kpis'), chart = block('grafico'), attention = block('atencao'), orders = block('pedidos');
+  const kpis = block('kpis'), chart = block('grafico'), attention = block('atencao'), orders = block('pedidos'), top = block('vendidos'), google = block('google');
   const ship = attention?.items?.find((i) => i.key === 'enviar');
   const hasAgenda = screens.some((s) => s.id === 'agenda' || s.id === 'minhas-entregas');
   const widgets = layout(preferences.widgets).filter((w) => w.on && (w.id !== 'agenda' || hasAgenda));
@@ -74,6 +75,24 @@ export function Dashboard({ screens }: { screens: Screen[] }) {
     agenda: () => (hasAgenda ? <AgendaCard /> : null),
     avisos: () => <Recent />,
     favoritos: () => <div className="[&>section]:mt-0"><Favorites screens={screens} manage={params.has('favoritos')} onManage={(open) => set({ favoritos: open ? '1' : '' })} /></div>,
+    vendidos: () => top && (
+      <Card><CardTitle aside={<Link to="/vendas-produtos" className="inline-flex min-h-11 items-center px-2">Ver análise</Link>}>{top.title}</CardTitle>
+        {!top.rows!.length ? <p data-slot="text" className="text-sm text-muted">{top.empty}</p>
+          : <ol data-slot="list" className="list-none p-0">{top.rows!.map((r, i) => {
+            const body = <><b className="w-5 text-muted">{i + 1}</b><span className="min-w-0 flex-1 truncate">{r.cells[0]}</span><span className="text-muted">{r.cells[1]} un.</span><b>{r.cells[2]}</b></>;
+            const row = 'flex min-h-11 items-center gap-2 border-b border-line text-sm text-ink no-underline';
+            return <li key={i}>{r.to ? <Link data-slot="row" className={row} to={'/' + r.to}>{body}</Link> : <span data-slot="row" className={row}>{body}</span>}</li>;
+          })}</ol>}
+      </Card>
+    ),
+    google: () => google && (
+      <Card><CardTitle>{google.title}</CardTitle>
+        <ul data-slot="list" className="list-none p-0">{google.items!.map((i) => (
+          <li key={i.key}><Link data-slot="row" className="flex min-h-11 items-center gap-2 border-b border-line text-sm text-ink no-underline" to={'/' + i.to}><span className="min-w-0 flex-1">{i.text}</span>{Number(i.value) > 0 || i.key !== 'g-go' ? <b>{i.value}</b> : null}<ChevronRight className="size-4 shrink-0" /></Link></li>
+        ))}</ul>
+        <p data-slot="text" className="mt-2 text-xs text-muted">{google.note}</p>
+      </Card>
+    ),
     pedidos: () => orders && (
       <Card><CardTitle aside={<Link to="/pedidos" className="inline-flex min-h-11 items-center px-2">Ver todos</Link>}>{orders.title}</CardTitle>
         {!orders.rows!.length ? <p data-slot="text" className="text-sm text-muted">{orders.empty}</p>

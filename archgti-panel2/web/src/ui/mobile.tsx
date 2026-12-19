@@ -11,16 +11,17 @@ const QUICK = [
   { label: 'Início', icon: 'home', ids: ['inicio'] },
   { label: 'Pedidos', icon: 'cart', ids: ['pedidos'] },
   { label: 'Produtos', icon: 'box', ids: ['produtos'] },
-  { label: 'Análises', icon: 'chart', ids: ['vendas-resumo'] },
+  { label: 'Marketing', icon: 'send', ids: ['marketing-area'] }, // blueprint p.7: Início, Pedidos, Produtos, Marketing e Mais; Análises fica em Mais
 ];
 
 export function BottomNav({ screens, open, onMore }: { screens: Screen[]; open: boolean; onMore: () => void }) {
-  const analytics = /^\/(analises|vendas-)/.test(useLocation().pathname);
+  const here = useLocation().pathname;
+  const marketing = here === '/area/marketing' || screens.some((sc) => sc.workspace === 'marketing' && here === '/' + sc.id);
   return (
     <nav className={s.bottomNav} aria-label="Atalhos">
       {QUICK.map((q) => {
-        const id = q.ids.find((x) => screens.some((sc) => sc.id === x));
-        if (id === 'vendas-resumo') return <Link key={q.label} to="/analises" className={analytics ? 'active' : undefined} aria-current={analytics ? 'page' : undefined}><Icon name={q.icon} /><span>{q.label}</span></Link>;
+        if (q.ids[0] === 'marketing-area') return screens.some((sc) => sc.workspace === 'marketing') ? <Link key={q.label} to="/area/marketing" className={marketing ? 'active' : undefined} aria-current={marketing ? 'page' : undefined}><Icon name={q.icon} /><span>{q.label}</span></Link> : null;
+        const id = q.ids.find((x) => screens.some((sc) => sc.id === x));;
         return id ? <NavLink key={q.label} to={id === 'inicio' ? '/' : listPath(id)} end={id === 'inicio'}><Icon name={q.icon} /><span>{q.label}</span></NavLink> : null;
       })}
       <button type="button" aria-expanded={open} aria-controls="navegacao" onClick={onMore}><Icon name="menu" /><span>Mais</span></button>

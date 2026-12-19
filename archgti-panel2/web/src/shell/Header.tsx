@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Bell as BellIcon, ExternalLink, LogOut, Monitor, Moon, Search, ShieldCheck, Star, Sun, User } from 'lucide-react';
+import { ArrowLeft, Bell as BellIcon, ExternalLink, LogOut, Monitor, Moon, Search, Settings2, ShieldCheck, Star, Sun, User } from 'lucide-react';
 import { boot } from '../api';
 import { Bell } from './Bell';
 import { cn } from '../ui/kit/cn';
@@ -31,6 +31,7 @@ export function Header({ screens, back, onSearch, theme, onTheme, className }: {
             {has('meu-perfil') && <DropdownMenuItem onSelect={() => navigate('/meu-perfil')}><User />Meu perfil e segurança</DropdownMenuItem>}
             <DropdownMenuItem onSelect={() => navigate('/notificacoes')}><BellIcon />Notificações</DropdownMenuItem>
             <DropdownMenuItem onSelect={() => navigate('/?favoritos=1')}><Star />Meus favoritos</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => navigate('/?personalizar=1')}><Settings2 />Personalizar início</DropdownMenuItem>
             {has('usuarios') && <DropdownMenuItem onSelect={() => navigate('/usuarios')}><ShieldCheck />Usuários e acesso</DropdownMenuItem>}
             <DropdownMenuSeparator />
             <DropdownMenuLabel>Aparência</DropdownMenuLabel>

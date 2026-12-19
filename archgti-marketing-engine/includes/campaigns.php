@@ -30,7 +30,10 @@ function agme_campaign_update($row, $set, $event, $from = [])
     $where = ['id' => $row['id']];
     if ($from) $where['status'] = $row['status'];
     // Condicionar ao estado lido impede duas ações simultâneas (ex.: aprovar e cancelar).
-    return 1 === $wpdb->update(agme_table('campaigns'), $set, $where);
+    $ok = 1 === $wpdb->update(agme_table('campaigns'), $set, $where);
+    // Sinal para quem acompanha a campanha (ex.: central de avisos do painel); só o novo estado, sem dados de contatos.
+    if ($ok && isset($set['status']) && $set['status'] !== $row['status']) do_action('agme_campaign_status', (int) $row['id'], (string) $set['status'], (string) ($row['name'] ?? ''));
+    return $ok;
 }
 
 /** Públicos disponíveis: todos os elegíveis, listas, etiquetas e assuntos escolhidos pelo contato. */

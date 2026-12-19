@@ -29,6 +29,28 @@ function ap2_dash_blocks(array $p): array {
         [$series] = ap2_sa_series($g['rows'], $g['from'], $g['to']);
         $blocks[] = ['id' => 'grafico', 'type' => 'chart', 'kind' => 'line', 'money' => true, 'title' => 'Desempenho de vendas', 'note' => $span === '30d' ? 'Últimos 30 dias' : 'Últimos 7 dias',
             'points' => array_map(static fn($k, $v) => ['label' => (string) $k, 'value' => round($v['revenue'], 2)], array_keys($series), $series)];
+        // Mais vendidos do período (mesmos pedidos válidos do desempenho): por unidades, com a receita ao lado.
+        $top = [];
+        foreach ($d['rows'] as $r) foreach ($r['lines'] as [$pid, , $name, $qty, $value]) {
+            $top[$pid] ??= ['name' => $name, 'qty' => 0, 'revenue' => 0.0];
+            $top[$pid]['qty'] += $qty; $top[$pid]['revenue'] += $value;
+        }
+        uasort($top, static fn($a, $b) => [$b['qty'], $b['revenue']] <=> [$a['qty'], $a['revenue']]);
+        $canEdit = current_user_can('edit_products');
+        $blocks[] = ['id' => 'vendidos', 'type' => 'table', 'title' => 'Mais vendidos', 'columns' => ['Produto', 'Unidades', 'Receita'], 'empty' => 'Nenhuma venda no período.',
+            'rows' => array_map(static fn($pid, $x) => ['cells' => [(string) $x['name'], (string) $x['qty'], ap2_money($x['revenue'])]] + ($canEdit ? ['to' => 'produtos/' . $pid] : []), array_keys(array_slice($top, 0, 5, true)), array_slice($top, 0, 5, true))];
+    }
+    // Google Shopping: só o último retrato consultado em "Qualidade do catálogo"; o início nunca chama o Google.
+    if (function_exists('ap2_mc_access') && ap2_mc_access()) {
+        $snap = get_option('ap2_cq_merchant', []);
+        $ok = ($snap['account'] ?? 0) === (int) get_option('gla_merchant_id') && !empty($snap['items']);
+        $c = array_count_values(array_column($ok ? $snap['items'] : [], 'status'));
+        $blocks[] = ['id' => 'google', 'type' => 'alerts', 'title' => 'Google Shopping', 'note' => $ok ? 'Retrato de ' . wp_date('d/m H:i', (int) $snap['at']) . '. Atualize em Qualidade do catálogo.' : 'Ainda sem consulta. Abra Qualidade do catálogo e use “Consultar Google”.',
+            'items' => $ok ? [
+                ['key' => 'g-ok', 'icon' => 'check', 'text' => 'Aprovadas', 'value' => (int) ($c['approved'] ?? 0), 'to' => 'qualidade-do-catalogo?merchant=approved'],
+                ['key' => 'g-pend', 'icon' => 'clock', 'text' => 'Em análise', 'value' => (int) ($c['pending'] ?? 0), 'to' => 'qualidade-do-catalogo?merchant=pending'],
+                ['key' => 'g-bad', 'icon' => 'alert', 'text' => 'Reprovadas', 'value' => (int) ($c['disapproved'] ?? 0), 'to' => 'qualidade-do-catalogo?merchant=disapproved'],
+            ] : [['key' => 'g-go', 'icon' => 'box', 'text' => 'Consultar o Google', 'value' => 0, 'to' => 'qualidade-do-catalogo']]];
     }
     $alerts = [];
     if (current_user_can('edit_shop_orders')) {

@@ -125,7 +125,7 @@ await t('O03', 'notas', async () => { await act('pedidos', order, 'nota', { note
 await t('O04', 'status', async () => { await act('pedidos', order, 'situacao', { status: 'processing' }); assert.equal((await get(`/r/pedidos/${order}`)).values._status, 'processing'); assert.equal((await admin.api(`/r/pedidos/${order}/actions/situacao`, 'POST', { values: { status: 'pending' }, confirm: true })).status, 422); assert.equal((await admin.api(`/r/pedidos/${order}/actions/situacao`, 'POST', { values: { status: 'completed' } })).status, 428); });
 await t('O05', 'corrigir entrega', async () => { const r = await save('pedidos', order, { shipping_city: 'Registro', billing_phone: '13999990000' }); assert.equal(r.values.shipping_city, 'Registro'); });
 await t('C01', 'contas e assinantes', async () => { assert((await get('/r/clientes?kind=buyer')).items.every((i) => i.kind === 'Comprador')); assert((await get('/r/clientes?kind=none')).items.every((i) => i.kind === 'Sem compras')); assert((await get('/r/clientes')).total >= 2); });
-await t('C02', 'compradores e histórico', async () => { const b = await get('/r/clientes?kind=buyer'); assert.equal(b.total, 1); assert((await get(`/r/clientes/${b.items[0].id}`)).panels[0].rows.length >= 3); });
+await t('C02', 'compradores e histórico', async () => { const b = await get('/r/clientes?kind=buyer'); assert.equal(b.total, 1); assert((await get(`/r/clientes/${b.items[0].id}`)).panels.find((x) => x.type === 'table').rows.length >= 3); });
 let client;
 await t('C04', 'criar cliente', async () => { client = await create('clientes', { email: 'novo.api@example.invalid', first_name: 'Novo' }); assert.equal((await get(`/r/clientes/${client}`)).values.first_name, 'Novo'); });
 await t('C03', 'editar contato', async () => { assert.equal((await save('clientes', client, { billing_phone: '1399', billing_city: 'Registro' })).values.billing_city, 'Registro'); });
@@ -346,6 +346,12 @@ await t('P20', 'cadastro guiado: etapas e criação com variações geradas', as
   assert.equal(bad.status, 422);
 });
 await t('F06', 'preferência de tema persiste', async () => { await must(admin, '/preferences', 'POST', { theme: 'dark' }); assert.equal((await get('/schema')).preferences.theme, 'dark'); await must(admin, '/preferences', 'POST', { theme: 'light' }); });
+await t('F06B', 'cliente: papel WP, relação, pedidos e consentimento aparecem separados e nada é deduzido', async () => {
+  const l = await get('/r/clientes?per_page=3'); assert.ok(l.items.length, 'sem clientes'); const d = await get('/r/clientes/' + l.items[0].id);
+  const p = d.panels.find((x) => x.title === 'Situação desta conta'); assert.ok(p, 'painel'); assert.deepEqual(p.items.map((x) => x.label), ['Papel no WordPress', 'Relação comercial', 'Pedidos válidos', 'Consentimento de marketing']);
+  const consent = p.items[3].value; assert.ok(['Consentiu', 'Revogado', 'Sem registro', 'Indisponível'].includes(consent), consent);
+  assert.ok(!d.fields.some((f) => /papel|role/i.test(f.label)), 'papel não é editável aqui');
+});
 await t('F06A', 'favoritos aceitam atalho de criar só onde a conta cria; telas sem criação e ids soltos são recusados', async () => {
   const schema = await get('/schema'); const prod = schema.screens.find((x) => x.id === 'produtos'); assert.equal(prod.create, true); assert.ok(prod.singular);
   const cfg = schema.screens.find((x) => x.type === 'settings'); assert.ok(cfg && !cfg.create, 'configuração não cria');

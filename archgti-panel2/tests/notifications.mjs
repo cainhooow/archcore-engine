@@ -41,5 +41,26 @@ await t('pedido criado avisa pedido, nunca pagamento; texto sem dados do cliente
   assert(mine.length >= 1, 'sem aviso'); assert(mine.every((x) => x.category !== 'pagamentos')); assert(!JSON.stringify(mine).includes('ulano'));
   wp(`wc_get_order(${id})->delete(true);`);
 });
+await t('campanha concluída/pausada e reclamação viram avisos sem dados de contato', async () => {
+  const n = Date.now();
+  wp(`do_action('agme_campaign_status', 987${n % 1000}, 'sending', 'x'); do_action('agme_campaign_status', 987${n % 1000}, 'done', 'Campanha QA ${n}'); do_action('agme_campaign_status', 987${n % 1000}, 'paused', 'Campanha QA ${n}'); do_action('agme_suppressed_email', 'quem@exemplo.com', 'complaint'); do_action('agme_suppressed_email', 'outro@exemplo.com', 'bounce'); do_action('action_scheduler_run_queue');`);
+  const items = (await list('?category=marketing')).items.filter((x) => x.title !== undefined);
+  const titles = items.map((x) => x.title);
+  assert(titles.includes('Campanha concluída') && titles.includes('Campanha pausada'), titles.join('|'));
+  assert(titles.includes('Reclamação de e-mail recebida'), titles.join('|'));
+  assert(!JSON.stringify(items).includes('exemplo.com'), 'e-mail vazou');
+  assert(!titles.includes('Enviando'), 'estado intermediário não avisa');
+});
+await t('retenção: tela salva de 7 a 365 dias, recusa fora da faixa e a limpeza respeita o prazo', async () => {
+  const r = await a.api('/settings/config-historico-avisos'); assert.equal(r.status, 200, JSON.stringify(r.data).slice(0, 200));
+  const set = (days) => a.api('/settings/config-historico-avisos', 'PUT', { revision: r.data.revision, values: { days } });
+  assert.equal((await set('3')).status, 422); assert.equal((await set('400')).status, 422);
+  const ok = await set('30'); assert.equal(ok.status, 200, JSON.stringify(ok.data).slice(0, 200)); assert.equal(wp('echo get_option("archpanel2_notify_retention");'), '30');
+  wp(`global $wpdb; $t=\\ArchGTi\\Panel2\\Notifications::table(); $wpdb->insert($t,['user_id'=>1,'event_key'=>'qa-old-${key}','category'=>'sistema','priority'=>1,'title'=>'velho','created_at'=>gmdate('Y-m-d H:i:s',time()-40*DAY_IN_SECONDS)]); $wpdb->insert($t,['user_id'=>1,'event_key'=>'qa-new-${key}','category'=>'sistema','priority'=>1,'title'=>'novo','created_at'=>gmdate('Y-m-d H:i:s',time()-5*DAY_IN_SECONDS)]); \\ArchGTi\\Panel2\\Notifications::purge();`);
+  const left = wp(`global $wpdb; echo $wpdb->get_var("SELECT GROUP_CONCAT(event_key) FROM ".\\ArchGTi\\Panel2\\Notifications::table()." WHERE event_key LIKE 'qa-%${key}'");`);
+  assert(left.includes('qa-new-') && !left.includes('qa-old-'), left);
+  const back = await a.api('/settings/config-historico-avisos'); await a.api('/settings/config-historico-avisos', 'PUT', { revision: back.data.revision, values: { days: '90' } });
+  wp(`global $wpdb; $wpdb->query("DELETE FROM ".\\ArchGTi\\Panel2\\Notifications::table()." WHERE event_key LIKE 'qa-%${key}'");`);
+});
 await t('sem sessão não há avisos', async () => { assert.equal((await new Client().api('/notifications')).status, 401); });
 process.exit(fails ? 1 : 0);

@@ -278,10 +278,19 @@ archpanel2_resource([
         $values = ['email' => $c->get_email(), 'first_name' => $c->get_first_name(), 'last_name' => $c->get_last_name(), 'billing_phone' => $c->get_billing_phone()];
         foreach (['address_1', 'address_2', 'city', 'state', 'postcode'] as $key) $values['billing_' . $key] = $c->{"get_billing_$key"}();
         $values['_title'] = trim($c->get_first_name() . ' ' . $c->get_last_name()) ?: $u->display_name;
+        // Quatro fatos separados (nunca um deduz o outro): papel no WordPress, relação comercial, pedidos e consentimento registrado. Somente leitura; papéis não são alterados aqui.
+        $rel = ap2_customer_relation($u); $names = wp_roles()->get_names();
+        $roles = implode(', ', array_map(static fn($r) => translate_user_role($names[$r] ?? $r), $u->roles)) ?: 'Sem papel';
+        $values['_panels'] = [['type' => 'stats', 'title' => 'Situação desta conta', 'items' => [
+            ['label' => 'Papel no WordPress', 'value' => $roles, 'note' => 'Define o acesso ao site; não indica compra nem consentimento.'],
+            ['label' => 'Relação comercial', 'value' => $rel['kind'], 'note' => 'Vem dos pedidos em andamento ou concluídos.'],
+            ['label' => 'Pedidos válidos', 'value' => $rel['orders']],
+            ['label' => 'Consentimento de marketing', 'value' => $rel['consent'], 'note' => 'Registro do cliente; nunca deduzido da compra.'],
+        ]]];
         if (current_user_can('edit_shop_orders')) {
             $orders = wc_get_orders(['type' => 'shop_order', 'customer_id' => $u->ID, 'limit' => 20, 'orderby' => 'date', 'order' => 'DESC']);
-            $values['_panels'] = [['type' => 'table', 'title' => 'Histórico de pedidos', 'columns' => ['Pedido', 'Data', 'Total', 'Situação'], 'empty' => 'Nenhum pedido.',
-                'rows' => array_map(static fn($o) => ['cells' => ['#' . $o->get_order_number(), ap2_date($o->get_date_created()), ap2_money($o->get_total()), wc_get_order_status_name($o->get_status())], 'to' => 'pedidos/' . $o->get_id()], $orders)]];
+            $values['_panels'][] = ['type' => 'table', 'title' => 'Histórico de pedidos', 'columns' => ['Pedido', 'Data', 'Total', 'Situação'], 'empty' => 'Nenhum pedido.',
+                'rows' => array_map(static fn($o) => ['cells' => ['#' . $o->get_order_number(), ap2_date($o->get_date_created()), ap2_money($o->get_total()), wc_get_order_status_name($o->get_status())], 'to' => 'pedidos/' . $o->get_id()], $orders)];
         }
         return $values;
     },

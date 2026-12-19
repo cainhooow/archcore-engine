@@ -204,7 +204,7 @@ final class Api {
         }
         if (isset($body['widgets'])) {
             // Ordem e visibilidade do dashboard; só os blocos conhecidos, cada um uma vez.
-            $known = ['agenda', 'kpis', 'grafico', 'atencao', 'avisos', 'favoritos', 'pedidos'];
+            $known = ['agenda', 'kpis', 'grafico', 'atencao', 'avisos', 'favoritos', 'pedidos', 'vendidos', 'google'];
             if (!is_array($body['widgets'])) return \archpanel2_error('Painel inválido.', 422);
             $clean['widgets'] = [];
             foreach ($body['widgets'] as $widget) {

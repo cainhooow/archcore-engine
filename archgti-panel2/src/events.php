@@ -91,6 +91,18 @@ add_action('deactivated_plugin', static function ($file): void {
     N::emit('plugin-off:' . md5($file) . ':' . wp_date('YmdH'), ['category' => 'sistema', 'priority' => 2, 'title' => 'Plugin desativado', 'body' => dirname($file)]);
 });
 
+// Campanhas: só estados que pedem atenção ou fecham o trabalho. Nome da campanha é interno; nenhum contato ou e-mail entra no texto.
+add_action('agme_campaign_status', static function ($id, $status, $name): void {
+    $map = ['done' => ['Campanha concluída', 1], 'paused' => ['Campanha pausada', 3], 'cancelled' => ['Campanha cancelada', 2]];
+    if (!isset($map[$status])) return;
+    N::emit('campanha:' . (int) $id . ':' . $status, ['category' => 'marketing', 'priority' => $map[$status][1], 'title' => $map[$status][0],
+        'body' => mb_substr(wp_strip_all_tags((string) $name), 0, 120), 'link' => 'campanhas/' . (int) $id]);
+}, 20, 3);
+// Reclamação de spam derruba a reputação de envio: avisa sem dizer quem reclamou.
+add_action('agme_suppressed_email', static function ($email, $reason): void {
+    if ($reason === 'complaint') N::emit('reclamacao:' . wp_date('YmdH'), ['category' => 'marketing', 'priority' => 3, 'title' => 'Reclamação de e-mail recebida', 'body' => 'Um contato marcou uma mensagem como spam e foi retirado dos envios.', 'link' => 'entregas']);
+}, 20, 2);
+
 /* Resumo e limpeza diários; o agendamento é garantido quando alguém abre os avisos no painel. */
 add_action('archpanel2_daily', static function (): void {
     N::purge();
