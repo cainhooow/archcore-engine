@@ -70,7 +70,7 @@ final class Pickup {
         $e = [];
         foreach (preg_split('/\R/', trim($text)) as $n => $line) {
             $line = trim($line); if ($line === '') continue;
-            if (!preg_match('/^(\d{4}-\d{2}-\d{2})\s+(fechado|feriado|especial)\s*(.*)$/iu', $line, $m) || !strtotime($m[1])) return new \WP_Error('e', 'Linha ' . ($n + 1) . ': use "AAAA-MM-DD fechado|feriado|especial [horários] [nota]".');
+            if (!preg_match('/^(\d{4}-\d{2}-\d{2})\s+(fechado|feriado|especial)\s*(.*)$/iu', $line, $m) || !checkdate((int) substr($m[1], 5, 2), (int) substr($m[1], 8, 2), (int) substr($m[1], 0, 4))) return new \WP_Error('e', 'Linha ' . ($n + 1) . ': use "AAAA-MM-DD fechado|feriado|especial [horários] [nota]".');
             $type = mb_strtolower($m[2]); $rest = trim($m[3]); $iv = []; $note = $rest;
             if (preg_match('/^((?:\d{2}:\d{2}-\d{2}:\d{2},?)+)\s*(.*)$/', $rest, $mm)) { $iv = self::intervals($mm[1]); $note = $mm[2]; if (is_wp_error($iv)) return new \WP_Error('e', 'Linha ' . ($n + 1) . ': ' . $iv->get_error_message()); }
             if ($type === 'especial' && !$iv) return new \WP_Error('e', 'Linha ' . ($n + 1) . ': dia especial precisa de horários.');
@@ -103,13 +103,16 @@ final class Pickup {
         }
         return $out;
     }
+    /** Reserva viva: confirmada (sem prazo) ou provisória ainda dentro do prazo. */
+    private const LIVE = '(expires_at IS NULL OR expires_at > %s)';
+    private static function nowUtc(): string { return gmdate('Y-m-d H:i:s'); }
     public static function used(string $date, string $slot): int {
-        global $wpdb; return (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM ' . self::table() . ' WHERE day=%s AND slot=%s', $date, $slot));
+        global $wpdb; return (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM ' . self::table() . ' WHERE day=%s AND slot=%s AND ' . self::LIVE, $date, $slot, self::nowUtc()));
     }
     /** Reservas por dia e faixa numa única consulta agrupada (relatórios; a reserva em si continua usando used()). @return array<string,int> "dia|faixa" => total */
     public static function usedMap(string $from, string $to): array {
         global $wpdb; $out = [];
-        foreach ((array) $wpdb->get_results($wpdb->prepare('SELECT day, slot, COUNT(*) n FROM ' . self::table() . ' WHERE day BETWEEN %s AND %s GROUP BY day, slot', $from, $to), ARRAY_A) as $r) $out[$r['day'] . '|' . $r['slot']] = (int) $r['n'];
+        foreach ((array) $wpdb->get_results($wpdb->prepare('SELECT day, slot, COUNT(*) n FROM ' . self::table() . ' WHERE day BETWEEN %s AND %s AND ' . self::LIVE . ' GROUP BY day, slot', $from, $to, self::nowUtc()), ARRAY_A) as $r) $out[$r['day'] . '|' . $r['slot']] = (int) $r['n'];
         return $out;
     }
     /** Vagas abertas nos próximos dias, respeitando antecedência mínima e capacidade. Vazio se o operador não configurou nada. */
@@ -129,38 +132,80 @@ final class Pickup {
         return self::used($date, $slot) - ($ignoreOrder && self::held($ignoreOrder, $date, $slot) ? 1 : 0) < $cap;
     }
     public static function held(int $order, string $date, string $slot): bool {
-        global $wpdb; return (bool) $wpdb->get_var($wpdb->prepare('SELECT 1 FROM ' . self::table() . ' WHERE order_id=%d AND day=%s AND slot=%s', $order, $date, $slot));
+        global $wpdb; return (bool) $wpdb->get_var($wpdb->prepare('SELECT 1 FROM ' . self::table() . ' WHERE order_id=%d AND day=%s AND slot=%s AND ' . self::LIVE, $order, $date, $slot, self::nowUtc()));
     }
 
     public static function install(): void {
-        if (get_option('ap2_pick_db') === '1') return;
+        if (get_option('ap2_pick_db') === '2') return;
         global $wpdb; require_once ABSPATH . 'wp-admin/includes/upgrade.php';
-        dbDelta('CREATE TABLE ' . self::table() . " (order_id BIGINT UNSIGNED NOT NULL, day DATE NOT NULL, slot CHAR(5) NOT NULL, created_at DATETIME NOT NULL, PRIMARY KEY (order_id), KEY day_slot (day, slot)) " . $wpdb->get_charset_collate() . ';');
-        update_option('ap2_pick_db', '1', false);
+        dbDelta('CREATE TABLE ' . self::table() . " (order_id BIGINT UNSIGNED NOT NULL, day DATE NOT NULL, slot CHAR(5) NOT NULL, created_at DATETIME NOT NULL, expires_at DATETIME DEFAULT NULL, PRIMARY KEY (order_id), KEY day_slot (day, slot)) " . $wpdb->get_charset_collate() . ';');
+        if ($wpdb->get_var('SHOW COLUMNS FROM ' . self::table() . " LIKE 'expires_at'")) update_option('ap2_pick_db', '2', false); // só marca migrado se a coluna existir
     }
-    /** Toma ou move a vaga do pedido sob trava por dia; confere a capacidade dentro da trava. true | WP_Error */
-    public static function reserve(int $order, string $date, string $slot): bool|\WP_Error {
+    /**
+     * MUNDO-235 · elegibilidade financeira: processing/completed/on-hold (pagamento na retirada ou em análise) seguram a vaga sem prazo;
+     * pending/failed (nova tentativa em andamento) só provisoriamente; cancelled/refunded/trash não seguram.
+     */
+    public static function ttl(string $status): ?int {
+        if (in_array($status, ['processing', 'completed', 'on-hold'], true)) return null;
+        $hold = (int) get_option('woocommerce_hold_stock_minutes', 60);
+        return (int) apply_filters('archpanel2/pickup_hold_seconds', ($status === 'failed' ? 15 : max(15, $hold ?: 60)) * 60, $status);
+    }
+    /** Toma ou move a vaga do pedido sob trava por dia; confere a capacidade dentro da trava. $ttl null = confirmada. true | WP_Error */
+    public static function reserve(int $order, string $date, string $slot, ?int $ttl = null): bool|\WP_Error {
         global $wpdb; self::install(); $lock = 'ap2pick_' . $date;
         if (!(int) $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 5)', $lock))) return new \WP_Error('lock', 'Agenda ocupada, tente novamente.');
         try {
             $cap = self::capacity($date);
             if ($cap < 1 || !in_array($slot, self::slotsOf($date), true)) return new \WP_Error('slot', 'Horário indisponível.');
             if (!self::held($order, $date, $slot) && self::used($date, $slot) >= $cap) return new \WP_Error('full', 'Este horário acabou de ser preenchido.');
-            $wpdb->replace(self::table(), ['order_id' => $order, 'day' => $date, 'slot' => $slot, 'created_at' => current_time('mysql', true)]);
-            return true;
+            $ok = $wpdb->replace(self::table(), ['order_id' => $order, 'day' => $date, 'slot' => $slot, 'created_at' => self::nowUtc(), 'expires_at' => $ttl === null ? null : gmdate('Y-m-d H:i:s', time() + $ttl)]);
+            return $ok === false ? new \WP_Error('store', 'Não foi possível gravar o horário. Tente novamente.') : true;
         } finally { $wpdb->query($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $lock)); }
     }
     public static function release(int $order): void { global $wpdb; self::install(); $wpdb->delete(self::table(), ['order_id' => $order]); }
-    public static function booking(\WC_Order $o): ?array { $p = $o->get_meta(self::META, true, 'edit'); return is_array($p) && !empty($p['day']) ? $p : null; }
+    /** Agendamento vigente. Um agendamento liberado (pagamento recusado/cancelado) fica no histórico, mas não conta. */
+    public static function booking(\WC_Order $o): ?array { $p = self::raw($o); return $p && empty($p['released']) ? $p : null; }
+    private static function raw(\WC_Order $o): ?array { $p = $o->get_meta(self::META, true, 'edit'); return is_array($p) && !empty($p['day']) ? $p : null; }
+    /** Libera vaga e invalida o agendamento (idempotente; chamadas repetidas de webhook não acumulam nada). */
+    public static function invalidate(int $orderId, string $reason): void {
+        self::release($orderId);
+        $o = wc_get_order($orderId); if (!$o || !($b = self::raw($o)) || !empty($b['released'])) return;
+        if (in_array(Tracking::current(Tracking::events($o))['type'] ?? '', ['picked_up'], true)) return; // reembolso depois da retirada não apaga o histórico
+        $o->update_meta_data(self::META, ['released' => $reason, 'releases' => (int) ($b['releases'] ?? 0) + 1] + $b); $o->save_meta_data();
+    }
+    /** Pagamento aprovado (inclusive tardio) ou na retirada: confirma a vaga; se ela já foi tomada, avisa a equipe sem vender além da capacidade. */
+    public static function confirm(int $orderId): void {
+        $o = wc_get_order($orderId); if (!$o || !($b = self::raw($o))) return;
+        if (in_array(Tracking::current(Tracking::events($o))['type'] ?? '', ['picked_up', 'pickup_no_show'], true)) return;
+        global $wpdb;
+        if (self::held($orderId, $b['day'], $b['slot'])) $wpdb->update(self::table(), ['expires_at' => null], ['order_id' => $orderId]); // já é dela: só perde o prazo, mesmo se a jornada mudou depois
+        else {
+            $r = self::reserve($orderId, $b['day'], $b['slot']);
+            if (is_wp_error($r)) { if (in_array($r->get_error_code(), ['full', 'slot'], true)) self::lost($o, $b); else $o->add_order_note('Horário de retirada não confirmado agora (' . $r->get_error_message() . '). Conferir a agenda.', 0, false); return; }
+        }
+        if (!empty($b['released'])) { unset($b['released']); $o->update_meta_data(self::META, $b); $o->save_meta_data(); self::scheduled($o, $b); }
+    }
+    private static function lost(\WC_Order $o, array $b): void {
+        if (($b['released'] ?? '') === 'lost') return;
+        self::release($o->get_id());
+        $o->update_meta_data(self::META, ['released' => 'lost', 'releases' => (int) ($b['releases'] ?? 0) + 1] + $b); $o->save_meta_data();
+        $o->add_order_note('Horário de retirada não confirmado (vaga ocupada). Remarcar com o cliente.', 0, false);
+        if (function_exists('archpanel2_notify')) archpanel2_notify('pickup.slot_lost.' . $o->get_id(), ['category' => 'orders', 'title' => 'Retirada sem horário confirmado: pedido #' . $o->get_order_number(), 'priority' => 2]);
+    }
+    /** Evento de agendamento único por dia/faixa e por ciclo de liberação: nova tentativa de pagamento não duplica a linha do tempo. */
+    private static function scheduled(\WC_Order $o, array $b): void {
+        Tracking::add($o, 'pickup_scheduled', 'system', 0, wp_date('d/m/Y', self::ts($b['day'], '12:00')) . ' ' . $b['slot'], 'pick|' . $b['day'] . '|' . $b['slot'] . '|' . (int) ($b['releases'] ?? 0));
+    }
 
     /** Reagendamento explícito pela equipe: valida, move a vaga, grava histórico e evento. Sem e-mail ao cliente a menos que `notify`. */
     public static function move(\WC_Order $o, string $date, string $slot, int $actor, string $note = '', bool $notify = false): bool|\WP_Error {
         if (Tracking::mode($o) !== 'pickup') return \archpanel2_error('Só retiradas têm vaga de horário.', 409);
+        if (in_array($o->get_status(), ['failed', 'cancelled', 'refunded'], true)) return \archpanel2_error('O pagamento deste pedido não foi aprovado: não há vaga para reservar.', 409);
         if (in_array(Tracking::current(Tracking::events($o))['type'] ?? '', ['picked_up', 'cancelled'], true)) return \archpanel2_error('Esta retirada já foi encerrada.', 409);
-        $old = self::booking($o);
+        $old = self::booking($o); $prev = self::raw($o);
         if (!self::valid($date, $slot, null, $o->get_id())) return \archpanel2_error('Horário indisponível (fechado, sem capacidade ou dentro da antecedência mínima).', 422, ['slot' => 'Escolha outro horário.']);
-        $r = self::reserve($o->get_id(), $date, $slot); if (is_wp_error($r)) return \archpanel2_error($r->get_error_message(), 409);
-        $o->update_meta_data(self::META, ['day' => $date, 'slot' => $slot, 'at' => time()]); $o->save_meta_data();
+        $r = self::reserve($o->get_id(), $date, $slot, self::ttl($o->get_status())); if (is_wp_error($r)) return \archpanel2_error($r->get_error_message(), 409);
+        $o->update_meta_data(self::META, ['day' => $date, 'slot' => $slot, 'at' => time(), 'releases' => (int) ($prev['releases'] ?? 0)]); $o->save_meta_data();
         $txt = ($old ? 'De ' . wp_date('d/m/Y', \ArchGTi\Panel2\Pickup::ts($old['day'], "12:00")) . ' ' . $old['slot'] . ' para ' : 'Para ') . wp_date('d/m/Y', \ArchGTi\Panel2\Pickup::ts($date, "12:00")) . ' ' . $slot . ($note ? '. ' . $note : '');
         $o->add_order_note('Retirada reagendada: ' . $txt, 0, true);
         $e = Tracking::add($o, $old ? 'rescheduled' : 'pickup_scheduled', 'store', $actor, $txt, '', null, $notify);
@@ -182,7 +227,8 @@ final class Pickup {
         add_action('woocommerce_after_checkout_validation', [self::class, 'validate'], 10, 2);
         add_action('woocommerce_checkout_create_order', [self::class, 'snapshot'], 31, 2);
         add_action('woocommerce_checkout_order_processed', [self::class, 'take'], 31, 1);
-        foreach (['cancelled', 'failed', 'refunded'] as $s) add_action('woocommerce_order_status_' . $s, static fn($id) => self::release((int) $id));
+        foreach (['cancelled', 'failed', 'refunded'] as $s) add_action('woocommerce_order_status_' . $s, static fn($id) => self::invalidate((int) $id, $s));
+        foreach (['processing', 'on-hold', 'completed'] as $s) add_action('woocommerce_order_status_' . $s, static fn($id) => self::confirm((int) $id), 20);
         add_action('archpanel2/tracking_event', static function ($o, $ev) { if (($ev['type'] ?? '') === 'pickup_no_show' && $o instanceof \WC_Order) self::release($o->get_id()); }, 10, 2);
         // Pedido apagado ou na lixeira não pode segurar vaga (causa das reservas órfãs que escondiam faixas livres).
         foreach (['woocommerce_before_delete_order', 'woocommerce_before_trash_order'] as $h) add_action($h, static fn($id) => self::release((int) $id));
@@ -212,16 +258,14 @@ final class Pickup {
     public static function snapshot(\WC_Order $o, array $data): void {
         if (!self::on() || !self::configured() || Tracking::mode($o) !== 'pickup') return;
         [$d, $s] = array_pad(explode('|', (string) ($data['ag_pick_slot'] ?? ''), 2), 2, '');
-        if (self::valid($d, $s)) $o->update_meta_data(self::META, ['day' => $d, 'slot' => $s, 'at' => time()]);
+        if (self::valid($d, $s, null, $o->get_id())) $o->update_meta_data(self::META, ['day' => $d, 'slot' => $s, 'at' => time(), 'releases' => (int) (self::raw($o)['releases'] ?? 0)]);
     }
     public static function take($orderId): void {
-        $o = wc_get_order($orderId); if (!$o || !($b = self::booking($o))) return;
-        $r = self::reserve((int) $orderId, $b['day'], $b['slot']);
-        if (is_wp_error($r)) { // corrida: outra compra pegou a última vaga entre a validação e a gravação
-            $o->delete_meta_data(self::META); $o->save();
-            $o->add_order_note('Horário de retirada não confirmado (vaga ocupada ao finalizar). Remarcar com o cliente.', 0, false);
-            if (function_exists('archpanel2_notify')) archpanel2_notify('pickup.slot_lost.' . $orderId, ['category' => 'orders', 'title' => 'Retirada sem horário confirmado: pedido #' . $o->get_order_number(), 'priority' => 2]);
-        } else Tracking::add($o, 'pickup_scheduled', 'system', 0, wp_date('d/m/Y', \ArchGTi\Panel2\Pickup::ts($b['day'], "12:00")) . ' ' . $b['slot']);
+        $o = wc_get_order($orderId); if (!$o || !($b = self::raw($o))) return;
+        $r = self::reserve((int) $orderId, $b['day'], $b['slot'], self::ttl($o->get_status()));
+        if (is_wp_error($r)) { self::lost($o, $b); return; } // corrida: outra compra pegou a última vaga entre a validação e a gravação
+        if (!empty($b['released'])) { unset($b['released']); $o->update_meta_data(self::META, $b); $o->save_meta_data(); }
+        self::scheduled($o, $b);
     }
     public static function script(): void {
         if (!self::on() || !function_exists('is_checkout') || !is_checkout() || is_order_received_page()) return;

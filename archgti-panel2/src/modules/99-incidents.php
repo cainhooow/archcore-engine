@@ -6,7 +6,7 @@ use ArchGTi\Panel2\Tracking;
 use ArchGTi\Panel2\Modules;
 
 function ap2_inc_orders(): array {
-    $ids = wc_get_orders(['type' => 'shop_order', 'limit' => 400, 'orderby' => 'date', 'order' => 'DESC', 'return' => 'ids', 'meta_key' => Incidents::META, 'meta_compare' => 'EXISTS']);
+    $ids = \ArchGTi\Panel2\OrderSet::withMeta(Incidents::META);
     $out = []; foreach ($ids as $id) { $o = wc_get_order($id); if ($o instanceof WC_Order) $out[] = $o; }
     return $out;
 }

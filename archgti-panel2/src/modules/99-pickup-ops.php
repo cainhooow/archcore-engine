@@ -11,7 +11,7 @@ function ap2_pk_stage(WC_Order $o): string {
     return match (Tracking::current(Tracking::events($o))['type'] ?? 'received') { 'pickup_ready' => 'ready', 'picked_up' => 'done', 'pickup_no_show' => 'noshow', default => 'scheduled' };
 }
 function ap2_pk_orders(): array {
-    $ids = wc_get_orders(['type' => 'shop_order', 'limit' => 400, 'orderby' => 'date', 'order' => 'DESC', 'return' => 'ids', 'status' => ['processing', 'on-hold', 'completed'], 'date_created' => '>' . (time() - 45 * DAY_IN_SECONDS)]);
+    $ids = \ArchGTi\Panel2\OrderSet::operational([Pickup::META], 45);
     $out = [];
     foreach ($ids as $id) { $o = wc_get_order($id); if ($o instanceof WC_Order && Tracking::mode($o) === 'pickup' && !in_array(Tracking::current(Tracking::events($o))['type'] ?? '', ['cancelled'], true)) $out[] = $o; }
     return $out;

@@ -9,7 +9,7 @@ const AP2_DELIV_DATE = '_ag_deliv_date';
 
 /** Pedidos de entrega própria ativos (modalidade pelo método persistido; nunca por rótulo). Janela de 45 dias, no máximo 400 pedidos. */
 function ap2_deliv_orders(): array {
-    $ids = wc_get_orders(['type' => 'shop_order', 'limit' => 400, 'orderby' => 'date', 'order' => 'DESC', 'return' => 'ids', 'status' => ['processing', 'on-hold', 'completed'], 'date_created' => '>' . (time() - 45 * DAY_IN_SECONDS)]);
+    $ids = \ArchGTi\Panel2\OrderSet::operational([AP2_DELIV_DATE], 45);
     $out = [];
     foreach ($ids as $id) { $o = wc_get_order($id); if ($o instanceof WC_Order && Tracking::mode($o) === 'own') $out[] = $o; }
     return $out;

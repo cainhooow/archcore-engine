@@ -237,7 +237,10 @@ final class Tracking {
     public static function view(\WC_Order $o, bool $verified): array {
         $events = self::events($o);
         $cur = self::current($events);
-        $out = ['code' => self::code($o), 'mode' => self::MODES[self::mode($o)], 'status' => $cur ? self::TYPES[$cur['type']][0] : 'Recebido', 'verified' => $verified,
+        $status = $cur ? self::TYPES[$cur['type']][0] : 'Recebido';
+        // MUNDO-235: sem pagamento elegível o histórico é preservado, mas o estado atual não promete retirada nem entrega.
+        if (!in_array($cur['type'] ?? '', ['delivered', 'picked_up'], true)) $status = ['pending' => 'Aguardando pagamento', 'failed' => 'Pagamento não aprovado', 'cancelled' => 'Cancelado', 'refunded' => 'Reembolsado'][$o->get_status()] ?? $status;
+        $out = ['code' => self::code($o), 'mode' => self::MODES[self::mode($o)], 'status' => $status, 'verified' => $verified,
             'events' => array_map(static fn($e) => ['label' => self::TYPES[$e['type']][0], 'at' => gmdate('c', $e['ts']), 'note' => $e['note']], array_reverse($events))];
         if ($verified) $out['destination'] = array_filter(['recipient' => $o->get_shipping_first_name() ?: $o->get_billing_first_name(), 'neighborhood' => $o->get_shipping_address_2() ?: '', 'city' => $o->get_shipping_city() ?: $o->get_billing_city(), 'state' => $o->get_shipping_state() ?: $o->get_billing_state()]);
         return $out;

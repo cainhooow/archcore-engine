@@ -51,7 +51,7 @@ await t('corrida: a segunda reserva da última vaga é recusada e vira aviso, nu
   const r = P(`$r=ArchGTi\\Panel2\\Pickup::reserve(${x},"${M}","09:00"); echo is_wp_error($r)?$r->get_error_code():"ok";`); assert.equal(r, 'full');
   assert.equal(P(`echo ArchGTi\\Panel2\\Pickup::used("${M}","09:00");`), '1');
   const y = mk('local_pickup'); P(`$o=wc_get_order(${y}); $o->update_meta_data("_ag_pick",["day"=>"${M}","slot"=>"09:00"]); $o->save(); ArchGTi\\Panel2\\Pickup::take(${y}); echo 1;`);
-  assert.equal(P(`echo wc_get_order(${y})->get_meta("_ag_pick")?"kept":"dropped";`), 'dropped'); assert.equal(P(`echo ArchGTi\\Panel2\\Pickup::used("${M}","09:00");`), '1');
+  assert.equal(P(`echo ArchGTi\\Panel2\\Pickup::booking(wc_get_order(${y}))?"kept":"dropped";`), 'dropped'); assert.equal(P(`echo ArchGTi\\Panel2\\Pickup::used("${M}","09:00");`), '1');
 });
 await t('cancelar libera a vaga', async () => {
   const x = mk('local_pickup'); P(`ArchGTi\\Panel2\\Pickup::reserve(${x},"${M}","10:00"); echo 1;`); assert.equal(P(`echo ArchGTi\\Panel2\\Pickup::used("${M}","10:00");`), '1');

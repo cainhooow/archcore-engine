@@ -75,9 +75,8 @@ final class Incidents {
     /** Independe das funções dos módulos do painel: roda também na vitrine (Minha Conta). */
     private static function locked(\WC_Order $o): bool { return in_array(Tracking::current(Tracking::events($o))['type'] ?? '', ['delivered', 'cancelled', 'out_for_delivery'], true); }
     public static function dayUsed(string $day, int $ignore = 0): int {
-        // O filtro por meta do wc_get_orders é ignorado no armazenamento CPT: busca por janela e confere o valor aqui, igual nos dois armazenamentos.
-        $ids = wc_get_orders(['type' => 'shop_order', 'limit' => 500, 'return' => 'ids', 'status' => ['processing', 'on-hold', 'completed'], 'date_created' => '>' . (time() - 60 * DAY_IN_SECONDS)]);
-        $n = 0; foreach ($ids as $id) { if ($id === $ignore) continue; $x = wc_get_order($id); if ($x && (string) $x->get_meta(self::DATE, true, 'edit') === $day && Tracking::mode($x) === 'own' && (Tracking::current(Tracking::events($x))['type'] ?? '') !== 'cancelled') $n++; }
+        $ids = OrderSet::withMeta(self::DATE, $day);
+        $n = 0; foreach ($ids as $id) { if ($id === $ignore) continue; $x = wc_get_order($id); if ($x instanceof \WC_Order && in_array($x->get_status(), ['processing', 'on-hold', 'completed'], true) && (string) $x->get_meta(self::DATE, true, 'edit') === $day && Tracking::mode($x) === 'own' && (Tracking::current(Tracking::events($x))['type'] ?? '') !== 'cancelled') $n++; }
         return $n;
     }
     public static function daysOpen(int $ignore = 0, ?int $now = null): array {

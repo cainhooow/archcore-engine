@@ -5,7 +5,7 @@ use ArchGTi\Panel2\Returns;
 use ArchGTi\Panel2\Modules;
 
 function ap2_ret_orders(): array {
-    $ids = wc_get_orders(['type' => 'shop_order', 'limit' => 400, 'orderby' => 'date', 'order' => 'DESC', 'return' => 'ids', 'meta_key' => Returns::META, 'meta_compare' => 'EXISTS']);
+    $ids = \ArchGTi\Panel2\OrderSet::withMeta(Returns::META);
     $out = []; foreach ($ids as $id) { $o = wc_get_order($id); if ($o instanceof WC_Order && Returns::all($o)) $out[] = $o; } return $out;
 }
 function ap2_ret_split(string $id): array|WP_Error {

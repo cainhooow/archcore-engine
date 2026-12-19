@@ -99,7 +99,7 @@ function ap2_log_capacity(): array {
     $pc = (int) get_option(\ArchGTi\Panel2\Pickup::OPT_CAP, 0); $dc = (int) get_option(\ArchGTi\Panel2\Incidents::OPT_DCAP, 0); $out = [];
     if ($pc > 0) { $tot = 0; $used = 0; $av = \ArchGTi\Panel2\Pickup::available(); $um = $av ? \ArchGTi\Panel2\Pickup::usedMap((string) array_key_first($av), (string) array_key_last($av)) : []; foreach ($av as $d => $sl) { $cd = \ArchGTi\Panel2\Pickup::capacity($d); foreach ($sl as $x) { $tot += $cd; $used += $um[$d . '|' . $x] ?? 0; } } $out[] = ['Retirada (faixas livres nos próximos dias)', $tot ? round($used * 100 / $tot) . '% ocupada (' . $used . '/' . $tot . ')' : 'sem faixas abertas']; }
     else $out[] = ['Retirada', 'indisponível: capacidade por faixa não informada'];
-    if ($dc > 0) { $u = 0; for ($i = 0; $i <= 7; $i++) $u += \ArchGTi\Panel2\Incidents::dayUsed(wp_date('Y-m-d', time() + $i * DAY_IN_SECONDS)); $out[] = ['Entrega da loja (próximos 7 dias)', $u . ' entrega(s) para ' . (8 * $dc) . ' vaga(s)']; }
+    if ($dc > 0) { $u = 0; $span = 7; $today = new DateTimeImmutable('today', wp_timezone()); for ($i = 0; $i < $span; $i++) $u += \ArchGTi\Panel2\Incidents::dayUsed($today->modify("+$i day")->format('Y-m-d')); $out[] = ['Entrega da loja (próximos 7 dias)', $u . ' entrega(s) para ' . ($span * $dc) . ' vaga(s)']; }
     else $out[] = ['Entrega da loja', 'indisponível: capacidade diária não informada'];
     return $out;
 }

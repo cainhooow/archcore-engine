@@ -7,7 +7,13 @@ use ArchGTi\Panel2\Modules;
 use ArchGTi\Panel2\DeliveryPrefs;
 
 /** Tela "ponto": dia a dia com entrada, pausa e saída; folgas e horários especiais por data. Grava no formato canônico lido por Pickup. */
-function ap2_hours_times(): array { $o = ['' => '—']; for ($m = 5 * 60; $m <= 23 * 60 + 30; $m += 30) $o[sprintf('%02d:%02d', intdiv($m, 60), $m % 60)] = sprintf('%02d:%02d', intdiv($m, 60), $m % 60); return $o; }
+function ap2_hours_times(): array {
+    $all = []; for ($m = 5 * 60; $m <= 23 * 60 + 30; $m += 30) $all[] = sprintf('%02d:%02d', intdiv($m, 60), $m % 60);
+    // Horários já gravados fora da grade de 30 min continuam selecionáveis (senão salvar os perderia).
+    preg_match_all('/\b(?:[01]\d|2[0-3]):[0-5]\d\b/', get_option(Pickup::OPT_WEEK, '') . ' ' . get_option(Pickup::OPT_EXC, ''), $m);
+    $all = array_unique(array_merge($all, $m[0])); sort($all);
+    return ['' => '—'] + array_combine($all, $all);
+}
 const AP2_DAYS = ['seg' => 'Segunda-feira', 'ter' => 'Terça-feira', 'qua' => 'Quarta-feira', 'qui' => 'Quinta-feira', 'sex' => 'Sexta-feira', 'sab' => 'Sábado', 'dom' => 'Domingo'];
 archpanel2_settings(['id' => 'config-horarios', 'label' => 'Horários e capacidade da loja', 'module' => 'Entrega', 'icon' => 'clock', 'order' => 44, 'cap' => 'manage_woocommerce',
     'help' => 'Cadastre como num ponto: um dia por linha, com entrada, pausa (opcional) e saída. Dia sem linha = fechado. Folgas e horários especiais valem sobre a jornada. Nada é assumido: sem horários, não há vagas de retirada.',
@@ -22,12 +28,20 @@ archpanel2_settings(['id' => 'config-horarios', 'label' => 'Horários e capacida
                 ['key' => 'open', 'label' => 'Entrada', 'type' => 'select', 'options' => $t, 'showIf' => ['on' => [true]]],
                 ['key' => 'break_start', 'label' => 'Saída para pausa', 'type' => 'select', 'options' => $t, 'showIf' => ['on' => [true]]],
                 ['key' => 'break_end', 'label' => 'Volta da pausa', 'type' => 'select', 'options' => $t, 'showIf' => ['on' => [true]]],
-                ['key' => 'close', 'label' => 'Saída', 'type' => 'select', 'options' => $t, 'showIf' => ['on' => [true]]]]],
+                ['key' => 'break2_start', 'label' => 'Segunda pausa: saída', 'type' => 'select', 'options' => $t, 'showIf' => ['on' => [true]]],
+                ['key' => 'break2_end', 'label' => 'Segunda pausa: volta', 'type' => 'select', 'options' => $t, 'showIf' => ['on' => [true]]],
+                ['key' => 'close', 'label' => 'Saída', 'type' => 'select', 'options' => $t, 'showIf' => ['on' => [true]]],
+                ['key' => 'extra', 'label' => 'Outros períodos (raro)', 'type' => 'text', 'max' => 120, 'showIf' => ['on' => [true]]]]],
             ['key' => 'exceptions', 'label' => 'Folgas, feriados e horários especiais', 'type' => 'repeater', 'help' => 'Uma linha por data. “Fechado” cobre feriados e folgas.', 'fields' => [
                 ['key' => 'date', 'label' => 'Data', 'type' => 'date', 'required' => true],
                 ['key' => 'kind', 'label' => 'O que acontece', 'type' => 'select', 'required' => true, 'options' => archpanel2_options(['closed' => 'Fechado', 'special' => 'Horário especial'])],
                 ['key' => 'open', 'label' => 'Entrada', 'type' => 'select', 'options' => $t, 'showIf' => ['kind' => ['special']]],
+                ['key' => 'break_start', 'label' => 'Saída para pausa', 'type' => 'select', 'options' => $t, 'showIf' => ['kind' => ['special']]],
+                ['key' => 'break_end', 'label' => 'Volta da pausa', 'type' => 'select', 'options' => $t, 'showIf' => ['kind' => ['special']]],
+                ['key' => 'break2_start', 'label' => 'Segunda pausa: saída', 'type' => 'select', 'options' => $t, 'showIf' => ['kind' => ['special']]],
+                ['key' => 'break2_end', 'label' => 'Segunda pausa: volta', 'type' => 'select', 'options' => $t, 'showIf' => ['kind' => ['special']]],
                 ['key' => 'close', 'label' => 'Saída', 'type' => 'select', 'options' => $t, 'showIf' => ['kind' => ['special']]],
+                ['key' => 'extra', 'label' => 'Outros períodos (raro)', 'type' => 'text', 'max' => 120, 'showIf' => ['kind' => ['special']]],
                 ['key' => 'capacity', 'label' => 'Vagas por faixa neste dia (opcional)', 'type' => 'integer', 'min' => 0, 'showIf' => ['kind' => ['special']]],
                 ['key' => 'note', 'label' => 'Observação', 'type' => 'text', 'max' => 60]]],
             ['key' => 'slot', 'label' => 'Duração de cada faixa de retirada', 'type' => 'select', 'options' => archpanel2_options(['30' => '30 minutos', '60' => '1 hora', '90' => '1h30', '120' => '2 horas'])],
@@ -39,13 +53,13 @@ archpanel2_settings(['id' => 'config-horarios', 'label' => 'Horários e capacida
     'load' => static function (): array {
         $w = Pickup::parseWeekly((string) get_option(Pickup::OPT_WEEK, '')); $w = is_wp_error($w) ? [] : $w; $order = ['seg' => 1, 'ter' => 2, 'qua' => 3, 'qui' => 4, 'sex' => 5, 'sab' => 6, 'dom' => 0]; $days = [];
         foreach ($order as $k => $n) {
-            if (!empty($w[$n])) { $iv = $w[$n]; $days[] = ['day' => $k, 'on' => true, 'open' => $iv[0][0], 'break_start' => count($iv) > 1 ? $iv[0][1] : '', 'break_end' => count($iv) > 1 ? $iv[1][0] : '', 'close' => end($iv)[1]]; }
-            else $days[] = ['day' => $k, 'on' => false, 'open' => '', 'break_start' => '', 'break_end' => '', 'close' => ''];
+            if (!empty($w[$n])) $days[] = ['day' => $k, 'on' => true] + ap2_hours_form($w[$n]);
+            else $days[] = ['day' => $k, 'on' => false] + ap2_hours_form([]);
         }
         $e = Pickup::parseExceptions((string) get_option(Pickup::OPT_EXC, '')); $e = is_wp_error($e) ? [] : $e; $cap = [];
         foreach (preg_split('/\R/', (string) get_option(Pickup::OPT_CAPD, '')) as $l) if (preg_match('/^(\d{4}-\d{2}-\d{2})\s+(\d+)$/', trim($l), $m)) $cap[$m[1]] = (int) $m[2];
         $ex = []; ksort($e);
-        foreach ($e as $d => $x) { $sp = $x['type'] === 'especial' && $x['iv']; $ex[] = ['date' => $d, 'kind' => $sp ? 'special' : 'closed', 'open' => $sp ? $x['iv'][0][0] : '', 'close' => $sp ? end($x['iv'])[1] : '', 'capacity' => isset($cap[$d]) ? $cap[$d] : '', 'note' => $x['note']]; }
+        foreach ($e as $d => $x) { $sp = $x['type'] !== 'fechado' && $x['iv']; $ex[] = ['date' => $d, 'kind' => $sp ? 'special' : 'closed', 'capacity' => isset($cap[$d]) ? $cap[$d] : '', 'note' => $x['note']] + ap2_hours_form($sp ? $x['iv'] : []); }
         return ['status' => Pickup::status()['text'], 'preview' => Pickup::preview(), 'days' => $days, 'exceptions' => $ex, 'slot' => (string) (int) get_option(Pickup::OPT_MIN, 60), 'cap' => (int) get_option(Pickup::OPT_CAP, 0), 'lead' => (string) (int) get_option(Pickup::OPT_LEAD, 2), 'ahead' => (string) (int) get_option(Pickup::OPT_AHEAD, 14)];
     },
     'save' => static function (array $d) {
@@ -55,24 +69,26 @@ archpanel2_settings(['id' => 'config-horarios', 'label' => 'Horários e capacida
             if (empty($r['on'])) continue; // dia desligado = fechado, nada é gravado
             if (!isset(AP2_DAYS[$day])) return archpanel2_error('Linha ' . $n . ': dia inválido.', 422, ['days' => 'Dia inválido.']);
             if (isset($seen[$day])) return archpanel2_error('O dia ' . AP2_DAYS[$day] . ' aparece duas vezes.', 422, ['days' => 'Dia repetido.']);
-            $seen[$day] = 1; [$o, $c, $bs, $be] = [$r['open'] ?? '', $r['close'] ?? '', $r['break_start'] ?? '', $r['break_end'] ?? ''];
-            if ($o === '' || $c === '' || $o >= $c) return archpanel2_error(AP2_DAYS[$day] . ': a saída deve ser depois da entrada.', 422, ['days' => 'Horário inválido.']);
-            if (($bs === '') !== ($be === '')) return archpanel2_error(AP2_DAYS[$day] . ': informe a saída e a volta da pausa.', 422, ['days' => 'Pausa incompleta.']);
-            if ($bs !== '' && !($o < $bs && $bs < $be && $be < $c)) return archpanel2_error(AP2_DAYS[$day] . ': a pausa deve ficar entre a entrada e a saída.', 422, ['days' => 'Pausa fora do expediente.']);
-            $week[] = $day . ' ' . ($bs !== '' ? "$o-$bs,$be-$c" : "$o-$c");
+            $seen[$day] = 1; $iv = ap2_hours_read($r);
+            if (is_wp_error($iv)) return archpanel2_error(AP2_DAYS[$day] . ': ' . $iv->get_error_message(), 422, ['days' => $iv->get_error_message()]);
+            $week[] = $day . ' ' . $iv;
         }
         $exc = []; $capd = []; $dates = [];
         foreach ((array) ($d['exceptions'] ?? []) as $i => $r) {
             $date = (string) ($r['date'] ?? ''); $n = $i + 1;
+            if ($date !== '' && !(preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $date, $p) && checkdate((int) $p[2], (int) $p[3], (int) $p[1]))) return archpanel2_error('Linha ' . $n . ': essa data não existe no calendário.', 422, ['exceptions' => 'Data inválida.']);
             if ($date === '' || isset($dates[$date])) return archpanel2_error('Linha ' . $n . ': ' . ($date === '' ? 'informe a data.' : 'data repetida.'), 422, ['exceptions' => 'Data inválida.']);
             $dates[$date] = 1; $note = trim(preg_replace('/\s+/', ' ', wp_strip_all_tags((string) ($r['note'] ?? ''))));
             if (($r['kind'] ?? '') === 'special') {
-                $o = $r['open'] ?? ''; $c = $r['close'] ?? '';
-                if ($o === '' || $c === '' || $o >= $c) return archpanel2_error('Linha ' . $n . ': informe entrada e saída do horário especial.', 422, ['exceptions' => 'Horário inválido.']);
-                $exc[] = "$date especial $o-$c" . ($note !== '' ? " $note" : '');
+                $iv = ap2_hours_read($r);
+                if (is_wp_error($iv)) return archpanel2_error('Linha ' . $n . ': ' . $iv->get_error_message(), 422, ['exceptions' => $iv->get_error_message()]);
+                $exc[] = "$date especial $iv" . ($note !== '' ? " $note" : '');
                 if (($r['capacity'] ?? '') !== '' && (int) $r['capacity'] >= 0) $capd[] = $date . ' ' . (int) $r['capacity'];
             } else $exc[] = "$date fechado" . ($note !== '' ? " $note" : '');
         }
+        // Vagas de datas sem exceção (gravadas por outra via) não somem ao salvar.
+        $old = Pickup::parseExceptions((string) get_option(Pickup::OPT_EXC, '')); $old = is_wp_error($old) ? [] : $old;
+        foreach (preg_split('/\R/', (string) get_option(Pickup::OPT_CAPD, '')) as $l) if (preg_match('/^(\d{4}-\d{2}-\d{2})\s+\d+$/', trim($l), $m) && !isset($old[$m[1]]) && !isset($dates[$m[1]])) $capd[] = trim($l);
         $wt = implode("\n", $week); $et = implode("\n", $exc);
         if (is_wp_error($x = Pickup::parseWeekly($wt))) return archpanel2_error($x->get_error_message(), 422, ['days' => $x->get_error_message()]);
         if (is_wp_error($x = Pickup::parseExceptions($et))) return archpanel2_error($x->get_error_message(), 422, ['exceptions' => $x->get_error_message()]);
@@ -86,10 +102,10 @@ archpanel2_settings(['id' => 'config-horarios', 'label' => 'Horários e capacida
 const AP2_AG_STAGES = ['pending' => 'Aguardando', 'done' => 'Concluída', 'incident' => 'Ocorrência', 'noshow' => 'Não compareceu'];
 function ap2_ag_events(): array {
     static $memo = null; if ($memo !== null) return $memo; // um cálculo por requisição (a lista e os filtros usam o mesmo)
-    $ids = wc_get_orders(['type' => 'shop_order', 'limit' => 400, 'orderby' => 'date', 'order' => 'DESC', 'return' => 'ids', 'status' => ['processing', 'on-hold', 'completed'], 'date_created' => '>' . (time() - 60 * DAY_IN_SECONDS)]);
+    $ids = \ArchGTi\Panel2\OrderSet::operational([Pickup::META, AP2_DELIV_DATE], 60);
     $out = [];
     foreach ($ids as $id) {
-        $o = wc_get_order($id); if (!$o instanceof WC_Order) continue; $mode = Tracking::mode($o); $n0 = count($out);
+        $o = wc_get_order($id); if (!$o instanceof WC_Order || !in_array($o->get_status(), ['processing', 'on-hold', 'completed'], true)) continue; $mode = Tracking::mode($o); $n0 = count($out);
         if ($mode === 'pickup') { // retirada sem horário não entra: só agenda (a fila é de entregas e retiradas sem data)
             $b = Pickup::booking($o); $t = Tracking::current(Tracking::events($o))['type'] ?? 'received';
             if ($t === 'cancelled') continue;
@@ -116,6 +132,28 @@ function ap2_ag_row(array $e): array {
     $o = $e['order'];
     return ['id' => $e['key'], 'day' => $e['day'] ? wp_date('d/m/Y (D)', \ArchGTi\Panel2\Pickup::ts($e['day'], "12:00")) : 'Sem data', 'time' => $e['time'] ?: '—', 'type' => $e['kind'] === 'pickup' ? 'Retirada' : 'Entrega da loja',
         'order' => '#' . $o->get_order_number(), 'who' => $e['who'], 'status' => (in_array($e['status'], ['done'], true) ? '✓ ' : '') . AP2_AG_STAGES[$e['status']] . ($e['kind'] === 'own' && !$e['confirmed'] && $e['status'] === 'pending' ? ' · preferência' : '')];
+}
+/** Intervalos → campos do formulário: expediente, até duas pausas e, se houver mais, os períodos extras. Nada é fundido. */
+function ap2_hours_form(array $iv): array {
+    $n = count($iv); $f = ['open' => $iv[0][0] ?? '', 'break_start' => '', 'break_end' => '', 'break2_start' => '', 'break2_end' => '', 'close' => '', 'extra' => ''];
+    if ($n > 1) { $f['break_start'] = $iv[0][1]; $f['break_end'] = $iv[1][0]; }
+    if ($n > 2) { $f['break2_start'] = $iv[1][1]; $f['break2_end'] = $iv[2][0]; }
+    if ($n) $f['close'] = $iv[min($n, 3) - 1][1];
+    if ($n > 3) $f['extra'] = implode(',', array_map(static fn($x) => $x[0] . '-' . $x[1], array_slice($iv, 3)));
+    return $f;
+}
+/** Campos do formulário → "09:00-11:00,12:00-14:00". */
+function ap2_hours_read(array $r): string|WP_Error {
+    [$o, $c, $bs, $be, $bs2, $be2] = array_map(static fn($k) => (string) ($r[$k] ?? ''), ['open', 'close', 'break_start', 'break_end', 'break2_start', 'break2_end']);
+    if ($o === '' || $c === '' || $o >= $c) return new WP_Error('h', 'a saída deve ser depois da entrada.');
+    if (($bs === '') !== ($be === '') || ($bs2 === '') !== ($be2 === '')) return new WP_Error('h', 'informe a saída e a volta da pausa.');
+    if ($bs2 !== '' && $bs === '') return new WP_Error('h', 'preencha a primeira pausa antes da segunda.');
+    $edges = array_merge([$o], $bs !== '' ? [$bs, $be] : [], $bs2 !== '' ? [$bs2, $be2] : [], [$c]);
+    for ($i = 1; $i < count($edges); $i++) if ($edges[$i - 1] >= $edges[$i]) return new WP_Error('h', 'as pausas devem ficar dentro do expediente, em ordem.');
+    $out = []; for ($i = 0; $i < count($edges); $i += 2) $out[] = $edges[$i] . '-' . $edges[$i + 1];
+    if (($extra = trim((string) ($r['extra'] ?? ''))) !== '') $out[] = $extra;
+    $all = implode(',', $out); $x = Pickup::intervals($all);
+    return is_wp_error($x) ? $x : $all;
 }
 archpanel2_resource(['id' => 'agenda', 'label' => 'Agenda', 'singular' => 'Compromisso', 'module' => 'Entrega', 'icon' => 'calendar', 'order' => 42,
     'caps' => ['list' => 'edit_shop_orders', 'update' => 'edit_shop_orders'],

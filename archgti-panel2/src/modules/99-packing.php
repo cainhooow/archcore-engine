@@ -7,7 +7,7 @@ use ArchGTi\Panel2\Modules;
 
 const AP2_PK2_STATES = ['pending' => 'A separar', 'divergence' => 'Divergência', 'packed' => 'Conferido', 'exception' => 'Liberado por exceção'];
 function ap2_packing_orders(): array {
-    $ids = wc_get_orders(['type' => 'shop_order', 'limit' => 300, 'orderby' => 'date', 'order' => 'ASC', 'return' => 'ids', 'status' => ['processing'], 'date_created' => '>' . (time() - 30 * DAY_IN_SECONDS)]);
+    $ids = array_reverse(\ArchGTi\Panel2\OrderSet::ids(['status' => ['processing']]));
     $out = [];
     foreach ($ids as $id) { $o = wc_get_order($id); if ($o instanceof WC_Order && !in_array(Tracking::current(Tracking::events($o))['type'] ?? '', ['delivered', 'picked_up', 'cancelled', 'pickup_no_show'], true)) $out[] = $o; }
     return $out;
