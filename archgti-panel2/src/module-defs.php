@@ -48,6 +48,8 @@ archpanel2_module(['id' => 'incidents', 'label' => 'Central de ocorrências e re
 archpanel2_module(['id' => 'checkout-abandonment', 'label' => 'Abandono e atrito do checkout', 'category' => 'Marketing', 'default' => false,
     'description' => 'Mede tentativas de checkout (tempo ativo, etapa, atrito observado) somente com consentimento de analytics. Não lê campos, endereços, documentos nem dados de cartão. Não envia mensagens.',
     'on_disable' => 'A coleta para na hora. Os registros existentes ficam até o prazo de retenção; nenhuma mensagem é enviada.']);
+archpanel2_module(['id' => 'commercial-risk', 'label' => 'Risco comercial no checkout (observação)', 'category' => 'Segurança', 'default' => true, 'depends' => [],
+    'description' => 'Registra sinais de tentativas de pagamento para revisão. Não bloqueia nada enquanto o bloqueio automático estiver desligado.']);
 archpanel2_module(['id' => 'returns', 'label' => 'Trocas, devoluções e ajuda pós-compra', 'category' => 'Logística', 'default' => false, 'depends' => [],
     'description' => 'O cliente pede troca, devolução ou ajuda por item em Minha Conta, com protocolo e anexos privados; a equipe faz a triagem no Pós-venda. Não estorna, não cobra, não gera etiqueta nem mexe no estoque: a parte financeira é sua decisão.',
     'on_disable' => 'Novos pedidos deixam de ser aceitos (o cliente vê o canal alternativo). Solicitações em andamento continuam sendo atendidas e visíveis ao cliente.']);

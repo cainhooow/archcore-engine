@@ -40,6 +40,7 @@ group() { # group <id> : executes the suites of that group sequentially (each in
        run notify-stock hpos bash -c 'node tests/notify-delivery.mjs && docker cp tests/shared-stock.php "$LAB_NAME-web:/tmp/s.php" && docker exec -u www-data "$LAB_NAME-web" php /tmp/s.php && docker cp tests/search-attribution.php "$LAB_NAME-web:/tmp/a.php" && docker exec -u www-data "$LAB_NAME-web" php /tmp/a.php | tee /tmp/$LAB_NAME-search.log && grep -q "^tudo ok" /tmp/$LAB_NAME-search.log' || rc=1
        run lifecycle hpos node tests/pickup-lifecycle.mjs || rc=1
        run lifecycle-cpt cpt node tests/pickup-lifecycle.mjs || rc=1
+       run risk hpos bash -c 'node tests/pickup-upgrade.mjs && docker cp tests/risk.php "$LAB_NAME-web:/tmp/risk.php" && docker exec -u www-data "$LAB_NAME-web" php /tmp/risk.php' || rc=1
        run rollback hpos bash -c 'node tests/rollback.mjs' || rc=1 ;;
   esac
   stage "END rc=$rc"; return $rc

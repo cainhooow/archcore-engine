@@ -1,0 +1,34 @@
+<?php
+// MUNDO-236: observação por padrão, sinais explicáveis, idempotência, restrição com prazo/desfazer, proxy confiável. php, dentro do laboratório.
+require '/var/www/html/wp-load.php';
+use ArchGTi\Panel2\Risk;
+$fails = 0; $t = static function (string $n, bool $ok) use (&$fails) { echo ($ok ? 'ok   ' : 'FAIL '), $n, "\n"; if (!$ok) $fails++; };
+global $wpdb; Risk::install(); $wpdb->query('DELETE FROM ' . Risk::events()); $wpdb->query('DELETE FROM ' . Risk::blocks()); delete_option(Risk::OPT);
+$o0 = get_option('archpanel2_modules', []); $o0['state']['commercial-risk'] = ['on' => true]; $o0['schema'] = 1; update_option('archpanel2_modules', $o0);
+$_SERVER['REMOTE_ADDR'] = '198.51.100.7'; $_SERVER['HTTP_CF_CONNECTING_IP'] = '203.0.113.9';
+$t('cabeçalho de proxy de origem não confiável é ignorado', Risk::clientIp() === '198.51.100.7');
+$_SERVER['REMOTE_ADDR'] = '104.16.1.1'; $t('Cloudflare confiável repassa o IP do cliente', Risk::clientIp() === '203.0.113.9');
+$t('CIDR IPv6', Risk::inCidr('2606:4700::1', '2606:4700::/32') && !Risk::inCidr('2607:4700::1', '2606:4700::/32'));
+unset($_SERVER['HTTP_CF_CONNECTING_IP']); $_SERVER['REMOTE_ADDR'] = '203.0.113.20';
+for ($i = 0; $i < 5; $i++) $r = Risk::attempt('a@example.invalid', 0, 100.0);
+$t('abaixo do limite não sinaliza', $r['flags'] === [] && $r['deny'] === null);
+$r = Risk::attempt('a@example.invalid', 0, 9984.25);
+$t('sinais explicáveis: velocidade e valor alto, sem bloquear', in_array('velocity_ip', $r['flags'], true) && in_array('velocity_person', $r['flags'], true) && in_array('high_value', $r['flags'], true) && $r['deny'] === null);
+$raw = wp_json_encode($wpdb->get_results('SELECT * FROM ' . Risk::events(), ARRAY_A)); $t('sem e-mail nem IP completo gravados', !str_contains($raw, 'example.invalid') && !str_contains($raw, '203.0.113.20'));
+$o = wc_create_order(); $o->set_billing_email('b@example.invalid'); $o->set_total(5000); $o->save(); $_SERVER['REMOTE_ADDR'] = '203.0.113.30';
+Risk::attempt('b@example.invalid', 0, 5000.0, $o->get_id()); Risk::outcome($o->get_id(), 'declined'); Risk::outcome($o->get_id(), 'declined');
+$t('webhook repetido conta uma recusa', (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM ' . Risk::events() . " WHERE order_id=%d AND kind='declined'", $o->get_id())) === 1);
+update_option(Risk::OPT, ['enforce' => true]);
+$r = Risk::attempt('a@example.invalid', 0, 10.0); $_SERVER['REMOTE_ADDR'] = '203.0.113.20'; $r = Risk::attempt('a@example.invalid', 0, 10.0);
+$t('bloqueio ligado barra com espera', $r['deny'] !== null);
+$n = 'x@example.invalid'; $_SERVER['REMOTE_ADDR'] = '203.0.113.40'; $t('outro cliente segue livre', Risk::attempt($n, 0, 10.0)['deny'] === null);
+delete_option(Risk::OPT);
+$k = Risk::key($n); $t('restrição exige motivo', is_wp_error(Risk::restrict($k, 60, '', 1)));
+Risk::restrict($k, 60, 'teste', 1); $t('restrição manual vale mesmo em observação', Risk::attempt($n, 0, 10.0)['deny'] !== null);
+$t('restrição expira', Risk::restricted([$k], time() + 3601) === null);
+Risk::lift($k, 1); $t('e pode ser retirada', Risk::attempt($n, 0, 10.0)['deny'] === null);
+$wpdb->query($wpdb->prepare('UPDATE ' . Risk::events() . ' SET ts=%d', time() - 200 * DAY_IN_SECONDS)); Risk::purge(); $t('retenção apaga o antigo', (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . Risk::events()) === 0);
+wp_set_current_user(1); ArchGTi\Panel2\Registry::load(); $def = ArchGTi\Panel2\Registry::get('risco'); Risk::attempt('c@example.invalid', 0, 9000.0);
+$list = $def['list'](['filters' => [], 'search' => '', 'page' => 1, 'per_page' => 20]); $t('painel lista só o sinalizado', $list['total'] === 1 && $def['summary']([])[0]['value'] === '1');
+$t('painel abre o registro', !is_wp_error($def['get']((string) $list['items'][0]['id'])));
+$o->delete(true); echo $fails ? "$fails falha(s)\n" : "tudo ok\n"; exit($fails ? 1 : 0);

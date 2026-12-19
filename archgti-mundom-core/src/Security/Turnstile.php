@@ -20,7 +20,7 @@ final class Turnstile {
     public static function enabled(string $area): bool {
         if (defined('MUNDOM_TURNSTILE_OFF') && MUNDOM_TURNSTILE_OFF) return false;
         $o = get_option(self::OPTION, []);
-        return self::configured() && is_array($o) && !empty($o[$area]);
+        return self::configured() && (bool) apply_filters('mundom_turnstile_enabled', is_array($o) && !empty($o[$area]), $area);
     }
 
     /** Confere o token do envio atual. true | WP_Error. Falha fechada: sem resposta válida do Cloudflare, o envio não passa. */
