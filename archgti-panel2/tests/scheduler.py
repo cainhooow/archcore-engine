@@ -136,6 +136,37 @@ def reusable(record, fp, results):
         return False
 
 
+def cpu_busy(window=1.0):
+    """Fração de CPU ocupada (0..1) numa janela curta, lida de /proc/stat. Sem leitura, assume ocioso."""
+    def sample():
+        try:
+            f = [int(x) for x in open('/proc/stat').readline().split()[1:]]
+            return sum(f) - f[3] - f[4], sum(f)  # ocupado = total - idle - iowait
+        except (OSError, ValueError, IndexError):
+            return 0, 0
+    b0, t0 = sample(); time.sleep(window); b1, t1 = sample()
+    return (b1 - b0) / (t1 - t0) if t1 > t0 else 0.0
+
+
+CPU_BUSY_MAX, LOAD_PER_CORE_MAX = 0.80, 2.0  # admissão: não inicia outro laboratório com a CPU saturada ou a fila de execução longa
+
+
+def cpu_ok():
+    return cpu_busy(0.6) <= CPU_BUSY_MAX and os.getloadavg()[0] <= LOAD_PER_CORE_MAX * (os.cpu_count() or 1)
+
+
+def why_invalid(record, fp, results):
+    """Motivo curto e sem dados sensíveis da invalidação (mesma regra de reusable, mas dizendo qual falhou)."""
+    try:
+        if record['rc'] != 0:
+            return 'previous-failure'
+        if record['fingerprint'] != fp:
+            return 'inputs-changed'
+        return 'output-changed' if any(sha_file(results / f) != h for f, h in record['outputs'].items()) else 'unknown'
+    except (KeyError, TypeError, OSError):
+        return 'evidence-missing'
+
+
 def swap_in_rate(window=2.0):
     """Páginas/s lidas da swap numa janela curta. Swap cheia de páginas frias não atrapalha; swap sendo lida de volta (thrashing) atrapalha qualquer laboratório, mesmo sozinho."""
     def sample():
@@ -158,11 +189,12 @@ def free_kb():
 
 
 class Run:
-    def __init__(self, results, lab_script, env_fp, table, alone, tests=TESTS, slots=4, min_free=MIN_FREE_KB, cwd=PANEL, observer=None):
+    def __init__(self, results, lab_script, env_fp, table, alone, tests=TESTS, slots=4, min_free=MIN_FREE_KB, cwd=PANEL, observer=None, events=None):
         self.results, self.lab, self.env_fp, self.table, self.alone, self.tests, self.cwd = results, str(lab_script), env_fp, table, alone, tests, cwd
         self.slots, self.min_free = slots, min_free
         self.run_id = f'q{os.getpid()}-{int(time.time())}'
         self.observer = observer  # só leitura (ArchGate); nunca muda resultado nem veredito
+        self.events = events      # idem: início, reuso, invalidação e fim da execução
         self.ledger_file = results / 'ledger.json'
         self.ledger = json.loads(self.ledger_file.read_text()) if self.ledger_file.is_file() else {}
         self.running = {}
@@ -180,6 +212,7 @@ class Run:
         script = PREAMBLE + f'"{self.lab}" down >/dev/null 2>&1; "{self.lab}" up >/dev/null 2>&1 || {{ echo "FAIL lab-up"; exit 90; }}\n' + WARM + f'(\n{command}\n)\nrc=$?\n"{self.lab}" down >/dev/null 2>&1; exit $rc\n'
         log = (self.results / 'logs' / f'{name}.log').open('w')
         self.ledger.pop(name, None); self.save()
+        self.emit('check.started', name)
         self.running[name] = (subprocess.Popen(['bash', '-c', script], cwd=self.cwd, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True), time.time(), spec, lab, env, log)
 
     def finish(self, name):
@@ -205,6 +238,18 @@ class Run:
         except Exception as error:
             print(f'observação indisponível: {type(error).__name__}', flush=True)
 
+    def emit(self, kind, name=None, **detail):
+        """Evento de execução para o ArchGate (observe_event). Só leitura: falha ou ausência nunca muda o resultado."""
+        if not self.events:
+            return
+        try:
+            counter = self.results / 'archgate-seq'
+            seq = (int(counter.read_text()) if counter.is_file() else 0) + 1
+            counter.write_text(str(seq))
+            self.events(self.run_id, seq, kind, name, json.loads(json.dumps(detail)))
+        except Exception as error:
+            print(f'evento indisponível: {type(error).__name__}', flush=True)
+
     def stop(self, *_):
         for name, (proc, _s, _spec, _lab, env, _log) in list(self.running.items()):
             try:
@@ -218,7 +263,7 @@ class Run:
     def queue(self, names, table, slots):
         pending = sorted(names, key=lambda n: -self.history.get(n, table[n][1]))
         while pending or self.running:
-            while pending and len(self.running) < slots and (not self.running or (free_kb() > self.min_free and swap_in_rate(0.5) <= SWAPIN_HIGH)):
+            while pending and len(self.running) < slots and (not self.running or (free_kb() > self.min_free and swap_in_rate(0.5) <= SWAPIN_HIGH and cpu_ok())):
                 n = pending.pop(0); self.start(n, table[n]); time.sleep(self.stagger)
             time.sleep(self.tick)
             for n in [n for n, v in self.running.items() if v[0].poll() is not None]:
@@ -234,8 +279,13 @@ class Run:
             raise SystemExit('suíte desconhecida: ' + ', '.join(sorted(set(only) - set(everything))))
         wanted = [n for n in everything if not only or n in only]
         skipped = [n for n in wanted if reuse and reusable(self.ledger.get(n), fingerprint(n, everything[n], self.env_fp, self.tests), self.results)]
+        self.emit('run.started', None, planned=len([n for n in wanted if n not in skipped]), reused=len(skipped))
         for n in skipped:
             print(f'reuse {n} ({self.ledger[n]["fingerprint"][:12]})', flush=True)
+            self.emit('check.reused', n, fingerprint=self.ledger[n]['fingerprint'])
+        for n in wanted:
+            if n not in skipped and self.ledger.get(n):
+                self.emit('evidence.invalidated', n, reason=why_invalid(self.ledger[n], fingerprint(n, everything[n], self.env_fp, self.tests), self.results))
         t0 = time.time()
         self.queue([n for n in wanted if n in self.table and n not in skipped], self.table, self.slots)
         self.queue([n for n in wanted if n in self.alone and n not in skipped], self.alone, 1)
@@ -244,6 +294,7 @@ class Run:
         # O veredito cobre a tabela inteira, não só o que foi pedido nesta chamada: parcial nunca vira aprovação.
         bad = [n for n, s in everything.items() if not reusable(self.ledger.get(n), fingerprint(n, s, self.env_fp, self.tests), self.results)]
         print(f'suites: {len(everything) - len(bad)}/{len(everything)} válidas em {round(time.time() - t0)}s' + (' · pendentes: ' + ', '.join(bad) if bad else ''), flush=True)
+        self.emit('run.completed', None, ok=not bad, failed=len(bad), seconds=round(time.time() - t0))
         (self.results / 'verdict.json').write_text(json.dumps({'ok': not bad, 'pending': bad, 'reused': skipped, 'seconds': round(time.time() - t0), 'at': int(time.time())}, indent=1))
         return 1 if bad else 0
 
@@ -254,9 +305,9 @@ def archgate_observer():
     try:
         import importlib.util
         spec = importlib.util.spec_from_file_location('archgate_adapter', path); module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
-        return module.observe_finish
+        return module.observe_finish, getattr(module, 'observe_event', None)
     except Exception:
-        return None
+        return None, None
 
 
 def main():
@@ -270,7 +321,8 @@ def main():
             r = ledger.get(n); running = any(x.startswith('mm-ap2q-') and x.endswith(f'-{n}-web') for x in live)
             print(f'{n:22} {"RODANDO" if running else "—" if not r else ("ok " if r["rc"] == 0 else "FALHOU ") + str(r["seconds"]) + "s"}')
         return 0
-    run = Run(results, E / 'lab/lab.sh', environment_fingerprint(), SUITES, ALONE, slots=a.max, observer=archgate_observer())
+    finish_hook, event_hook = archgate_observer()
+    run = Run(results, E / 'lab/lab.sh', environment_fingerprint(), SUITES, ALONE, slots=a.max, observer=finish_hook, events=event_hook)
     signal.signal(signal.SIGINT, run.stop); signal.signal(signal.SIGTERM, run.stop)
     return run.execute(a.reuse, a.only.split(',') if a.only else None)
 

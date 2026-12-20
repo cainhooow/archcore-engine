@@ -17,7 +17,7 @@ class Contract(unittest.TestCase):
                       'b': ('hpos', 1, 'echo ran-b; true # tests/b.mjs', [])}
 
     def run_(self, env='v1', table=None, **kw):
-        r = s.Run(self.tmp / 'res', self.lab, {'runtime': env}, table or self.table, {}, tests=self.tmp / 'tests', min_free=0, cwd=self.tmp, observer=getattr(self, 'observer', None))
+        r = s.Run(self.tmp / 'res', self.lab, {'runtime': env}, table or self.table, {}, tests=self.tmp / 'tests', min_free=0, cwd=self.tmp, observer=getattr(self, 'observer', None), events=getattr(self, 'events_hook', None))
         r.stagger, r.tick = 0, 0.02
         rc = r.execute(**kw)
         return rc, json.loads((self.tmp / 'res/verdict.json').read_text())
@@ -47,6 +47,40 @@ class Contract(unittest.TestCase):
             s.Run.start = real
             s.swap_in_rate = lambda w=2.0: 0
         self.assertEqual(s.wait_ms(), s.WAIT_MS)
+
+    def test_saturated_cpu_holds_new_labs_but_never_starves_the_queue(self):
+        real_ok, real_start = s.cpu_ok, s.Run.start
+        s.cpu_ok = lambda: False
+        seen = []
+        s.Run.start = lambda self, name, spec: (seen.append(len(self.running)), real_start(self, name, spec))[1]
+        try:
+            self.run_()
+        finally:
+            s.cpu_ok, s.Run.start = real_ok, real_start
+        self.assertTrue(seen and all(n == 0 for n in seen), seen)  # com a CPU saturada só um por vez, mas todos terminam
+
+    def test_run_lifecycle_events_are_emitted_and_cannot_change_the_result(self):
+        log = []
+        def boom(run, seq, kind, name, detail):
+            log.append((seq, kind, name, dict(detail)))
+            detail['ok'] = 'adulterado'
+            raise RuntimeError('fora do ar')
+        self.events_hook = boom
+        self.assertEqual(self.run_()[0], 0)
+        kinds = [k for _, k, _, _ in log]
+        self.assertEqual((kinds[0], kinds[-1]), ('run.started', 'run.completed'))
+        self.assertEqual(sorted(n for _, k, n, _ in log if k == 'check.started'), ['a', 'b'])
+        self.assertEqual(log[-1][3]['ok'], True)
+        self.assertEqual(self.run_(reuse=True)[0], 0)
+        reused = [(n, d['fingerprint']) for _, k, n, d in log if k == 'check.reused']
+        self.assertEqual(sorted(n for n, _ in reused), ['a', 'b']); self.assertTrue(all(len(f) == 64 for _, f in reused))
+
+    def test_invalidation_event_says_why(self):
+        log = []
+        self.events_hook = lambda run, seq, kind, name, detail: log.append((kind, name, detail.get('reason')))
+        self.run_(env='v1'); log.clear()
+        self.run_(env='v2', reuse=True)  # ambiente mudou: tudo é refeito, e o motivo aparece
+        self.assertEqual(sorted(n for k, n, r in log if k == 'evidence.invalidated' and r == 'inputs-changed'), ['a', 'b'])
 
     def test_failure_propagates_and_is_never_reused(self):
         table = dict(self.table, b=('hpos', 1, 'exit 3 # tests/b.mjs', []))
