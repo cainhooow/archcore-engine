@@ -17,10 +17,20 @@ class Contract(unittest.TestCase):
                       'b': ('hpos', 1, 'echo ran-b; true # tests/b.mjs', [])}
 
     def run_(self, env='v1', table=None, **kw):
-        r = s.Run(self.tmp / 'res', self.lab, {'runtime': env}, table or self.table, {}, tests=self.tmp / 'tests', min_free=0, cwd=self.tmp)
+        r = s.Run(self.tmp / 'res', self.lab, {'runtime': env}, table or self.table, {}, tests=self.tmp / 'tests', min_free=0, cwd=self.tmp, observer=getattr(self, 'observer', None))
         r.stagger, r.tick = 0, 0.02
         rc = r.execute(**kw)
         return rc, json.loads((self.tmp / 'res/verdict.json').read_text())
+
+    def test_observer_sees_each_finish_and_cannot_change_the_result(self):
+        seen = []
+        def observer(run, seq, name, record):
+            seen.append((seq, name, record['rc'])); record['rc'] = 99; raise OSError('serviço fora')
+        self.observer = observer
+        self.assertEqual(self.run_()[0], 0)
+        self.assertEqual(sorted(s[0] for s in seen), list(range(1, len(self.table) + 1)))
+        self.assertEqual(self.run_(reuse=True)[0], 0)  # registro intacto continua reaproveitável
+        self.assertEqual(len(seen), len(self.table))  # reaproveitada não é nova execução
 
     def test_failure_propagates_and_is_never_reused(self):
         table = dict(self.table, b=('hpos', 1, 'exit 3 # tests/b.mjs', []))

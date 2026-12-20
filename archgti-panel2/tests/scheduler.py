@@ -140,10 +140,11 @@ def free_kb():
 
 
 class Run:
-    def __init__(self, results, lab_script, env_fp, table, alone, tests=TESTS, slots=4, min_free=MIN_FREE_KB, cwd=PANEL):
+    def __init__(self, results, lab_script, env_fp, table, alone, tests=TESTS, slots=4, min_free=MIN_FREE_KB, cwd=PANEL, observer=None):
         self.results, self.lab, self.env_fp, self.table, self.alone, self.tests, self.cwd = results, str(lab_script), env_fp, table, alone, tests, cwd
         self.slots, self.min_free = slots, min_free
         self.run_id = f'q{os.getpid()}-{int(time.time())}'
+        self.observer = observer  # só leitura (ArchGate); nunca muda resultado nem veredito
         self.ledger_file = results / 'ledger.json'
         self.ledger = json.loads(self.ledger_file.read_text()) if self.ledger_file.is_file() else {}
         self.running = {}
@@ -173,6 +174,18 @@ class Run:
         self.ledger[name] = {'fingerprint': fingerprint(name, spec, self.env_fp, self.tests), 'rc': rc, 'seconds': round(time.time() - started), 'outputs': outputs, 'at': int(time.time())}
         self.save()
         print(f'{"ok  " if rc == 0 else "FAIL"} {name} rc={rc} {self.ledger[name]["seconds"]}s', flush=True)
+        self.observe(name)
+
+    def observe(self, name):
+        if not self.observer:
+            return
+        try:  # a sequência é do executor, persistida ao lado do ledger
+            counter = self.results / 'archgate-seq'
+            seq = (int(counter.read_text()) if counter.is_file() else 0) + 1
+            counter.write_text(str(seq))
+            self.observer(self.run_id, seq, name, dict(self.ledger[name]))
+        except Exception as error:
+            print(f'observação indisponível: {type(error).__name__}', flush=True)
 
     def stop(self, *_):
         for name, (proc, _s, _spec, _lab, env, _log) in list(self.running.items()):
@@ -217,6 +230,17 @@ class Run:
         return 1 if bad else 0
 
 
+def archgate_observer():
+    """Adaptador opcional do ArchGate, ao lado do repositório; ausente ou quebrado, a qualificação segue igual."""
+    path = PANEL.parent.parent / 'ArchGate' / 'scheduler_adapter.py'
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('archgate_adapter', path); module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+        return module.observe_finish
+    except Exception:
+        return None
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('action', choices=['run', 'status']); ap.add_argument('--reuse', action='store_true'); ap.add_argument('--only'); ap.add_argument('--max', type=int, default=4)
     a = ap.parse_args()
@@ -228,7 +252,7 @@ def main():
             r = ledger.get(n); running = any(x.startswith('mm-ap2q-') and x.endswith(f'-{n}-web') for x in live)
             print(f'{n:22} {"RODANDO" if running else "—" if not r else ("ok " if r["rc"] == 0 else "FALHOU ") + str(r["seconds"]) + "s"}')
         return 0
-    run = Run(results, E / 'lab/lab.sh', environment_fingerprint(), SUITES, ALONE, slots=a.max)
+    run = Run(results, E / 'lab/lab.sh', environment_fingerprint(), SUITES, ALONE, slots=a.max, observer=archgate_observer())
     signal.signal(signal.SIGINT, run.stop); signal.signal(signal.SIGTERM, run.stop)
     return run.execute(a.reuse, a.only.split(',') if a.only else None)
 
