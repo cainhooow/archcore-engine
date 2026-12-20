@@ -44,4 +44,16 @@ check "sem fatal no log de erros do PHP" '! docker exec mm-amrb-web sh -c "grep 
 echo "tabelas novas deixadas por 2.5.0 (aditivas, inertes em 2.4.2): $(comm -13 <(echo "$T0") <(tabs) | tr '\n' ' ')"
 sql "CREATE DATABASE restored" mysql; docker exec -i -e MYSQL_PWD=$PW mm-amrb-db mariadb -uroot restored < $work/snap.sql
 check "restauração do snapshot devolve exatamente as tabelas originais" '[ "$(sql "SHOW TABLES" restored | sort)" = "$T0" ]'
+# Retorno de versão DEPOIS de gravar credencial: selo novo (v2) sob o código antigo e de volta ao novo (MUNDO-30, B9).
+KEY=lab-key-0123456789abcdef0123456789abcdef
+docker exec mm-amrb-web sed -i "0,/<?php/s//<?php define('MM_IDENTITY_KEY','$KEY');/" /var/www/html/wp-config.php
+EXT='require "/var/www/html/wp-load.php"; $d=WP_PLUGIN_DIR."/account-manager"; require_once $d."/engine/vendor/autoload.php"; require_once $d."/connector/WpdbStore.php"; require_once $d."/connector/Account.php"; require_once $d."/connector/Connector.php"; require_once $d."/connector/External.php"; $x="MundoMasculino\\Identity\\Wp\\External"; '
+swap "$NEW"
+php_ "$EXT"'$x::save(false,"123456789-rb.apps.googleusercontent.com","rb-synthetic-secret-0001","lab"); echo "ok";' >"$work/seal.log" 2>&1
+check "credencial gravada no código novo (selo v2)" '[ "$(php_ "$EXT"'"'"'echo substr($x::config()["sec"],0,3), ":", $x::secretState();'"'"' | tail -1)" = "v2::ok" ]'
+swap "$OLD"
+check "código anterior carrega com o selo novo: sem fatal, Google desligado, segredo apenas ilegível" '[ "$(php_ "$EXT"'"'"'echo $x::secretReadable()?"legivel":"ilegivel", ":", $x::enabled()?"ativo":"desligado";'"'"' | tail -1)" = "ilegivel:desligado" ]'
+check "login WordPress funciona no código anterior com o selo novo no banco" '[ "$(login cli1 "Senha-Cli-1!x")" = OK ]'
+swap "$NEW"
+check "voltando ao código novo, o mesmo selo abre" '[ "$(php_ "$EXT"'"'"'echo $x::secretState();'"'"' | tail -1)" = ok ]'
 echo "falhas: $fails"; exit $((fails > 0))

@@ -34,6 +34,8 @@ def engine_profile(contract, tree, log):
     rc, out = run(['python3', str(AM / 'tools/release_contract.py'), 'verify', str(contract)]); log.append('--- release_contract verify\n' + out[-1500:])
     if rc != 0 or '"verify": "PASS"' not in out: errs.append('contrato de release reprovado')
     e = dev_equals_contract(tree); log.append('--- dev == pacote: ' + ('ok' if not e else '; '.join(e))); errs += e
+    rc, out = run(['docker', 'run', '--rm', '-v', f'{tree}/engine:/am/engine:ro', '-v', f'{AM}/connector/tests:/am/connector/tests:ro', 'php:8.3-cli', 'php', '/am/connector/tests/google-claims.php']); log.append('--- google-claims\n' + out[-1500:])
+    if rc != 0: errs.append('validação do ID token do Google falhou')
     rc, out = run(['composer', 'audit', '--locked', '--no-interaction'], cwd=str(tree / 'engine')); log.append('--- composer audit\n' + out[-800:])
     if rc != 0: errs.append('composer audit: advisories ou falha')
     for v in ('8.2', '8.3', '8.5'):
@@ -56,8 +58,6 @@ def engine_profile(contract, tree, log):
 
 def connector_profile(contract, tree, log):
     errs = []
-    rc, out = run(['bash', str(AM / 'connector/tests/key-contract.sh')]); log.append('--- key-contract\n' + out[-1200:])
-    if rc != 0: errs.append('contrato de MM_IDENTITY_KEY falhou')
     stage = pathlib.Path(tempfile.mkdtemp(prefix='am-stage-')); (stage / 'plugins').mkdir()
     frozen = pathlib.Path(FROZEN) if FROZEN else ROOT
     for p in ('woocommerce', 'elementor', 'modal-api', 'archgti-panel', 'archgti-mundom-core', 'archgti-conversion-engine', 'archgti-consent', 'archgti-marketing-engine', 'archgti-wishlist', 'archgti-reviews', 'archgti-panel2'):
@@ -75,6 +75,11 @@ def connector_profile(contract, tree, log):
         run(['docker', 'exec', W, 'sh', '-c', "sed -i \"s#<?php#<?php define('MM_IDENTITY_KEY','lab-key-0123456789abcdef0123456789abcdef'); define('MM_IDENTITY_LAB_IDP','http://127.0.0.1:8099'); define('WP_ENVIRONMENT_TYPE','local');#\" wp-config.php; printf '%s\\n' '<?php add_filter(\"pre_http_request\", static fn($r,$a,$u)=>str_starts_with((string)$u,\"http://127.0.0.1:8099\")?false:$r, PHP_INT_MAX, 3);' > wp-content/mu-plugins/zz-idp.php; chown www-data wp-content/mu-plugins/zz-idp.php"])
         subprocess.Popen(['docker', 'exec', '-d', W, 'php', '-S', '127.0.0.1:8099', '/tmp/fake-idp.php'])
         run(['docker', 'exec', '-u', 'www-data', W, 'php', '/tmp/ops.php', 'home', url])
+        run(['docker', 'exec', W, 'sh', '-c', "printf '%s\\n' '<IfModule mod_rewrite.c>' 'RewriteEngine On' 'RewriteBase /' 'RewriteRule ^index\\.php$ - [L]' 'RewriteCond %{REQUEST_FILENAME} !-f' 'RewriteCond %{REQUEST_FILENAME} !-d' 'RewriteRule . /index.php [L]' '</IfModule>' > .htaccess; chown www-data .htaccess"])
+        rc, out = run(['docker', 'exec', '-u', 'www-data', W, 'php', '/tmp/ops.php', 'setup']); log.append('--- ops setup\n' + out[-400:])
+        for script in ('run-identity-race.sh', 'identity-http.sh'):
+            rc, out = run(['bash', script], env={'LAB': 'mm-amg', 'LAB_HTTP': url}, cwd=str(T), timeout=900); log.append(f'--- {script} rc={rc}\n' + out[-3500:])
+            if rc != 0 or re.search(r'^FAIL', out, re.M): errs.append(f'{script} falhou')
         rc, out = run(['bash', 'run-lab.sh'], env={'LAB': 'mm-amg'}, cwd=str(T), timeout=1800); log.append('--- connector run-lab.sh\n' + out[-2500:])
         if rc != 0 or 'FAIL' in out.replace('0 FAIL', ''): errs.append('suítes do conector no laboratório falharam')
     finally:

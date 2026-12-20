@@ -3,7 +3,7 @@
 /**
  * Plugin Name: Custom Account Shortcodes Enhanced
  * Description: Fornece shortcodes para editar perfil, senha e endereços com suporte a modais e páginas individuais.
- * Version: 2.5.1
+ * Version: 2.5.2
  * Requires PHP: 8.2
  * Author: Cainhooow
  * Requires Plugins: woocommerce, modal-api
@@ -21,7 +21,7 @@ require_once __DIR__ . '/includes/core-integration.php';
 // Definir constantes do plugin
 define('CAS_PLUGIN_PATH', plugin_dir_path(__FILE__));
 define('CAS_PLUGIN_URL', plugin_dir_url(__FILE__));
-define('CAS_VERSION', '2.5.1');
+define('CAS_VERSION', '2.5.2');
 
 /**
  * Classe principal do plugin

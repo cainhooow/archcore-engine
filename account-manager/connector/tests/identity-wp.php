@@ -82,6 +82,9 @@ if ($mode === 'key') {
     $ck('status não afirma validação sem troca real', str_starts_with($rows['validação OAuth'], 'não validada'));
     $ck('status mostra configurado e ativo separados', $rows['configurado'] === 'sim' && $rows['ativo'] === 'não');
     // Concorrência: escritas simultâneas deixam um selo legível (ver race.php)
+} elseif ($mode === 'samekey') {
+    echo "== modo samekey (processo novo, mesma chave)\n";
+    $ck('selo gravado em outro processo abre com a mesma chave (regressão do segredo ilegível)', External::secretState() === 'ok' && External::open(External::config()['sec']) === $SEC);
 } elseif ($mode === 'nokey') {
     echo "== modo nokey (sem MM_IDENTITY_KEY)\n";
     $ck('chave ausente', !External::keyOutsideDb());

@@ -7,7 +7,7 @@ switch($op){
  case 'setup': foreach(['modal-api/plugin.php','account-manager/custom-account-shortcodes.php'] as $p){$r=activate_plugin($p);echo $p,' ',is_wp_error($r)?$r->get_error_message():'ok',"\n";}
    $mk=function($l,$role,$pw){ $u=get_user_by('login',$l); if($u){wp_set_password($pw,$u->ID);return $u->ID;} return wp_insert_user(['user_login'=>$l,'user_pass'=>$pw,'user_email'=>"$l@example.test",'role'=>$role]); };
    foreach([['cli1','customer','Senha-Cli-1!x'],['cli2','subscriber','Senha-Cli-2!x'],['cli3','customer','Senha-Cli-3!x'],['gerente','shop_manager','Senha-Ger-1!x'],['dono','administrator','Senha-Adm-1!x']] as [$l,$r,$p]) echo $l,'=',$mk($l,$r,$p),"\n";
-   update_option('woocommerce_enable_myaccount_registration','yes'); update_option('woocommerce_registration_generate_password','no'); break;
+   update_option('woocommerce_enable_myaccount_registration','yes'); update_option('woocommerce_registration_generate_password','no'); global $wp_rewrite; $wp_rewrite->set_permalink_structure('/%postname%/'); $wp_rewrite->flush_rules(false); break;
  case 'google': load(); \MundoMasculino\Identity\Wp\External::save($a==='on', 'lab-123456789.apps.googleusercontent.com', $a==='on' ? 'lab-secret-0123456789abcdef' : null); update_option('mm_identity_passkeys', $b==='pk'?'1':'0'); echo "google=$a\n"; break;
  case 'leak': load(); echo (strpos(json_encode([get_option('mm_identity_google')]),'lab-secret-0123456789abcdef')===false?'sealed':'LEAK'),"\n"; break;
  case 'linked': load(); $e=K::engine(); $u=get_user_by('email',$a); $acc=$u?$e->linkedAccount('wordpress',(string)$u->ID):null; echo $acc?json_encode($e->linkedProviders($acc)):'[]',"\n"; break;

@@ -17,9 +17,9 @@ VENDOR_DROP = {'tests', 'Tests', 'test', 'doc', 'docs', 'examples', '.github'}
 KEY_CONTRACT = {
     'constant': 'MM_IDENTITY_KEY', 'location': 'wp-config.php or server environment, never in database, repository or package',
     'off_mode_without_key': 'allowed; no engine code loads and nothing changes',
-    'shadow_or_enforce_without_key_for_google_secret': 'falls back to engine secret (weaker); Google activation must be refused without it',
+    'google_secret_without_key': 'refused: the secret is sealed only with this key (32+ characters) and nothing is written without it',
     'persistence': 'generate once (32+ random bytes), store in the operator secret manager and in an offline backup SEPARATE from the database backup',
-    'loss': 'sealed Google client secret and any data sealed with it become unrecoverable: re-enter the Google secret; TOTP seeds sealed with the engine secret depend on the DB secret (mm_identity_secret) which must be backed up WITH the database',
+    'loss': 'sealed Google client secret becomes unrecoverable: re-enter the Google secret; secrets saved before 2.5.2 must also be re-entered once; TOTP seeds sealed with the engine secret depend on the DB secret (mm_identity_secret) which must be backed up WITH the database',
     'rotation': 'not supported in place; changing the value invalidates the sealed Google secret (re-enter it)',
 }
 

@@ -1,10 +1,10 @@
 #!/bin/bash
 # HTTP real contra o laboratório (mm-id-r8): rotas /?mm-google=start|callback. Sem código do Google: nada sai para a internet
 # (o início só monta a URL; o retorno usa error=access_denied). Requer chave K1 no wp-config e WordPress com account-manager.
-set -u; LAB=${LAB:-mm-id-r8}; case "$LAB" in mm-id-r8*) ;; *) echo "recusado"; exit 2;; esac
-PORT=${PORT:-18431}; U="http://127.0.0.1:$PORT"; rc=0; J=/tmp/mmr8-http; mkdir -p "$J"; W=/var/www/html/wp-content/plugins/account-manager/connector/tests
+set -u; LAB=${LAB:-mm-id-r8}; case "$LAB" in mm-id-r8*|mm-amg*) ;; *) echo "recusado"; exit 2;; esac
+PORT=${PORT:-18431}; U="${LAB_HTTP:-http://127.0.0.1:$PORT}"; rc=0; J=/tmp/mmr8-http; mkdir -p "$J"; W=/var/www/html/wp-content/plugins/account-manager/connector/tests
 ck(){ if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; rc=1; fi; }
-dbq(){ docker exec "${LAB}-db" mariadb -uroot -prootpw wp -N -e "$1"; }
+dbq(){ docker exec "${LAB}-db" sh -c 'exec mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" wp -N -e "$0"' "$1"; }
 rows(){ dbq "SELECT COUNT(*) FROM wp_options WHERE option_name LIKE 'mm\\_g\\_%'"; }
 php_set(){ docker exec -u www-data "${LAB}-web" php -r 'define("WP_USE_THEMES",false); require "/var/www/html/wp-load.php"; update_option("mm_identity_mode","enforce"); require_once "/var/www/html/wp-content/plugins/account-manager/engine/vendor/autoload.php"; foreach (["Account","Mfa","External"] as $c) {} require_once "/var/www/html/wp-content/plugins/account-manager/connector/WpdbStore.php"; require_once "/var/www/html/wp-content/plugins/account-manager/connector/Account.php"; require_once "/var/www/html/wp-content/plugins/account-manager/connector/Mfa.php"; require_once "/var/www/html/wp-content/plugins/account-manager/connector/External.php"; require_once "/var/www/html/wp-content/plugins/account-manager/connector/Connector.php"; \MundoMasculino\Identity\Wp\External::save(true, "123456789-labr8.apps.googleusercontent.com", "GOCSPX-synthetic-r8-secret-0001", "http"); echo "config ", \MundoMasculino\Identity\Wp\External::secretState(), " enabled=", (\MundoMasculino\Identity\Wp\External::enabled() ? "yes" : "no"), "\n";' 2>&1 | tail -1; }
 echo "== preparação: modo enforce + Google configurado (sintético)"; php_set
