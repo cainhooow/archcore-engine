@@ -15,7 +15,7 @@ const driver = (name, status = 'ativo') => Number(wp(`$p=wp_insert_post(["post_t
 const list = async (q = '') => (await a.api('/r/entregas-loja' + (q ? q + '&' : '?') + 'per_page=100')).data;
 const ids = (r) => (r.items || []).map((x) => Number(x.id));
 const act = (id, key, values) => a.api(`/r/entregas-loja/${id}/actions/${key}`, 'POST', { values });
-setMod('tracking', true); setMod('own-delivery', true); setMod('returns', true); setMod('incidents', true);
+setMod('tracking', true); setMod('own-delivery', true); setMod('returns', true); setMod('incidents', true); setMod('role-workspaces', true); // a função Entregador só existe com este módulo
 const R = (id) => a.api('/r/pos-venda/' + id); const ract = (id, k, v) => a.api(`/r/pos-venda/${id}/actions/${k}`, 'POST', { values: v });
 const mkItems = (qty) => Number(wp(`$p=wc_get_products(["limit"=>1,"status"=>"publish"])[0]; $o=wc_create_order(); $o->add_product($p,${qty}); $o->set_status("completed"); $o->calculate_totals(); $o->save(); echo $o->get_id();`));
 const line = (id) => Number(wp(`echo array_key_first(wc_get_order(${id})->get_items());`));

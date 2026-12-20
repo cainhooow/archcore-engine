@@ -44,6 +44,7 @@ group() { # group <id> : executes the suites of that group sequentially (each in
        run notify-upgrade hpos bash -c 'docker cp tests/notify-upgrade.php "$LAB_NAME-web:/tmp/nu.php" && docker exec -u www-data "$LAB_NAME-web" php /tmp/nu.php | grep "^tudo ok"' || rc=1
        run blocks hpos bash -c 'docker cp tests/block-content.php "$LAB_NAME-web:/tmp/b.php" && docker exec -u www-data "$LAB_NAME-web" php /tmp/b.php | grep "^tudo ok"' || rc=1
        run protected hpos bash -c 'docker cp tests/content-protected.php "$LAB_NAME-web:/tmp/cp.php" && docker exec -u www-data "$LAB_NAME-web" php /tmp/cp.php | grep "^tudo ok"' || rc=1
+       run returns hpos bash -c 'node tests/returns.mjs' || rc=1
        run rollback hpos bash -c 'node tests/rollback.mjs' || rc=1 ;;
   esac
   stage "END rc=$rc"; return $rc
