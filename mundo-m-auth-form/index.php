@@ -139,6 +139,13 @@ class AuthFormMundoM12
         return um_get_form_fields([], $form_id);
     }
 
+    /** Página de onde o formulário veio. wp_get_referer() devolve false quando o formulário envia para a própria página, e o erro caía na home. */
+    private function back_url()
+    {
+        $back = wp_validate_redirect(wp_get_raw_referer() ?: '', home_url('/'));
+        return remove_query_arg(['login_error', 'register_error', 'forgot_error', 'forgot_success'], $back);
+    }
+
     public function handle_form_submission()
     {
         $auth_url = get_option('mundom_auth_page_url');
@@ -169,7 +176,7 @@ class AuthFormMundoM12
         $human = apply_filters('mundom_auth_human_check', true, $action);
         if (is_wp_error($human)) {
             $key = ['register' => 'register_error', 'forgot_password' => 'forgot_error'][$action] ?? 'login_error';
-            wp_safe_redirect(add_query_arg($key, 'human_check', wp_get_referer() ?: home_url('/')));
+            wp_safe_redirect(add_query_arg($key, 'human_check', $this->back_url()));
             exit;
         }
 
@@ -193,7 +200,7 @@ class AuthFormMundoM12
     {
         foreach (['user_login', 'username', 'user_email', 'user_password', 'password', 'redirect_to'] as $field) {
             if (isset($_POST[$field]) && !is_string($_POST[$field])) {
-                wp_safe_redirect(add_query_arg('login_error', 'invalid_credentials', wp_get_referer() ?: home_url('/')));
+                wp_safe_redirect(add_query_arg('login_error', 'invalid_credentials', $this->back_url()));
                 exit;
             }
         }
@@ -202,7 +209,7 @@ class AuthFormMundoM12
         $remember = isset($_POST['rememberme']) ? true : false;
 
         if (empty($username) || empty($password)) {
-            wp_safe_redirect(add_query_arg('login_error', 'empty_fields', wp_get_referer() ?: home_url('/')));
+            wp_safe_redirect(add_query_arg('login_error', 'empty_fields', $this->back_url()));
             exit;
         }
 
@@ -213,14 +220,14 @@ class AuthFormMundoM12
         );
 
         if (!$this->guard->allow('login', $username)) {
-            wp_safe_redirect(add_query_arg('login_error', 'invalid_credentials', wp_get_referer() ?: home_url('/')));
+            wp_safe_redirect(add_query_arg('login_error', 'invalid_credentials', $this->back_url()));
             exit;
         }
 
         $user = wp_signon($credentials);
 
         if (is_wp_error($user)) {
-            wp_safe_redirect(add_query_arg('login_error', 'invalid_credentials', wp_get_referer() ?: home_url('/')));
+            wp_safe_redirect(add_query_arg('login_error', 'invalid_credentials', $this->back_url()));
             exit;
         }
 
@@ -248,7 +255,7 @@ class AuthFormMundoM12
             $this->guard->enqueue($email);
         }
 
-        $redirect_base = $auth_page_url ?: (wp_get_referer() ?: home_url('/'));
+        $redirect_base = $auth_page_url ?: ($this->back_url());
         wp_safe_redirect(add_query_arg('forgot_success', '1', remove_query_arg(['forgot_error', 'forgot_success'], $redirect_base)));
         exit;
     }
@@ -357,7 +364,7 @@ class AuthFormMundoM12
     {
         foreach (['user_login', 'username', 'user_email', 'email', 'user_password', 'password', 'first_name', 'last_name', 'redirect_to'] as $field) {
             if (isset($_POST[$field]) && !is_string($_POST[$field])) {
-                wp_safe_redirect(add_query_arg('register_error', 'registration_failed', wp_get_referer() ?: home_url('/')));
+                wp_safe_redirect(add_query_arg('register_error', 'registration_failed', $this->back_url()));
                 exit;
             }
         }
@@ -368,17 +375,17 @@ class AuthFormMundoM12
         $last_name = sanitize_text_field(wp_unslash($_POST['last_name'] ?? ''));
 
         if (empty($username) || !is_email($email) || empty($password)) {
-            wp_safe_redirect(add_query_arg('register_error', 'empty_fields', wp_get_referer() ?: home_url('/')));
+            wp_safe_redirect(add_query_arg('register_error', 'empty_fields', $this->back_url()));
             exit;
         }
 
         if (!$this->guard->allow('register', $email)) {
-            wp_safe_redirect(add_query_arg('register_error', 'registration_failed', wp_get_referer() ?: home_url('/')));
+            wp_safe_redirect(add_query_arg('register_error', 'registration_failed', $this->back_url()));
             exit;
         }
 
         if (username_exists($username) || email_exists($email)) {
-            wp_safe_redirect(add_query_arg('register_error', 'user_exists', wp_get_referer() ?: home_url('/')));
+            wp_safe_redirect(add_query_arg('register_error', 'user_exists', $this->back_url()));
             exit;
         }
 
@@ -394,7 +401,7 @@ class AuthFormMundoM12
         $user_id = wp_insert_user($user_data);
 
         if (is_wp_error($user_id)) {
-            wp_safe_redirect(add_query_arg('register_error', 'registration_failed', wp_get_referer() ?: home_url('/')));
+            wp_safe_redirect(add_query_arg('register_error', 'registration_failed', $this->back_url()));
             exit;
         }
 
@@ -414,7 +421,7 @@ class AuthFormMundoM12
 
         $signed_in = wp_signon($credentials);
         if (is_wp_error($signed_in)) {
-            wp_safe_redirect(add_query_arg('register_error', 'login_failed', wp_get_referer() ?: home_url('/')));
+            wp_safe_redirect(add_query_arg('register_error', 'login_failed', $this->back_url()));
             exit;
         }
 

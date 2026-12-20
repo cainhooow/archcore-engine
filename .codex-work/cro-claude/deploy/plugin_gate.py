@@ -7,17 +7,28 @@ Cada perfil só passa se TODAS as etapas passarem; o gate.json fica ligado ao ha
 e o hash é conferido contra a árvore realmente montada nos laboratórios (o que foi testado é o que será publicado).
 Laboratórios de teste existentes e proprietários: HPOS = mm-acs-web; CPT = mm-ap2d-cpt-web (nunca criados nem removidos aqui).
 """
-import datetime, hashlib, json, pathlib, subprocess, sys, tempfile
+import datetime, hashlib, json, os, pathlib, subprocess, sys, tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent)); import release_gate as rg
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]          # plugins/
 TESTS = ROOT / 'archgti-panel2/tests'; DTESTS = ROOT / 'delirevey/tests'
 LABS = {'hpos': {'c': 'mm-acs-web', 'ip': '172.25.0.3', 'product': '118'}, 'cpt': {'c': 'mm-ap2d-cpt-web', 'ip': '172.28.0.3', 'product': '511'}}
-PHP = {'archgti-conversion-engine': ['checkout-recovery.php', 'search-attribution.php'], 'archgti-marketing-engine': ['checkout-recovery.php', 'search-attribution.php'], 'delirevey': ['shipping-eligibility.php'], 'mundo-m-header': ['header-search.php']}
+# Laboratórios próprios da execução: GATE_HPOS / GATE_CPT = "contêiner,ip,produto".
+for _k in LABS:
+    if os.environ.get(f'GATE_{_k.upper()}'): LABS[_k] = dict(zip(('c', 'ip', 'product'), os.environ[f'GATE_{_k.upper()}'].split(',')))
+
+
+def mounted_tree(c, plugin):
+    r = subprocess.run(['docker', 'inspect', c, '--format', '{{range .Mounts}}{{.Source}}|{{.Destination}}{{println}}{{end}}'], capture_output=True, text=True)
+    for line in r.stdout.splitlines():
+        src, _, dst = line.partition('|')
+        if dst == f'/var/www/html/wp-content/plugins/{plugin}': return pathlib.Path(src)
+    return None
+PHP = {'archgti-conversion-engine': ['checkout-recovery.php', 'search-attribution.php'], 'archgti-marketing-engine': ['checkout-recovery.php', 'search-attribution.php'], 'delirevey': ['shipping-eligibility.php'], 'mundo-m-header': ['header-search.php'], 'mundo-m-auth-form': ['auth-suite.php']}
 BROWSER = {'archgti-conversion-engine': [('node', str(TESTS / 'checkout-abandonment.mjs')), ('node', str(ROOT / 'archgti-conversion-engine/tests/core-autocomplete-click.mjs'))], 'archgti-marketing-engine': [('node', str(TESTS / 'marketing-flow-editor.mjs'))],
            'delirevey': [('node', str(DTESTS / 'browser-simulator.mjs'))],
-           'mundo-m-header': [('node', str(ROOT / 'mundo-m-header/tests/autocomplete-click.mjs'))]}
-BROWSER_ENVS = {'mundo-m-header': [{}, {'STORE': 'http://172.28.0.3', 'TERM_Q': 'item'}]}   # HPOS e CPT: o autocomplete é testado nos dois laboratórios
+           'mundo-m-header': [('node', str(ROOT / 'mundo-m-header/tests/autocomplete-click.mjs'))],
+           'mundo-m-auth-form': [('node', str(ROOT / 'mundo-m-auth-form/tests/auth-browser.mjs'))]}
 
 
 def run(cmd, env=None, timeout=900):
@@ -27,7 +38,8 @@ def run(cmd, env=None, timeout=900):
 
 
 def php_suite(lab, name):
-    src = ((ROOT / 'mundo-m-header/tests' / name) if name == 'header-search.php' else (TESTS / name)).read_text().replace('172.25.0.3', lab['ip'])
+    own = {'header-search.php': ROOT / 'mundo-m-header/tests', 'auth-suite.php': ROOT / 'mundo-m-auth-form/tests'}
+    src = (own.get(name, TESTS) / name).read_text().replace('172.25.0.3', lab['ip'])
     if name == 'search-attribution.php': src = src.replace('118', lab['product']).replace(',119,', ',0,')
     with tempfile.NamedTemporaryFile('w', suffix='.php', delete=False) as t: t.write(src)
     import os; os.chmod(t.name, 0o644)
@@ -60,6 +72,8 @@ def main():
             if conc[0] != 0 or 'FAIL' in conc[1]: errors.append('concurrency suite falhou')
         if prof in ('hpos', 'cpt'):
             lab = LABS[prof]; mode = storage(lab); log.append(f'laboratório {lab["c"]}: custom_orders_table={mode!r}')
+            src = mounted_tree(lab['c'], plugin)   # fail-closed: o laboratório precisa montar exatamente o runtime qualificado
+            if src is None or rg.tree_runtime(src, ','.join(dirs), main_file) != runtime: errors.append(f'{lab["c"]} não monta o runtime candidato ({src})')
             if (prof == 'hpos') != (mode == 'yes'): errors.append(f'armazenamento do laboratório não é {prof}: {mode!r}')
             extra = []
             if plugin == 'delirevey':  # a regra sintética do laboratório cobre a mesma faixa de CEP do teste
@@ -70,7 +84,9 @@ def main():
             if plugin == 'delirevey':
                 run(['docker', 'exec', '-u', 'www-data', lab['c'], 'php', '-r', f'$_SERVER["HTTP_HOST"]="{lab["ip"]}"; require "/var/www/html/wp-load.php"; foreach(get_posts(["post_type"=>"motorista_regra","numberposts"=>-1,"post_status"=>"draft","title"=>"LAB zona 11900"]) as $r) {{ wp_update_post(["ID"=>$r->ID,"post_status"=>"publish"]); update_post_meta($r->ID,"_bairros_responsaveis",["Centro","Jardim Ribeira"]); }}'])
         else:
-            for cmd, env in [(c, e) for c in BROWSER[plugin] for e in BROWSER_ENVS.get(plugin, [{}])]:
+            envs = [{'STORE': f"http://{l['ip']}", 'LAB_WEB': l['c'], 'TERM_Q': t} for l, t in ((LABS['hpos'], ''), (LABS['cpt'], 'item'))] if plugin in ('mundo-m-header', 'mundo-m-auth-form') else [{'STORE': f"http://{LABS['hpos']['ip']}", 'LABC': LABS['hpos']['c']}]
+            envs = [{k: v for k, v in e.items() if v} for e in envs]
+            for cmd, env in [(c, e) for c in BROWSER[plugin] for e in envs]:
                 rc, out = run(list(cmd), env=env, timeout=1500); n += 1; log.append(f'--- {" ".join(cmd)}\n{out[-3000:]}')
                 if rc != 0 or 'FAIL' in out: errors.append(f'{cmd[-1]} falhou')
         d = rg.PLUGIN_GATES / f'{label}-{prof}'; d.mkdir(parents=True, exist_ok=True)

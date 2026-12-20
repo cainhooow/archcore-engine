@@ -30,7 +30,7 @@ MCowBQYDK2VwAyEAtMCsJ077hCJZu+X5nP58RRFGMvvOW+R6hxNRaECHV3c=
 # Explicit per-plugin qualification policy (MUNDO-190). A plugin absent from QUALIFIABLE cannot be signed: there is NO generic bypass.
 # The G3 run hashes only the archgti-panel2 runtime (src/assets/dist/main file), so its gate.json proves nothing about any other plugin.
 # Core and every other independently deployed plugin therefore need their own qualification (see DEPLOY.md, "Qualification requirements").
-QUALIFIABLE = {'archgti-panel2', 'archgti-mundom-core', 'archgti-conversion-engine', 'archgti-marketing-engine', 'delirevey', 'mundo-m-header', 'account-manager'}
+QUALIFIABLE = {'archgti-panel2', 'archgti-mundom-core', 'archgti-conversion-engine', 'archgti-marketing-engine', 'delirevey', 'mundo-m-header', 'account-manager', 'mundo-m-auth-form'}
 # Per-plugin policy: gate profiles, where each profile's gate.json lives, and which runtime it must be bound to.
 # archgti-mundom-core: storefront Visual QA (archcore-studio/visual-qa, one Chromium run over 14 widths) bound to the core runtime hash
 # (src, assets, templates, main file) recorded at the start AND end of the run. No WebKit profile exists for it: that is stated, not hidden.
@@ -47,6 +47,7 @@ SUITE_PLUGINS = {'archgti-conversion-engine': (('assets', 'includes'), 'archgti-
                  'archgti-marketing-engine': (('assets', 'includes'), 'archgti-marketing-engine.php'),
                  'delirevey': (('includes',), 'index.php'),
                  'mundo-m-header': (('assets', 'ui'), 'index.php'),
+                 'mundo-m-auth-form': (('assets', 'includes'), 'index.php'),
                  # Account Manager (MUNDO-227..230): the runtime hash covers the RELEASE-CONTRACT tree (tools/release_contract.py output: no tests/evidence/legal/dev files).
                  'account-manager': (('assets', 'connector', 'engine', 'includes', 'ui'), 'custom-account-shortcodes.php')}
 for _n, (_dirs, _main) in SUITE_PLUGINS.items():
@@ -63,7 +64,8 @@ DEV_PARTS = {'tests', 'test', '.vscode', 'legal', '__pycache__', 'fixtures', 'fi
 DEV_SUFFIXES = ('.log', '.map', '.orig', '.rej', '.bak', '.swp', '.patch')
 DOC_SUFFIXES = ('.md', '.txt', '.json', '.png', '.svg')   # documentação legítima do usuário: só dados estáticos, nunca código executável (docs/ e README)
 BOUNDARY_TOPS = {'archgti-panel2': ('src', 'assets', 'dist', 'archgti-panel2.php'), 'archgti-mundom-core': ('src', 'assets', 'templates', 'archgti-mundom-core.php'),
-                 'account-manager': ('assets', 'connector', 'engine', 'includes', 'ui', 'custom-account-shortcodes.php')}
+                 'account-manager': ('assets', 'connector', 'engine', 'includes', 'ui', 'custom-account-shortcodes.php'),
+                 'archgti-conversion-engine': ('assets', 'includes', 'archgti-conversion-engine.php'), 'mundo-m-auth-form': ('assets', 'includes', 'index.php')}
 def package_boundary(fm, plugin):
     allowed = BOUNDARY_TOPS.get(plugin)
     if allowed is None: raise SystemExit(f'sem limite de pacote definido para {plugin}')

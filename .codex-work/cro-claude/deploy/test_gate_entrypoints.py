@@ -246,6 +246,27 @@ class GateAttackTest(Harness, unittest.TestCase):
         with self.assertRaises(SystemExit):
             rg.sign(m, rel, 'delirevey', self.local, 'rc24', 'production', key=self.key, runtime=lambda t: LAB_RUNTIME, vqa=fake_vqa(self.box / 'vqa'))
 
+    def test_auth_form_refuses_missing_incomplete_and_foreign_gates(self):
+        self.assertIn('mundo-m-auth-form', rg.QUALIFIABLE)
+        self.assertEqual(rg.POLICY['mundo-m-auth-form']['profiles'], ('hpos', 'cpt', 'browser'))
+        def gates(name, profiles, runtime=LAB_RUNTIME):
+            d0 = self.box / name
+            for prof in profiles:
+                d = d0 / f'au-{prof}'; d.mkdir(parents=True, exist_ok=True)
+                (d / 'gate.json').write_text(json.dumps({'label': f'au-{prof}', 'plugin': 'mundo-m-auth-form', 'profile': prof, 'pass': True, 'errors': [], 'failures': [], 'date': rg.iso(rg.utcnow()),
+                                                          'routes': 3, 'files': 3, 'runtime_sha256': runtime, 'reports_sha256': 'ab' * 32}))
+            return d0
+        out = self.box / 'au-out'; out.mkdir()
+        all3 = ('hpos', 'cpt', 'browser')
+        _, ev = rg.collect('au', self.local, out, runtime=lambda t: LAB_RUNTIME, vqa=gates('au-ok', all3), plugin='mundo-m-auth-form')
+        self.assertEqual(sorted(ev), sorted(all3))
+        with self.assertRaises(SystemExit) as c:
+            rg.collect('au', self.local, out, runtime=lambda t: LAB_RUNTIME, vqa=gates('au-two', all3[:2]), plugin='mundo-m-auth-form')
+        self.assertIn('G3 ausente', str(c.exception))
+        with self.assertRaises(SystemExit) as c:
+            rg.collect('au', self.local, out, runtime=lambda t: LAB_RUNTIME, vqa=gates('au-foreign', all3, runtime='ee' * 32), plugin='mundo-m-auth-form')
+        self.assertIn('outro runtime', str(c.exception))
+
     def test_core_needs_its_own_gate_bound_to_its_own_runtime(self):
         rel = self.make_release('core', sign=False)
         m = json.loads((rel / 'manifest.json').read_text())
