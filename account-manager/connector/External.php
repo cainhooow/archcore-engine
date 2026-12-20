@@ -4,28 +4,81 @@ namespace MundoMasculino\Identity\Wp;
 use MundoMasculino\Identity\{Engine, SessionRef};
 use MundoMasculino\Identity\Factors\PasskeyLogin;
 use MundoMasculino\Identity\Providers\GoogleOidc;
-/** Entrada com o Google (OpenID Connect, só enforce) e passkeys sem senha. Desligado por padrão: sem opção ligada + client id + segredo, as rotas respondem 404 e nenhum botão aparece.
- *  Regras: o WP user vem SEMPRE do vínculo do motor (nunca de busca por e-mail); estado único em transient + cookie httpOnly Lax; redirect URI exata; staff nunca entra por aqui. */
+/** Entrada com o Google (OpenID Connect, só enforce) e passkeys sem senha. Desligado por padrão: sem opção ligada + client id + segredo legível, as rotas respondem 404 e nenhum botão aparece.
+ *  Regras: o WP user vem SEMPRE do vínculo do motor (nunca de busca por e-mail); estado único em registro atômico de uso único + cookie por estado (httpOnly, Lax); redirect URI exata; staff nunca entra por aqui. */
 final class External {
-    public const OPT = 'mm_identity_google'; public const OPT_PK = 'mm_identity_passkeys'; private const COOKIE = 'mm_g';
+    public const OPT = 'mm_identity_google'; public const OPT_PK = 'mm_identity_passkeys'; public const OPT_CHECK = 'mm_identity_google_check';
+    public const KEY_MIN = 32; public const SEAL = 'v2:'; private const STATE = 'mm_g_'; private const STATE_TTL = 600;
+    public const MSG_KEY = 'Defina MM_IDENTITY_KEY no wp-config.php (32 caracteres ou mais) antes de salvar o segredo do Google. Ela guarda o segredo fora do banco de dados. Nada foi alterado.';
     /** @return array{on:bool,cid:string,sec:string} */ public static function config(): array { $o = (array)get_option(self::OPT, []); return ['on' => !empty($o['on']), 'cid' => (string)($o['cid'] ?? ''), 'sec' => (string)($o['sec'] ?? '')]; }
-    /** Grava a configuração. `$secret`: null mantém, '' apaga, texto novo é SELADO (AES-GCM) e nunca devolvido. */
-    public static function save(bool $on, string $cid, ?string $secret): void {
-        $c = self::config(); $c['on'] = $on; $c['cid'] = trim($cid); if ($secret !== null) $c['sec'] = $secret === '' ? '' : self::box()->seal($secret);
-        update_option(self::OPT, $c, false);
+    /** Chave fora do banco: definida e com pelo menos KEY_MIN caracteres. Nunca é gerada nem rotacionada pelo plugin. */
+    public static function keyOutsideDb(): bool { return defined('MM_IDENTITY_KEY') && is_string(MM_IDENTITY_KEY) && strlen(MM_IDENTITY_KEY) >= self::KEY_MIN; }
+    /** Caixa do segredo do cliente Google. Chave derivada SOMENTE de MM_IDENTITY_KEY (domínio separado): não depende do segredo interno do motor, que pode ainda não existir. */
+    private static function box(): \MundoMasculino\Identity\SecretBox { return new \MundoMasculino\Identity\SecretBox(hash_hmac('sha256', 'mm-google-client-secret/v2', (string)MM_IDENTITY_KEY)); }
+    /** Sela o segredo. Sem chave, recusa. Antes de devolver, abre o próprio selo e compara: selo que não abre nunca é gravado. */
+    public static function seal(string $plain): string {
+        if (!self::keyOutsideDb()) throw new \RuntimeException(self::MSG_KEY);
+        $b = self::box(); $boxed = $b->seal($plain);
+        if (!hash_equals($plain, (string)$b->open($boxed))) throw new \RuntimeException('Não foi possível confirmar o segredo. Nada foi alterado. Tente de novo.');
+        return self::SEAL . $boxed;
     }
-    /** Caixa do segredo do cliente Google. Com MM_IDENTITY_KEY no wp-config a chave não está no banco (vazar só o banco não abre o segredo). A constante vale SÓ para este selo: definir antes de salvar o segredo e nunca mudar; sem ela o selo usa o segredo do motor (mais fraco). */
-    private static function box(): \MundoMasculino\Identity\SecretBox { $k = (string)get_option(Connector::OPT_SECRET); if (defined('MM_IDENTITY_KEY') && MM_IDENTITY_KEY) $k = hash_hmac('sha256', $k, (string)MM_IDENTITY_KEY); return new \MundoMasculino\Identity\SecretBox($k); }
-    public static function keyOutsideDb(): bool { return defined('MM_IDENTITY_KEY') && MM_IDENTITY_KEY; }
-    /** O segredo selado ainda abre (a chave não mudou)? */
-    public static function secretReadable(): bool { $c = self::config(); return $c['sec'] !== '' && self::box()->open($c['sec']) !== null; }
-    /** Google só conta como configurado com a chave fora do banco (MM_IDENTITY_KEY): sem ela o selo dependeria só do banco. */
-    public static function configured(): bool { $c = self::config(); return self::keyOutsideDb() && $c['cid'] !== '' && $c['sec'] !== '' && self::secretReadable(); }
+    /** Abre um selo v2. Selo antigo (sem prefixo) ou sem chave devolve null. */
+    public static function open(string $stored): ?string { if (!str_starts_with($stored, self::SEAL) || !self::keyOutsideDb()) return null; return self::box()->open(substr($stored, strlen(self::SEAL))); }
+    /** Situação do segredo: ausente · antigo (selado antes da correção: digitar de novo) · sem_chave · ilegivel (a chave mudou) · ok. */
+    public static function secretState(): string {
+        $c = self::config(); if ($c['sec'] === '') return 'ausente'; if (!str_starts_with($c['sec'], self::SEAL)) return 'antigo';
+        if (!self::keyOutsideDb()) return 'sem_chave'; return self::open($c['sec']) === null ? 'ilegivel' : 'ok';
+    }
+    public static function secretReadable(): bool { return self::secretState() === 'ok'; }
+    /** Configurado = chave fora do banco + ID + segredo legível. NÃO significa ativo. */
+    public static function configured(): bool { $c = self::config(); return self::keyOutsideDb() && $c['cid'] !== '' && self::secretReadable(); }
+    /** Ativo = modo enforce + ligado nas configurações + configurado. */
     public static function enabled(): bool { return Connector::mode() === 'enforce' && self::config()['on'] && self::configured(); }
     public static function passkeysEnabled(): bool { return Connector::mode() === 'enforce' && get_option(self::OPT_PK, '0') === '1'; }
     public static function redirectUri(): string { return add_query_arg('mm-google', 'callback', home_url('/')); }
+    /** Grava a configuração em UMA escrita, só depois de validar tudo. Qualquer falha lança RuntimeException em PT-BR e deixa a configuração anterior intacta.
+     *  $secret: null mantém, '' apaga, texto novo é selado. A auditoria nunca transforma uma gravação concluída em erro. */
+    public static function save(bool $on, string $cid, ?string $secret, string $actor = ''): void {
+        $cid = trim($cid); $old = self::config();
+        $sealed = ($secret !== null && $secret !== '') ? self::seal($secret) : null; /* exige chave antes de selar */
+        $sec = $secret === null ? $old['sec'] : ($secret === '' ? '' : (string)$sealed);
+        if ($on) {
+            if ($cid === '') throw new \RuntimeException('Para ativar, informe o ID do cliente.');
+            if ($sec === '') throw new \RuntimeException('Para ativar, informe o segredo do cliente.');
+            if (!self::keyOutsideDb()) throw new \RuntimeException(self::MSG_KEY);
+            if (!str_starts_with($sec, self::SEAL)) throw new \RuntimeException('O segredo foi salvo antes da correção. Digite o segredo do cliente de novo.');
+            if ($sealed === null && self::open($sec) === null) throw new \RuntimeException('O segredo salvo não abre com a chave atual (MM_IDENTITY_KEY mudou). Digite o segredo de novo.');
+        }
+        Connector::internalSecret(); /* segredo interno pronto antes da gravação (criação atômica, uma única vez) */
+        update_option(self::OPT, ['on' => $on, 'cid' => $cid, 'sec' => $sec], false);
+        $now = self::config(); if ($now['on'] !== $on || $now['cid'] !== $cid || $now['sec'] !== $sec) throw new \RuntimeException('Não foi possível gravar. A configuração anterior foi mantida. Tente de novo.');
+        try { Connector::engine()->audit('config.google', null, [], ['by' => $actor, 'enabled' => $on, 'secret_changed' => $secret !== null]); } catch (\Throwable) { /* auditoria falha não desfaz a gravação */ }
+    }
+    /** Registro de validação real: gravado só depois de uma troca de código bem-sucedida e de um ID token validado. Preso ao cliente e ao segredo atuais. */
+    private static function recordValidation(): void { $c = self::config(); update_option(self::OPT_CHECK, ['at' => time(), 'cid' => hash('sha256', $c['cid']), 'sec' => hash('sha256', $c['sec'])], false); }
+    public static function validation(): ?array {
+        $r = get_option(self::OPT_CHECK); if (!is_array($r) || empty($r['at'])) return null; $c = self::config();
+        return ($r['cid'] ?? '') === hash('sha256', $c['cid']) && ($r['sec'] ?? '') === hash('sha256', $c['sec']) ? ['at' => (int)$r['at']] : null;
+    }
+    /** Situação por pré-requisito (A1). Configurado não implica ativo; "validado" só com troca real com o Google. @return array<string,string> */
+    public static function statusRows(): array {
+        $c = self::config(); $mode = Connector::mode(); $v = self::validation();
+        return [
+            'chave' => self::keyOutsideDb() ? 'definida fora do banco' : 'ausente ou curta (mín. ' . self::KEY_MIN . ' caracteres)',
+            'segredo interno' => Connector::hasInternalSecret() ? 'pronto' : 'ainda não criado',
+            'ID do cliente' => $c['cid'] !== '' ? 'informado' : 'ausente',
+            'segredo do cliente' => ['ausente' => 'ausente', 'antigo' => 'salvo antes da correção: digite novamente', 'sem_chave' => 'chave ausente: digite novamente depois de definir a chave', 'ilegivel' => 'ILEGÍVEL (a chave mudou): digite novamente', 'ok' => 'presente e legível'][self::secretState()],
+            'modo de identidade' => ['off' => 'desligado', 'shadow' => 'sombra (WordPress autentica)', 'enforce' => 'ativo (motor autentica)'][$mode],
+            'migração' => $mode === 'enforce' ? 'promovida' : 'pendente (exige modo ativo e promoção aprovada)',
+            'configurado' => self::configured() ? 'sim' : 'não',
+            'ativo' => self::enabled() ? 'sim' : 'não',
+            'validação OAuth' => $v ? 'validada por troca real em ' . wp_date('d/m/Y H:i', $v['at']) : 'não validada (nenhuma troca real com o Google concluída)',
+        ];
+    }
+    /** Texto único para a tela de configurações. */
+    public static function statusText(): string { $o = []; foreach (self::statusRows() as $k => $v) $o[] = $k . ': ' . $v; return implode(' · ', $o); }
     private static function provider(): ?GoogleOidc {
-        $c = self::config(); $sec = self::box()->open($c['sec']); if ($c['cid'] === '' || !$sec) return null;
+        $c = self::config(); $sec = self::open($c['sec']); if ($c['cid'] === '' || $sec === null) return null;
         $http = static function (string $url, ?array $post): array {
             if (defined('MM_IDENTITY_LAB_IDP') && function_exists('wp_get_environment_type') && wp_get_environment_type() === 'local') $url = preg_replace('#^https://(oauth2\.googleapis\.com|www\.googleapis\.com)#', rtrim((string)MM_IDENTITY_LAB_IDP, '/'), $url); /* só em ambiente local: nunca por opção do banco */
             $r = $post === null ? wp_remote_get($url, ['timeout' => 8]) : wp_remote_post($url, ['timeout' => 8, 'body' => $post]);
@@ -34,24 +87,36 @@ final class External {
         };
         $cache = static function (string $k, ?array $v = null) { if ($v !== null) { set_transient('mm_' . $k, $v, HOUR_IN_SECONDS); return $v; } $x = get_transient('mm_' . $k); return is_array($x) ? $x : null; };
         $clock = new class implements \MundoMasculino\Identity\Clock { public function now(): int { return time(); } };
-        $g = new GoogleOidc($c['cid'], $sec, (string)get_option(Connector::OPT_SECRET), $http, $clock, $cache); Connector::engine()->enableProvider($g); return $g; /* o motor só aceita o provedor registrado, e só enquanto a rota está ligada */
+        $g = new GoogleOidc($c['cid'], $sec, Connector::internalSecret(), $http, $clock, $cache); Connector::engine()->enableProvider($g); return $g; /* o motor só aceita o provedor registrado, e só enquanto a rota está ligada */
     }
     public static function boot(): void {
         add_action('init', [self::class, 'route'], 1);
         add_action('woocommerce_login_form_end', [self::class, 'loginButtons']); add_action('woocommerce_register_form_end', static function () { if (!self::$slotUsed) echo self::button('register'); }); add_filter('archgti_mundom/auth/google', [self::class, 'coreSlot'], 10, 2);
         add_action('woocommerce_before_customer_login_form', [self::class, 'notice']);
+        /* Rotas de identidade fora da especulação (o WordPress já exclui links com query; isto é a segunda barreira). */
+        add_filter('wp_speculation_rules_href_exclude_paths', static fn($p) => array_merge((array)$p, ['/*\\?*mm-google=*', '/*\\?*mm-passkey=*']));
         add_shortcode('mm_google_button', static fn($a) => self::button((($a['mode'] ?? '') === 'register') ? 'register' : 'login'));
         add_shortcode('mm_passkey_button', static fn() => self::passkeyButton());
     }
-    private static function nocache(): void { if (!defined('DONOTCACHEPAGE')) define('DONOTCACHEPAGE', true); nocache_headers(); header('X-LiteSpeed-Cache-Control: no-cache, no-store'); header('X-Robots-Tag: noindex'); do_action('litespeed_control_set_nocache', 'mm-identity'); }
+    /** Cabeçalhos das rotas de identidade: nada em cache, sem referrer, sem indexação. */
+    private static function nocache(): void { if (!defined('DONOTCACHEPAGE')) define('DONOTCACHEPAGE', true); nocache_headers(); header('Cache-Control: no-store, private, max-age=0', true); header('Pragma: no-cache'); header('Referrer-Policy: no-referrer', true); header('X-LiteSpeed-Cache-Control: no-cache, no-store'); header('X-Robots-Tag: noindex'); do_action('litespeed_control_set_nocache', 'mm-identity'); }
     private static function ctx(): array { return ['ip' => Connector::ip(), 'ua' => (string)($_SERVER['HTTP_USER_AGENT'] ?? '')]; }
     private static function back(string $code, ?string $to = null): void { $u = $to ?: (function_exists('wc_get_page_permalink') ? wc_get_page_permalink('myaccount') : home_url('/')); wp_safe_redirect(add_query_arg('mm-g', $code, $u)); exit; }
+    /** Prefetch/prerender do navegador: negado antes de qualquer efeito (sem OAuth, sem estado, sem cookie). */
+    private static function speculative(): bool { foreach (['HTTP_PURPOSE', 'HTTP_SEC_PURPOSE', 'HTTP_X_MOZ'] as $h) { $v = strtolower((string)($_SERVER[$h] ?? '')); if (str_contains($v, 'prefetch') || str_contains($v, 'prerender')) return true; } return false; }
     public static function route(): void {
+        if (isset($_GET['mm-google']) || isset($_GET['mm-passkey'])) { self::nocache(); if (self::speculative()) { status_header(403); exit; } }
         if (isset($_GET['mm-google'])) {
-            self::nocache(); if (!self::enabled()) { status_header(404); exit; }
+            if (!self::enabled()) { status_header(404); exit; }
             $a = sanitize_key((string)$_GET['mm-google']); if ($a === 'start') self::start(); elseif ($a === 'callback') self::callback(); else { status_header(404); exit; }
         }
-        if (isset($_GET['mm-passkey'])) { self::nocache(); self::passkey(sanitize_key((string)$_GET['mm-passkey'])); }
+        if (isset($_GET['mm-passkey'])) self::passkey(sanitize_key((string)$_GET['mm-passkey']));
+    }
+    /** Destino de retorno: só dentro da própria loja (http/https, mesmo host). Vazio = destino padrão. */
+    public static function safeTarget(string $u): string {
+        $u = trim($u); if ($u === '' || strlen($u) > 2048 || preg_match('/[\x00-\x1F\x7F\\\\]/', $u) || str_starts_with($u, '//')) return '';
+        $abs = str_starts_with($u, '/') ? home_url($u) : $u; $scheme = wp_parse_url($abs, PHP_URL_SCHEME); $host = wp_parse_url($abs, PHP_URL_HOST);
+        return in_array($scheme, ['http', 'https'], true) && is_string($host) && strcasecmp($host, (string)wp_parse_url(home_url('/'), PHP_URL_HOST)) === 0 ? $abs : '';
     }
     /** Inicia o fluxo. login: GET público; link/reauth: só POST autenticado com nonce da sessão (evita CSRF que vincule a conta do atacante). */
     public static function start(string $forced = ''): void {
@@ -60,24 +125,51 @@ final class External {
         elseif (is_user_logged_in()) self::back('already');
         if (!in_array($purpose, ['login', 'link', 'reauth'], true)) { status_header(400); exit; }
         $p = self::provider(); if (!$p) { status_header(404); exit; }
-        $state = bin2hex(random_bytes(32)); $nonce = bin2hex(random_bytes(24)); $to = isset($_REQUEST['redirect_to']) ? wp_validate_redirect((string)wp_unslash($_REQUEST['redirect_to']), '') : '';
-        set_transient('mm_g_' . substr(hash('sha256', $state), 0, 40), ['n' => $nonce, 'p' => $purpose, 'row' => $row, 'to' => $to], 600);
-        setcookie(self::COOKIE, $state, ['expires' => time() + 600, 'path' => COOKIEPATH ?: '/', 'domain' => COOKIE_DOMAIN ?: '', 'secure' => is_ssl(), 'httponly' => true, 'samesite' => 'Lax']); /* Lax: Strict não voltaria do Google */
+        $state = bin2hex(random_bytes(32)); $nonce = bin2hex(random_bytes(24)); $to = self::safeTarget(isset($_REQUEST['redirect_to']) ? (string)wp_unslash($_REQUEST['redirect_to']) : '');
+        if (!self::putState($state, ['n' => $nonce, 'p' => $purpose, 'row' => $row, 'to' => $to, 'exp' => time() + self::STATE_TTL])) { status_header(503); exit; }
+        setcookie(self::cookie($state), $state, ['expires' => time() + self::STATE_TTL, 'path' => COOKIEPATH ?: '/', 'domain' => COOKIE_DOMAIN ?: '', 'secure' => is_ssl(), 'httponly' => true, 'samesite' => 'Lax']); /* Lax: Strict não voltaria do Google. Um cookie por estado: abas paralelas não se atrapalham. */
         wp_redirect($p->authorizationUrl($state, $nonce, self::redirectUri())); exit; /* host fixo do Google, montado no provedor */
     }
-    private static function clear(): void { setcookie(self::COOKIE, '', ['expires' => time() - 3600, 'path' => COOKIEPATH ?: '/', 'domain' => COOKIE_DOMAIN ?: '', 'httponly' => true]); }
+    /** Cookie de um estado específico (nome derivado do próprio estado). */
+    private static function cookie(string $state): string { return 'mm_g_' . substr(hash('sha256', $state), 0, 16); }
+    private static function clear(string $state): void { setcookie(self::cookie($state), '', ['expires' => time() - 3600, 'path' => COOKIEPATH ?: '/', 'domain' => COOKIE_DOMAIN ?: '', 'secure' => is_ssl(), 'httponly' => true, 'samesite' => 'Lax']); }
+    private static function stateKey(string $state): string { return self::STATE . hash('sha256', $state); }
+    /** Grava o estado uma única vez (INSERT IGNORE sobre nome único: nunca sobrescreve outro estado). Remove registros vencidos (lote pequeno). */
+    private static function putState(string $state, array $rec): bool {
+        global $wpdb; $like = $wpdb->esc_like(self::STATE) . '%'; $now = time();
+        foreach ((array)$wpdb->get_results($wpdb->prepare("SELECT option_name, option_value FROM {$wpdb->options} WHERE option_name LIKE %s LIMIT 50", $like), ARRAY_A) as $old) {
+            $o = json_decode((string)$old['option_value'], true); if (is_array($o) && (int)($o['exp'] ?? 0) < $now) $wpdb->delete($wpdb->options, ['option_name' => $old['option_name'], 'option_value' => $old['option_value']]);
+        }
+        return $wpdb->query($wpdb->prepare("INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')", self::stateKey($state), wp_json_encode($rec))) === 1;
+    }
+    /** Uso único: a remoção condicional ao MESMO valor é a autoridade. Só uma requisição concorrente recebe 1 linha afetada. */
+    public static function consumeState(string $state): ?array {
+        global $wpdb; if (preg_match('/\A[a-f0-9]{64}\z/', $state) !== 1) return null;
+        $name = self::stateKey($state); $val = $wpdb->get_var($wpdb->prepare("SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $name));
+        if (!is_string($val)) return null;
+        if ($wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->options} WHERE option_name = %s AND option_value = %s", $name, $val)) !== 1) return null;
+        wp_cache_delete($name, 'options'); $rec = json_decode($val, true);
+        return is_array($rec) && (int)($rec['exp'] ?? 0) >= time() ? $rec : null;
+    }
     public static function callback(): void {
-        $state = isset($_GET['state']) ? preg_replace('/[^a-f0-9]/', '', (string)$_GET['state']) : ''; $ck = isset($_COOKIE[self::COOKIE]) ? preg_replace('/[^a-f0-9]/', '', (string)$_COOKIE[self::COOKIE]) : '';
-        $key = 'mm_g_' . substr(hash('sha256', $state), 0, 40); $st = strlen($state) === 64 && $ck !== '' && hash_equals($ck, $state) ? get_transient($key) : false;
-        delete_transient($key); self::clear(); /* uso único, mesmo que o resto falhe */
+        $raw = isset($_GET['state']) ? (string)wp_unslash($_GET['state']) : ''; /* formato exato: nada é removido ou "corrigido" */
+        if (preg_match('/\A[a-f0-9]{64}\z/', $raw) !== 1) self::back('fail');
+        $ck = isset($_COOKIE[self::cookie($raw)]) ? (string)$_COOKIE[self::cookie($raw)] : '';
+        self::clear($raw); /* o cookie deste estado sai sempre */
+        $st = ($ck !== '' && hash_equals($ck, $raw)) ? self::consumeState($raw) : null; /* só o navegador que começou consome */
         if (!is_array($st)) self::back('fail');
         if (isset($_GET['error']) || empty($_GET['code'])) self::back('cancel');
         $p = self::provider(); $e = Connector::engine(); $ctx = self::ctx(); if (!$p) self::back('fail');
-        try { $cl = $p->exchange((string)wp_unslash($_GET['code']), (string)$st['n'], self::redirectUri(), $state); } catch (\Throwable) { self::back('fail'); }
+        try { $cl = $p->exchange((string)wp_unslash($_GET['code']), (string)$st['n'], self::redirectUri(), $raw); } catch (\Throwable) { self::back('fail'); }
+        self::recordValidation(); /* troca real e ID token validado */
         $row = (string)$st['row']; $cur = Connector::currentRow();
         if ($st['p'] === 'link' || $st['p'] === 'reauth') {
             if ($row === '' || $cur !== $row) self::back('fail', self::secUrl()); /* a sessão que começou é a que termina */
-            if ($st['p'] === 'link') self::back($e->linkExternal(new SessionRef($row), 'google', $cl, $ctx) ? 'linked' : 'linkfail', self::secUrl());
+            if ($st['p'] === 'link') {
+                $owner = email_exists($cl['email']); /* e-mail do Google de outra conta da loja: recusa (L2) */
+                if ($owner && (int)$owner !== (int)get_current_user_id()) { $acct = (string)(Connector::store()->find('sessions', ['id' => $row])['account_id'] ?? ''); $e->audit('account.link_refused_email', $acct !== '' ? $acct : null, $ctx, ['provider' => 'google']); self::back('linkfail', self::secUrl()); }
+                self::back($e->linkExternal(new SessionRef($row), 'google', $cl, $ctx) ? 'linked' : 'linkfail', self::secUrl());
+            }
             self::back($e->reauthenticateExternal($row, 'google', $cl, $ctx) ? 'reauth' : 'fail', self::secUrl());
         }
         if (is_user_logged_in()) self::back('already');
@@ -86,7 +178,7 @@ final class External {
         $r = $e->loginExternal('google', $cl, $ctx); if (!empty($r['link_required'])) self::back('exists');
         $acc = !empty($r['ok']) ? (string)$r['account'] : (!empty($r['mfa']) ? (string)$e->mfaChallengeAccount((string)$r['challenge']) : ''); if ($acc === '') self::back('fail');
         $wp = self::wpUser($acc, $cl['email']); if (!$wp || !Connector::isCustomer($wp)) { if (!empty($r['ok'])) $e->revoke($acc, (string)($e->sessionRow($r['session'])['id'] ?? ''), $ctx); self::back('fail'); }
-        if (!empty($_REQUEST['redirect_to']) || $st['to'] !== '') $_REQUEST['redirect_to'] = $st['to'];
+        if ($st['to'] !== '') $_REQUEST['redirect_to'] = $st['to'];
         if (!empty($r['mfa'])) { Mfa::start((string)$r['challenge'], $wp); self::back('fail'); } /* segundo passo na página própria; chega lá com redirecionamento e exit */
         Connector::trust($wp->ID, (string)$r['session']); wp_set_current_user($wp->ID); wp_set_auth_cookie($wp->ID, true);
         wp_safe_redirect($st['to'] ?: (function_exists('wc_get_page_permalink') ? wc_get_page_permalink('myaccount') : home_url('/'))); exit;

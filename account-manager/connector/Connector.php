@@ -8,6 +8,18 @@ use MundoMasculino\Identity\Factors\TotpFactor;
 final class Connector {
     public const CRON = 'mm_identity_purge'; public const OPT_MODE = 'mm_identity_mode'; public const OPT_SECRET = 'mm_identity_secret'; public const PROVIDER = 'wordpress';
     private static ?Engine $engine = null; private static ?WpdbStore $store = null; /** @var array<int,array{sid:string,row:string}> */ private static array $ok = []; private static ?string $currentRow = null;  /** @var array<int,true> */ private static array $fresh = [];
+    /** Segredo interno do motor: criado uma única vez (INSERT IGNORE sobre nome único) e relido direto do banco.
+     *  Não usa get_option: o cache de "opção ausente" (notoptions) faria uma criação recém-feita parecer inexistente. */
+    public static function internalSecret(): string {
+        global $wpdb; $read = static fn(): string => (string)$wpdb->get_var($wpdb->prepare("SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", self::OPT_SECRET));
+        if (strlen($read()) < 32) {
+            $wpdb->query($wpdb->prepare("INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')", self::OPT_SECRET, bin2hex(random_bytes(32))));
+        }
+        wp_cache_delete(self::OPT_SECRET, 'options'); wp_cache_delete('notoptions', 'options');
+        $s = $read(); if (strlen($s) < 32) throw new \RuntimeException('Segredo interno do motor indisponível.');
+        return $s;
+    }
+    public static function hasInternalSecret(): bool { global $wpdb; return strlen((string)$wpdb->get_var($wpdb->prepare("SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", self::OPT_SECRET))) >= 32; }
     /** Carrega motor e conector mesmo com o modo desligado (somente leitura/administração pelo ArchPanel). */
     public static function load(): bool {
         if (class_exists(self::class, false) && class_exists(Engine::class, false)) return true;
@@ -18,7 +30,7 @@ final class Connector {
     public static function store(): WpdbStore { global $wpdb; return self::$store ??= new WpdbStore($wpdb); }
     public static function engine(): Engine {
         if (self::$engine) return self::$engine;
-        $secret = (string)get_option(self::OPT_SECRET, ''); if ($secret === '') { $secret = bin2hex(random_bytes(32)); add_option(self::OPT_SECRET, $secret, '', 'no'); }
+        $secret = self::internalSecret();
         $clock = new class implements Clock { public function now(): int { return time(); } };
         $mail = new class implements Mailer { public function send(string $to, string $t, array $v): void { wp_mail($to, self::subject($t), self::body($t, $v)); } private static function subject(string $t): string { return ['verify_email' => 'Confirme seu e-mail', 'recover' => 'Redefinir sua senha', 'register_existing' => 'Você já tem uma conta', 'factor_removed' => 'Um método de segurança foi removido', 'password_changed' => 'Sua senha foi alterada', 'mfa_locked' => 'Tentativas de verificação bloqueadas', 'provider_linked' => 'Entrada com o Google ativada na sua conta', 'provider_unlinked' => 'Entrada com o Google removida da sua conta', 'passkey_added' => 'Uma chave de acesso foi adicionada à sua conta'][$t] ?? 'Aviso da sua conta'; } private static function body(string $t, array $v): string { return 'Aviso de segurança da sua conta Mundo Masculino (' . $t . '). Se não foi você, redefina sua senha.' . (isset($v['token']) ? "\n" . add_query_arg('mm-token', $v['token'], function_exists('wc_get_page_permalink') ? wc_get_page_permalink('myaccount') : home_url('/')) : ''); } };
         $q = new class implements Scheduler { public function defer(callable $f): void { add_action('shutdown', $f); } }; /* depois da resposta ao cliente; sem diferença de tempo observável */

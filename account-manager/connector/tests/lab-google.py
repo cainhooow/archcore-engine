@@ -12,6 +12,8 @@ def req(op,path,data=None,headers=None):
     r=urllib.request.Request(path if path.startswith('http') else URL+path,data=urllib.parse.urlencode(data).encode() if data is not None else None,headers=headers or {})
     try: x=op.open(r); return x.status,dict(x.headers),x.read().decode('utf8','replace')
     except urllib.error.HTTPError as e: return e.code,dict(e.headers),e.read().decode('utf8','replace')
+import hashlib
+def cookie_name(state): return 'mm_g_'+hashlib.sha256(state.encode()).hexdigest()[:16]
 def authed(cj): return any(c.name.startswith('wordpress_logged_in') for c in cj)
 def logged_in(op): st,h,b=req(op,'/my-account/'); return 'customer-logout' in b or 'woocommerce-MyAccount-navigation' in b
 def pwlogin(user,pw):
@@ -47,7 +49,7 @@ st,h,b=req(op,'/my-account/'); ck('a página de login nunca contém o segredo','
 cj,op=client(); st,h=start(op); loc,q=parse(h)
 ck('start: redireciona ao host fixo do Google com PKCE S256, state e nonce',st==302 and loc.startswith('https://accounts.google.com/o/oauth2/v2/auth?') and q.get('code_challenge_method')=='S256' and len(q.get('state',''))==64 and len(q.get('nonce',''))>=32 and q.get('response_type')=='code',loc)
 ck('start: escopo mínimo (openid email) e URI de redirecionamento exata',q.get('scope')=='openid email' and q.get('redirect_uri')==URL+'/?mm-google=callback',q.get('scope'))
-ck('start: cookie de estado httpOnly + SameSite=Lax',any('mm_g=' in v and 'httponly' in v.lower() and 'samesite=lax' in v.lower() for k,v in h.items() if k.lower()=='set-cookie') or any(c.name=='mm_g' and c.has_nonstandard_attr('HttpOnly') for c in cj))
+ck('start: cookie de estado httpOnly + SameSite=Lax (nome por estado)',any(v.startswith('mm_g_') and 'httponly' in v.lower() and 'samesite=lax' in v.lower() for k,v in h.items() if k.lower()=='set-cookie') or any(c.name.startswith('mm_g_') and c.has_nonstandard_attr('HttpOnly') for c in cj))
 ck('start: sem cache (no-store / LiteSpeed)','no-store' in h.get('Cache-Control','').lower() and 'no-cache' in h.get('X-LiteSpeed-Cache-Control','').lower(),h)
 # 3) cadastro novo
 cj,op=client(); q,st,h=google_login(op,G('g-new-1','novo-g@example.test'))
@@ -57,7 +59,7 @@ ck('o vínculo é só pelo motor (provedor google)',ops('linked','novo-g@example
 # replay do estado
 cj2,op2=client(); st0,h0=start(op2); l0,q0=parse(h0); code=b64(dict(G('g-new-2','n2@example.test'),nonce=q0['nonce']))
 st,h,b=req(op2,'/?mm-google=callback&code=%s&state=%s'%(code,q0['state'])); st,h,b=req(op2,'/?mm-google=callback&code=%s&state=%s'%(code,q0['state']))
-cj9,op9=client(); st,h,b=req(op9,'/?mm-google=callback&code=%s&state=%s'%(code,q0['state']),None,{'Cookie':'mm_g='+q0['state']}); ck('state de uso único: repetir o callback (mesmo cookie) falha e não abre sessão',not authed(cj9) and 'mm-g=fail' in h.get('Location',''))
+cj9,op9=client(); st,h,b=req(op9,'/?mm-google=callback&code=%s&state=%s'%(code,q0['state']),None,{'Cookie':cookie_name(q0['state'])+'='+q0['state']}); ck('state de uso único: repetir o callback (mesmo cookie) falha e não abre sessão',not authed(cj9) and 'mm-g=fail' in h.get('Location',''))
 cj3,op3=client(); st0,h0=start(op3); l0,q0=parse(h0)
 st,h,b=req(op3,'/?mm-google=callback&code=%s&state=%s'%(b64(dict(G('g-x','x@example.test'),nonce=q0['nonce'])),'0'*64)); ck('state diferente do cookie é recusado',not authed(cj3) and st==302 and 'mm-g=fail' in h.get('Location',''))
 cj4,op4=client(); st0,h0=start(op4); l0,q0=parse(h0); op5=client()[1]
