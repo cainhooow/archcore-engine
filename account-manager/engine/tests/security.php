@@ -94,6 +94,9 @@ foreach (['memory', 'pdo'] as $kind) { [$e, $c, $m, $q, $s] = rig($kind); $__s =
   $lg = $e->login('ver@x.test', 'senha-longa-123', $x); ck($P . 'mesmo subject não vincula a duas contas', !$e->linkExternal($lg['session'], 'google', ['subject' => 'g-1', 'email' => 'ver@x.test', 'email_verified' => true], $x));
   $cv = ['subject' => 'g-3', 'email' => 'ver@x.test', 'email_verified' => true]; ck($P . 'vínculo com sessão recente funciona e avisa por e-mail', $e->linkExternal($lg['session'], 'google', $cv, $x) && !$e->linkExternal($lg['session'], 'google', ['subject' => 'g-3b'] + $cv, $x));
   $e->unlinkExternal($lg['session'], 'google', $x); ck($P . 'desvincular com senha existente funciona', $e->linkedAccount('google', 'g-3') === null); $e->linkExternal($lg['session'], 'google', $cv, $x);
+  /* L2: e-mail do Google que pertence a OUTRA conta local não é vinculado (nem funde, nem troca o identificador) */
+  mk($e, $q, 'l2-owner@x.test'); mk($e, $q, 'l2-other@x.test'); $lo = $e->login('l2-other@x.test', 'senha-longa-123', $x);
+  ck($P . 'L2: vínculo recusado quando o e-mail do Google é de outra conta', !$e->linkExternal($lo['session'], 'google', ['subject' => 'g-l2', 'email' => 'l2-owner@x.test', 'email_verified' => true], $x) && $e->linkedAccount('google', 'g-l2') === null);
   /* Google-only: não remove o último método; sessão velha não vincula */
   $go = $e->loginExternal('google', ['subject' => 'g-solo', 'email' => 'solo@x.test', 'email_verified' => true], $x); ck($P . 'conta criada pelo Google nasce sem senha e já vinculada', $go['ok'] && $e->linkedProviders($go['account']) === ['google'] && $s->find('credentials', ['account_id' => $go['account']]) === null);
   ck($P . 'não remove o último método de entrada', !$e->unlinkExternal($go['session'], 'google', $x) && $e->linkedAccount('google', 'g-solo') === $go['account']);

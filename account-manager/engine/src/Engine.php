@@ -312,6 +312,8 @@ final class Engine {
         $f = $this->freshAccount($sid); if (!$f || !isset($this->idp[$provider]) || !$claims['email_verified'] || $claims['subject'] === '') return false;
         $acc = $f['account']; $a = $this->s->find('accounts', ['id' => $acc]); if (!$a || ($a['authority'] ?? '') !== 'engine' || $a['status'] !== 'active') return false;
         if ($this->s->find('links', ['account_id' => $acc, 'provider' => $provider])) return false; /* um vínculo por provedor e conta */
+        /* L2: o e-mail do provedor pertence a OUTRA conta local? Recusa (nunca funde nem troca o ID). Não depende de e-mail verificado para recusar. */
+        $owner = $this->s->find('accounts', ['email' => self::email((string)$claims['email'])]); if ($owner && $owner['id'] !== $acc) { $this->audit('account.link_refused_email', $acc, $ctx, ['provider' => $provider]); return false; }
         try { $this->s->insert('links', ['account_id' => $acc, 'provider' => $provider, 'external_id' => $claims['subject']]); } catch (UniqueViolation) { return false; }
         $this->q->defer(fn() => $this->m->send((string)$a['email'], 'provider_linked', ['provider' => $provider])); $this->audit('account.linked', $acc, $ctx, ['provider' => $provider]); return true;
     }
