@@ -99,6 +99,7 @@ def rollback_profile(contract, tree, log, prod_base):
 def checks_in(text):
     """Verificações reais registradas no relatório ('OK <n> verificações', linhas PASS, 'falhas: 0 de <n>'); 0 se não houver nenhuma, e então o gate é recusado (nunca o tamanho do log)."""
     n = sum(int(m) for m in re.findall(r'^OK (\d+) ', text, re.M)) + len(re.findall(r'^PASS\b', text, re.M)) + sum(int(m) for m in re.findall(r'falhas: 0 de (\d+)', text))
+    n += sum(int(m) for m in re.findall(r'^(\d+) verificações, 0 falhas', text, re.M)) + sum(int(a) for a, b in re.findall(r'(\d+)/(\d+) checks passed', text) if a == b)
     return n
 
 def main():
