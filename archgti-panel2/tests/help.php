@@ -17,5 +17,6 @@ $low = wp_insert_user(['user_login' => 'qa_help_' . wp_rand(), 'user_pass' => wp
 wp_set_current_user($low);
 $mine = archpanel2_help_index();
 $check('conta sem acesso não vê telas restritas', !array_intersect(array_column($mine, 'id'), ['pedidos', 'usuarios', 'campanhas']));
+require_once ABSPATH . 'wp-admin/includes/user.php';
 wp_delete_user($low);
 exit($fails ? 1 : 0);
