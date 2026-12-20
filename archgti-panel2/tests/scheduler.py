@@ -135,20 +135,21 @@ def reusable(record, fp, results):
         return False
 
 
-def swap_free_fraction():
-    """Fração livre da swap (1.0 sem swap). Swap esgotada faz qualquer laboratório ficar lento, mesmo sozinho: MemAvailable não mostra isso."""
-    try:
-        info = {l.split(':')[0]: int(l.split()[1]) for l in open('/proc/meminfo')}
-        return info['SwapFree'] / info['SwapTotal'] if info.get('SwapTotal') else 1.0
-    except (OSError, KeyError, ValueError):
-        return 1.0
+def swap_in_rate(window=2.0):
+    """Páginas/s lidas da swap numa janela curta. Swap cheia de páginas frias não atrapalha; swap sendo lida de volta (thrashing) atrapalha qualquer laboratório, mesmo sozinho."""
+    def sample():
+        try:
+            return next(int(l.split()[1]) for l in open('/proc/vmstat') if l.startswith('pswpin '))
+        except (OSError, StopIteration, ValueError):
+            return 0
+    a = sample(); time.sleep(window); return (sample() - a) / window
 
 
-WAIT_MS, WAIT_PRESSURE_MS, SWAP_LOW = 8000, 24000, 0.10  # espera por elemento: ociosa x sob pressão (limitada, nunca ilimitada)
+WAIT_MS, WAIT_PRESSURE_MS, SWAPIN_HIGH = 8000, 24000, 200  # páginas/s  # espera por elemento: ociosa x sob pressão (limitada, nunca ilimitada)
 
 
 def wait_ms():
-    return WAIT_PRESSURE_MS if swap_free_fraction() < SWAP_LOW else WAIT_MS
+    return WAIT_PRESSURE_MS if swap_in_rate() > SWAPIN_HIGH else WAIT_MS
 
 
 def free_kb():
@@ -216,7 +217,7 @@ class Run:
     def queue(self, names, table, slots):
         pending = sorted(names, key=lambda n: -self.history.get(n, table[n][1]))
         while pending or self.running:
-            while pending and len(self.running) < slots and (not self.running or (free_kb() > self.min_free and swap_free_fraction() >= SWAP_LOW)):
+            while pending and len(self.running) < slots and (not self.running or (free_kb() > self.min_free and swap_in_rate(0.5) <= SWAPIN_HIGH)):
                 n = pending.pop(0); self.start(n, table[n]); time.sleep(self.stagger)
             time.sleep(self.tick)
             for n in [n for n, v in self.running.items() if v[0].poll() is not None]:

@@ -33,7 +33,7 @@ class Contract(unittest.TestCase):
         self.assertEqual(len(seen), len(self.table))  # reaproveitada não é nova execução
 
     def test_memory_pressure_widens_the_wait_and_serializes_admission(self):
-        s.swap_free_fraction = lambda: 0.05
+        s.swap_in_rate = lambda w=2.0: 9999
         try:
             self.assertEqual(s.wait_ms(), s.WAIT_PRESSURE_MS)
             seen = []
@@ -45,7 +45,7 @@ class Contract(unittest.TestCase):
             self.assertTrue(all(r['wait_ms'] == s.WAIT_PRESSURE_MS for r in led.values()))
         finally:
             s.Run.start = real
-            s.swap_free_fraction = lambda: 1.0
+            s.swap_in_rate = lambda w=2.0: 0
         self.assertEqual(s.wait_ms(), s.WAIT_MS)
 
     def test_failure_propagates_and_is_never_reused(self):
