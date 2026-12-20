@@ -41,7 +41,7 @@ $bad('nonce diferente é recusado', $claims(['nonce' => 'outro'])); $bad('kid de
 $bad('algoritmo HS256 com a chave pública como segredo é recusado', [], JWT::encode($claims(), $jwks['keys'][0]['n'], 'HS256', 'k1'));
 $bad('token sem assinatura (alg none) é recusado', [], $b64('{"alg":"none","typ":"JWT"}') . '.' . $b64(json_encode($claims())) . '.');
 $bad('sem sub/e-mail é recusado', $claims(['sub' => '']));
-$tokenResp = ['id_token' => $sign($claims(['email_verified' => 'true']))]; ck('email_verified como texto não conta como verificado', $g->exchange('c', 'n1', 'https://loja.test/cb', 'st1')['email_verified'] === false);
+$bad('email_verified como texto é recusado (R8: exige verdadeiro booleano)', $claims(['email_verified' => 'true'])); $bad('email não verificado é recusado no ID token (R8)', $claims(['email_verified' => false]));
 $bad('aud múltipla sem azp igual ao client é recusada', $claims(['aud' => ['cid', 'outro']])); $tokenResp = ['id_token' => $sign($claims(['aud' => ['cid', 'outro'], 'azp' => 'cid']))]; ck('aud múltipla com azp correto passa', $g->exchange('c', 'n1', 'https://loja.test/cb', 'st1')['subject'] === '1234');
 $hits = 0; $store = []; $http2 = function (string $u, ?array $p) use (&$hits, $jwks, &$tokenResp) { if ($p === null) $hits++; return $p === null ? $jwks : $tokenResp; }; $cache = function (string $k, ?array $v = null) use (&$store) { if ($v !== null) $store[$k] = $v; return $store[$k] ?? null; };
 $g2 = new GoogleOidc('cid', 'csec', 'segredo-de-teste', $http2, $cc, $cache); $g2->claims($sign($claims()), 'n1'); $g2->claims($sign($claims()), 'n1'); ck('JWKS vem do cache na segunda validação', $hits === 1);

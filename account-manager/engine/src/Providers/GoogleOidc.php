@@ -25,12 +25,39 @@ final class GoogleOidc implements ExternalIdentityProvider {
         if (empty($tok['id_token']) || !is_string($tok['id_token'])) throw new \RuntimeException('Resposta sem id_token.');
         return $this->claims($tok['id_token'], $nonce);
     }
-    /** @return array{subject:string,email:string,email_verified:bool} */
+    /** Pequena tolerância de relógio (segundos). Restrita a esta validação e restaurada no finally. */
+    public const LEEWAY = 60;
+    /** Algoritmo único aceito para o ID token (lista fechada: nunca "none", HS*, nem o que o cabeçalho pedir). */
+    public const ALG = 'RS256';
+
+    /** Valida o ID token e devolve as afirmações. Qualquer falha lança RuntimeException genérica (sem detalhe que vaze ao cliente).
+     *  @return array{subject:string,email:string,email_verified:bool} */
     public function claims(string $idToken, string $nonce): array {
-        JWT::$timestamp = $this->clock->now(); JWT::$leeway = 60;
-        try { try { $c = (array)JWT::decode($idToken, JWK::parseKeySet($this->keys(), 'RS256')); } catch (\UnexpectedValueException $e) { if (!$this->cache) throw $e; $c = (array)JWT::decode($idToken, JWK::parseKeySet($this->keys(true), 'RS256')); } } finally { JWT::$timestamp = null; }
-        $aud = (array)($c['aud'] ?? []);
-        if (!in_array($c['iss'] ?? '', self::ISSUERS, true) || !in_array($this->clientId, $aud, true) || !hash_equals($nonce, (string)($c['nonce'] ?? '')) || (count($aud) > 1 && ($c['azp'] ?? '') !== $this->clientId) || empty($c['sub']) || empty($c['email'])) throw new \RuntimeException('ID token recusado.');
-        return ['subject' => (string)$c['sub'], 'email' => (string)$c['email'], 'email_verified' => ($c['email_verified'] ?? false) === true];
+        $parts = explode('.', $idToken); if (count($parts) !== 3) throw new \RuntimeException('ID token recusado.');
+        $header = json_decode(self::b64u($parts[0]) ?? '', true);
+        if (!is_array($header) || ($header['alg'] ?? null) !== self::ALG) throw new \RuntimeException('ID token recusado.');
+        $kid = is_string($header['kid'] ?? null) ? $header['kid'] : '';
+        /* Estado global do php-jwt: guardado e restaurado em finally, mesmo quando a validação falha. */
+        $prevLeeway = JWT::$leeway; $prevTs = JWT::$timestamp;
+        try {
+            JWT::$leeway = self::LEEWAY; JWT::$timestamp = $this->clock->now();
+            $keys = $this->keys(); /* busca nova só quando o kid não está no cache: nada de nova busca por token inválido */
+            if (!$this->hasKid($keys, $kid)) $keys = $this->keys(true);
+            $c = (array)JWT::decode($idToken, JWK::parseKeySet($keys, self::ALG));
+        } catch (\Throwable) {
+            throw new \RuntimeException('ID token recusado.');
+        } finally { JWT::$leeway = $prevLeeway; JWT::$timestamp = $prevTs; }
+        $aud = is_string($c['aud'] ?? null) ? [$c['aud']] : (is_array($c['aud'] ?? null) ? $c['aud'] : []);
+        $okExp = (is_int($c['exp'] ?? null) || is_float($c['exp'] ?? null)); /* exp numérico é obrigatório (php-jwt só checa quando existe) */
+        $okAzp = !isset($c['azp']) || $c['azp'] === $this->clientId;
+        $okAzpMulti = count($aud) <= 1 || ($c['azp'] ?? null) === $this->clientId;
+        if (!$okExp || !in_array($c['iss'] ?? null, self::ISSUERS, true) || !in_array($this->clientId, $aud, true) || !$okAzp || !$okAzpMulti
+            || !is_string($c['nonce'] ?? null) || $c['nonce'] === '' || !hash_equals($nonce, $c['nonce'])
+            || !is_string($c['sub'] ?? null) || $c['sub'] === '' || !is_string($c['email'] ?? null) || $c['email'] === ''
+            || ($c['email_verified'] ?? null) !== true) throw new \RuntimeException('ID token recusado.');
+        return ['subject' => (string)$c['sub'], 'email' => (string)$c['email'], 'email_verified' => true];
     }
+    /** @param array<string,mixed>|null $keys */
+    private function hasKid($keys, string $kid): bool { foreach ((array)($keys['keys'] ?? []) as $k) if (is_array($k) && ($k['kid'] ?? null) === $kid && $kid !== '') return true; return false; }
+    private static function b64u(string $s): ?string { $d = base64_decode(strtr($s, '-_', '+/') . str_repeat('=', (4 - strlen($s) % 4) % 4), true); return $d === false ? null : $d; }
 }
