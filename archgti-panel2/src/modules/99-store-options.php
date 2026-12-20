@@ -11,6 +11,11 @@ function ap2_wc_defs(array $ids): array {
         if (!method_exists($page, 'get_settings_for_section')) continue;
         foreach (array_keys($page->get_sections() ?: ['' => '']) as $section) {
             foreach ((array) $page->get_settings_for_section($section) as $f) {
+                // A fonte dos e-mails usa um campo próprio do WooCommerce; aqui vira uma lista com as mesmas fontes.
+                if (($f['type'] ?? '') === 'email_font_family' && class_exists('Automattic\\WooCommerce\\Internal\\Email\\EmailFont')) {
+                    $names = array_keys(\Automattic\WooCommerce\Internal\Email\EmailFont::$font);
+                    $f = ['type' => 'select', 'options' => array_combine($names, $names), 'title' => $f['title'] ?? 'Fonte dos e-mails'] + $f;
+                }
                 if (isset($f['id'], $f['type']) && in_array($f['id'], $ids, true) && in_array($f['type'], ['checkbox', 'text', 'email', 'number', 'textarea', 'select', 'color'], true)) $found[$f['id']] = $f;
             }
         }
@@ -19,7 +24,7 @@ function ap2_wc_defs(array $ids): array {
 }
 
 foreach ([
-    ['config-email-aparencia', 'E-mails: resposta e cabeçalho', 'mail', 67, ['woocommerce_email_reply_to_enabled', 'woocommerce_email_reply_to_name', 'woocommerce_email_reply_to_address', 'woocommerce_email_header_image_width', 'woocommerce_email_header_alignment', 'woocommerce_email_footer_text_color']],
+    ['config-email-aparencia', 'E-mails: resposta e cabeçalho', 'mail', 67, ['woocommerce_email_font_family', 'woocommerce_email_reply_to_enabled', 'woocommerce_email_reply_to_name', 'woocommerce_email_reply_to_address', 'woocommerce_email_header_image_width', 'woocommerce_email_header_alignment', 'woocommerce_email_footer_text_color']],
     ['config-pdv', 'Dados para venda no balcão', 'box', 68, ['woocommerce_pos_store_name', 'woocommerce_pos_store_address', 'woocommerce_pos_store_phone', 'woocommerce_pos_store_email', 'woocommerce_pos_refund_returns_policy']],
     ['config-loja-extras', 'Catálogo, estoque e contas', 'gear', 69, ['woocommerce_placeholder_image', 'woocommerce_notify_backorder', 'agce_sellable_only', 'woocommerce_allow_bulk_remove_personal_data']],
     ['config-simulador-frete', 'Simulador de frete no produto', 'pulse', 70, ['wc_shipping_simulator_auto_insert', 'wc_shipping_simulator_requires_variation', 'wc_shipping_simulator_autofill_addresses', 'wc_shipping_simulator_update_address', 'wc_shipping_simulator_form_title', 'wc_shipping_simulator_input_placeholder', 'wc_shipping_simulator_submit_label', 'wc_shipping_simulator_after_results', 'wc_shipping_simulator_no_results', 'wc_shipping_simulator_debug_mode']],
