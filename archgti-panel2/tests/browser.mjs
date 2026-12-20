@@ -313,3 +313,4 @@ fs.writeFileSync(RESULTS + '/browser.json', JSON.stringify({ at: new Date().toIS
 const failed = results.filter((r) => !r.ok);
 console.log(`${results.length - failed.length}/${results.length} aprovados; erros de console: ${new Set(problems).size}`);
 for (const f of failed) console.log('FALHOU', f.ids.join(','), f.name, '::', f.error.replace(/\s+/g, ' ').slice(0, 230));
+process.exitCode = failed.length ? 1 : 0;
