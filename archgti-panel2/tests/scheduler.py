@@ -135,6 +135,22 @@ def reusable(record, fp, results):
         return False
 
 
+def swap_free_fraction():
+    """Fração livre da swap (1.0 sem swap). Swap esgotada faz qualquer laboratório ficar lento, mesmo sozinho: MemAvailable não mostra isso."""
+    try:
+        info = {l.split(':')[0]: int(l.split()[1]) for l in open('/proc/meminfo')}
+        return info['SwapFree'] / info['SwapTotal'] if info.get('SwapTotal') else 1.0
+    except (OSError, KeyError, ValueError):
+        return 1.0
+
+
+WAIT_MS, WAIT_PRESSURE_MS, SWAP_LOW = 8000, 24000, 0.10  # espera por elemento: ociosa x sob pressão (limitada, nunca ilimitada)
+
+
+def wait_ms():
+    return WAIT_PRESSURE_MS if swap_free_fraction() < SWAP_LOW else WAIT_MS
+
+
 def free_kb():
     return int(re.search(r'MemAvailable:\s+(\d+)', pathlib.Path('/proc/meminfo').read_text()).group(1))
 
@@ -158,7 +174,7 @@ class Run:
             (self.results / f).unlink(missing_ok=True)
         (self.results / 'logs').mkdir(parents=True, exist_ok=True)
         lab = f'mm-ap2q-{self.run_id}-{name}'
-        env = dict(os.environ, LAB_NAME=lab, LAB_ENV_FILE=f'/tmp/{lab}.env', LAB_OWNER=self.run_id, LAB_ORDERS=orders, T=str(self.results), AP2_PKG=os.environ.get('AP2_PKG', '1'))
+        env = dict(os.environ, LAB_NAME=lab, LAB_ENV_FILE=f'/tmp/{lab}.env', LAB_OWNER=self.run_id, LAB_ORDERS=orders, T=str(self.results), AP2_WAIT=str(wait_ms()), AP2_PKG=os.environ.get('AP2_PKG', '1'))
         script = PREAMBLE + f'"{self.lab}" down >/dev/null 2>&1; "{self.lab}" up >/dev/null 2>&1 || {{ echo "FAIL lab-up"; exit 90; }}\n' + WARM + f'(\n{command}\n)\nrc=$?\n"{self.lab}" down >/dev/null 2>&1; exit $rc\n'
         log = (self.results / 'logs' / f'{name}.log').open('w')
         self.ledger.pop(name, None); self.save()
@@ -171,7 +187,7 @@ class Run:
         outputs = {f: sha_file(self.results / f) for f in spec[3] if (self.results / f).is_file()}
         if rc == 0 and len(outputs) != len(spec[3]):
             rc = 91  # terminou "bem" sem produzir a evidência declarada
-        self.ledger[name] = {'fingerprint': fingerprint(name, spec, self.env_fp, self.tests), 'rc': rc, 'seconds': round(time.time() - started), 'outputs': outputs, 'at': int(time.time())}
+        self.ledger[name] = {'fingerprint': fingerprint(name, spec, self.env_fp, self.tests), 'rc': rc, 'seconds': round(time.time() - started), 'outputs': outputs, 'at': int(time.time()), 'wait_ms': int(env['AP2_WAIT'])}
         self.save()
         print(f'{"ok  " if rc == 0 else "FAIL"} {name} rc={rc} {self.ledger[name]["seconds"]}s', flush=True)
         self.observe(name)
@@ -200,7 +216,7 @@ class Run:
     def queue(self, names, table, slots):
         pending = sorted(names, key=lambda n: -self.history.get(n, table[n][1]))
         while pending or self.running:
-            while pending and len(self.running) < slots and (not self.running or free_kb() > self.min_free):
+            while pending and len(self.running) < slots and (not self.running or (free_kb() > self.min_free and swap_free_fraction() >= SWAP_LOW)):
                 n = pending.pop(0); self.start(n, table[n]); time.sleep(self.stagger)
             time.sleep(self.tick)
             for n in [n for n, v in self.running.items() if v[0].poll() is not None]:

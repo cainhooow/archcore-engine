@@ -32,6 +32,22 @@ class Contract(unittest.TestCase):
         self.assertEqual(self.run_(reuse=True)[0], 0)  # registro intacto continua reaproveitável
         self.assertEqual(len(seen), len(self.table))  # reaproveitada não é nova execução
 
+    def test_memory_pressure_widens_the_wait_and_serializes_admission(self):
+        s.swap_free_fraction = lambda: 0.05
+        try:
+            self.assertEqual(s.wait_ms(), s.WAIT_PRESSURE_MS)
+            seen = []
+            real = s.Run.start
+            s.Run.start = lambda self, name, spec: (seen.append(len(self.running)), real(self, name, spec))[1]
+            self.run_()
+            self.assertTrue(all(n == 0 for n in seen), seen)  # com swap esgotada nunca há duas suítes ao mesmo tempo
+            led = json.loads((self.tmp / 'res/ledger.json').read_text())
+            self.assertTrue(all(r['wait_ms'] == s.WAIT_PRESSURE_MS for r in led.values()))
+        finally:
+            s.Run.start = real
+            s.swap_free_fraction = lambda: 1.0
+        self.assertEqual(s.wait_ms(), s.WAIT_MS)
+
     def test_failure_propagates_and_is_never_reused(self):
         table = dict(self.table, b=('hpos', 1, 'exit 3 # tests/b.mjs', []))
         self.assertEqual(self.run_(table=table)[0], 1)

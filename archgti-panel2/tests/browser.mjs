@@ -16,7 +16,7 @@ const problems = [];
 const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: { width: 1366, height: 900 }, locale: 'pt-BR' });
 const page = await context.newPage();
-page.setDefaultTimeout(8000);
+page.setDefaultTimeout(Number(process.env.AP2_WAIT) || 8000); // 8 s numa máquina ociosa; o executor aumenta sob pressão de memória
 page.on('pageerror', (e) => problems.push('pageerror ' + e.message));
 page.on('console', (m) => { if (m.type() === 'error' && !/status of (4\d\d|503)/.test(m.text())) problems.push(m.text().slice(0, 200)); });
 
