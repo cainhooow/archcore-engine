@@ -32,10 +32,22 @@ await t('9: checkout clássico nativo com carrinho cheio valida cobrança e conc
  const x=await br.newContext({viewport:{width:1280,height:900}});const p=await x.newPage();await p.goto(URL_+'/?add-to-cart='+pid);await p.goto(URL_+'/checkout/');
  assert(await p.locator('.ac-page-hero,.ac-wrap,[class*="ac-"]').count()>0,'não está sob o shell nativo');
  await p.locator('form.checkout').waitFor();assert((await p.locator('.cart_item,.woocommerce-checkout-review-order-table .cart_item').count())>0,'carrinho vazio no checkout');
+ if(await p.locator('.fc-place-order').count()){console.log('    checkout: Fluid Checkout por etapas'); /* como em produção; o botão final só libera no fim */
+  assert(await p.locator('#place_order').isDisabled(),'Fluid: botão final liberado sem dados');
+  if(await p.locator('#billing_email').isVisible()){await p.getByRole('button',{name:/Prosseguir à entrega/}).click();await p.waitForTimeout(1500);assert(await p.locator('.woocommerce-invalid').count()>0,'Fluid: etapa vazia sem validação');await p.fill('#billing_email','qa-checkout@example.test');await p.getByRole('button',{name:/Prosseguir à entrega/}).click();}
+  const fill=async(o)=>{for(const [k,v] of Object.entries(o)){const el=p.locator('#'+k);if(await el.isVisible().catch(()=>false))await el.fill(v)}};
+  await p.locator('#shipping_first_name').waitFor();await fill({shipping_first_name:'QA',shipping_last_name:'Sintético',shipping_postcode:'11900-000',shipping_address_1:'Rua Teste 1',shipping_city:'Registro',shipping_number:'10',shipping_neighborhood:'Centro',shipping_phone:'(13) 99999-9999'});
+  await p.locator('#shipping_state').selectOption('SP').catch(()=>{});await p.waitForTimeout(800);await p.evaluate(()=>window.jQuery(document.body).trigger('update_checkout'));await p.waitForTimeout(3500);
+  await p.getByRole('button',{name:/Prosseguir ao faturamento/}).click();await p.waitForTimeout(2000);
+  if(await p.locator('[name=billing_persontype]').count()){await p.selectOption('[name=billing_persontype]','1').catch(()=>{});await p.waitForTimeout(600);await fill({billing_cpf:'529.982.247-25'})}
+  await fill({billing_first_name:'QA',billing_last_name:'Sintético',billing_phone:'(13) 99999-9999'});
+  await p.getByRole('button',{name:/Prosseguir ao pagamento/}).click();await p.locator('input[name=payment_method][value=cod]').waitFor({state:'attached'});await p.waitForTimeout(2000);
+ } else {
  await p.locator('#place_order').click();await p.waitForTimeout(3000);assert(/checkout\/?$/.test(new URL(p.url()).pathname),'concluiu sem dados: '+p.url());assert((await p.locator('.woocommerce-error li, .woocommerce-invalid').count())>0,'sem mensagens de validação');
  const f={billing_first_name:'QA',billing_last_name:'Sintético',billing_address_1:'Rua Teste 1',billing_city:'Registro',billing_postcode:'01310100',billing_phone:'13999999999',billing_email:'qa-checkout@example.test'};
  for(const [k,v] of Object.entries(f)){const el=p.locator('#'+k);if(await el.count())await el.fill(v)}
  await p.locator('#billing_state').selectOption('SP').catch(()=>{});await p.evaluate(()=>window.jQuery(document.body).trigger('update_checkout'));await p.waitForLoadState('networkidle');await p.waitForTimeout(1500);await p.locator('input[name=payment_method]').first().check({force:true}).catch(()=>{});
+ }
  let ajax='';p.on('response',async r=>{if(/wc-ajax=checkout/.test(r.url()))ajax=r.status()+' '+(await r.text().catch(()=>'')).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,250)});await p.locator('#place_order').click();await p.waitForURL(/order-received/,{timeout:20000}).catch(async()=>{const inv=await p.locator('.woocommerce-invalid input,.woocommerce-invalid select').evaluateAll(l=>l.map(e=>e.id)),errs=(await p.locator('.woocommerce-error').allInnerTexts()).join(' | ').replace(/\s+/g,' ').slice(0,300);throw new Error('pedido não concluído: inválidos='+inv.join(',')+' pagamento='+(await p.locator('input[name=payment_method]').count())+' termos='+(await p.locator('#terms').count())+' url='+p.url()+' ajax='+ajax+' '+errs)});assert((await p.locator('body').innerText()).includes('Pedido'));
  const n=php('echo count(wc_get_orders(["billing_email"=>"qa-checkout@example.test","limit"=>5]));');assert.equal(n,'1');await x.close()});
 }finally{await br.close();php('$r=get_option("archcore_routes");if(is_array($r)){unset($r["page:bem-vindo"]);update_option("archcore_routes",$r);}')}
