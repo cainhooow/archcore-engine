@@ -240,6 +240,14 @@ class DeployTest(Harness, unittest.TestCase):
         self.assertEqual(1, code)
         self.assert_untouched(before)
 
+    def test_accept_only_closes_a_blocked_open_deploy(self):
+        """accept nao e um atalho: sem deploy aberto em rollback-blocked ele recusa e nao toca em nada."""
+        before = self.snapshot()
+        code, out = self.run_tool('accept')
+        self.assertEqual(1, code)
+        self.assertIn('rollback-blocked', out['error'])
+        self.assertEqual(before, self.snapshot())
+
     def test_killed_deploy_blocks_next_and_recovers(self):
         before = self.snapshot()
         code, _ = self.run_tool('deploy', ARCHDEPLOY_FAULT='kill:file:1')

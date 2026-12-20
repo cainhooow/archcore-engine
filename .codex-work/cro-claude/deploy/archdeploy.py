@@ -738,6 +738,29 @@ class Release:
         self.journal('rolled-back')
         self.verify_reverted()
 
+    def accept(self, smoke_from):
+        """Fecha um deploy aberto em 'rollback-blocked' quando o codigo novo e o desejado e o smoke assinado estava errado.
+        Exige: dono do estado, arquivos publicados IDENTICOS ao manifesto, e um smoke vindo de OUTRA release assinada com os mesmos hashes de arquivos."""
+        if self.state() != 'rollback-blocked' or not self.owns_state():
+            raise Abort('accept so vale para o deploy aberto desta release em rollback-blocked')
+        self.check_g3()
+        other = Path(smoke_from).resolve()
+        if other == self.dir or not (other / 'manifest.json').exists():
+            raise Abort('--smoke-from deve ser outra release assinada')
+        om = json.loads((other / 'manifest.json').read_text())
+        files = lambda m: {p: s['files'] for p, s in m['plugins'].items()}
+        if files(om) != files(self.manifest) or not om.get('smoke'):
+            raise Abort('a release do smoke deve ter exatamente os mesmos arquivos e um smoke')
+        check = subprocess.run([sys.executable, str(Path(__file__).resolve().parent / 'verify_inventory.py'), str(self.dir), str(self.site)], capture_output=True, text=True)
+        if check.returncode != 0:
+            raise Abort('o site nao tem exatamente os arquivos assinados: ' + check.stdout[-300:])
+        self.manifest = {**self.manifest, 'smoke': om['smoke']}
+        self.journal('accepting', smoke_from=om['release'])
+        self.smoke()
+        self.verify_content()
+        self.state_file.unlink(missing_ok=True)
+        self.journal('deployed', accepted_with_smoke_from=om['release'])
+
     def owns_state(self):
         return self.state_file.exists() and self.state_file.read_text().strip() == str(self.dir)
 
@@ -756,9 +779,10 @@ def deploy_lock():
 
 def main(argv=None):
     parser = argparse.ArgumentParser()
-    parser.add_argument('command', choices=['preflight', 'backup-check', 'deploy', 'rollback', 'status'])
+    parser.add_argument('command', choices=['preflight', 'backup-check', 'deploy', 'rollback', 'status', 'accept'])
     parser.add_argument('release')
     parser.add_argument('--site', required=True)
+    parser.add_argument('--smoke-from', default='')
     args = parser.parse_args(argv)
 
     def interrupted(number, frame):
@@ -771,7 +795,7 @@ def main(argv=None):
             print(json.dumps({'release': release.id, 'state': release.state(), 'open': release.state_file.exists()}))
             return 0
         with deploy_lock():
-            getattr(release, args.command.replace('-', '_'))()
+            release.accept(args.smoke_from) if args.command == 'accept' else getattr(release, args.command.replace('-', '_'))()
         print(json.dumps({'result': 'PASS', 'command': args.command, 'release': release.id, 'state': release.state()}))
         return 0
     except (Abort, KeyError, ValueError, OSError, KeyboardInterrupt) as error:
