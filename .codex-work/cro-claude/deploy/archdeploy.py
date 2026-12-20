@@ -32,14 +32,14 @@ DUMP_END = b'-- Dump completed'
 
 # Arquivo que interpreta a Vitrine em cada plugin e o marcador de cada recurso de visibilidade/colecao que ele sabe ler.
 VITRINE_FILES = {
-    'archgti-mundom-core': ('src/Layout/Collections.php', {'draft': "'draft'", 'period': "'until'", 'repeat': "'repeat'", 'fill': "'fill'", 'look': "'swaps'"}),
+    'archgti-mundom-core': ('src/Layout/Collections.php', {'draft': "'draft'", 'period': "'until'", 'repeat': "'repeat'", 'fill': "'fill'", 'look': "'swaps'", 'schema': 'GUARDED_SCHEMA'}),
     'archgti-panel2': ('src/modules/95-vitrine.php', {'draft': "'draft'", 'period': "'until'", 'repeat': "'repeat'", 'fill': "'fill'", 'look': "'swaps'"}),
 }
 
 
 def vitrine_features(option):
     """Recursos efetivamente usados nas colecoes gravadas."""
-    used = set()
+    used = {'schema'} if isinstance(option, dict) and option.get('schema') == 2 else set()
     collections = option.get('collections') or [] if isinstance(option, dict) else []
     for c in (collections.values() if isinstance(collections, dict) else collections):
         if c.get('draft'):
@@ -246,6 +246,7 @@ class Release:
         self.check_open()
         self.check_candidate()
         self.check_drift()
+        self.check_content_downgrade()
         self.check_writable()
         self.check_disk()
         self.check_migration()
@@ -564,26 +565,39 @@ class Release:
 
     # ---- trava de downgrade: conteudo oculto da Vitrine ---------------------
     def guard_content_downgrade(self):
-        """Recusa voltar para um codigo que nao entende rascunho/periodo/look ja gravados: a loja mostraria o que esta oculto e o
-        painel antigo apagaria os campos ao salvar. Decide pelo que o CODIGO DE DESTINO sabe ler, nao pelo numero da versao.
-        So SQL + php CLI (vale com o WordPress quebrado) e antes de qualquer alteracao."""
-        watched = [p for p in self.plugins if p in VITRINE_FILES]
+        """Rollback: recusa voltar para um codigo que nao entende rascunho/periodo/look ja gravados. Antes de qualquer alteracao."""
+        def target(plugin, rel, info):
+            with tarfile.open(self.backup_dir / info['files'][plugin]['file'], 'r:gz') as tar:
+                return tar.extractfile(f'{plugin}/{rel}').read().decode(errors='replace')
+        watched = [p for p in self.plugins if p in VITRINE_FILES and VITRINE_FILES[p][0] in self.plugins[p]['files']]
         if not watched:
-            return
+            return   # o arquivo que interpreta a Vitrine nao muda
         info = json.loads((self.backup_dir / 'integrity.json').read_text())
-        lost = {}
+        pairs = {}
         for plugin in watched:
-            rel, markers = VITRINE_FILES[plugin]
-            spec = self.plugins[plugin]['files']
-            if rel not in spec or info['files'][plugin].get('new'):
-                continue   # o arquivo que interpreta a Vitrine nao muda neste rollback
+            rel = VITRINE_FILES[plugin][0]
+            if info['files'][plugin].get('new'):
+                continue
             live = self.plugin_root(plugin) / rel
-            current = live.read_text(errors='replace') if live.is_file() else ''
-            target = ''
-            if spec[rel]['before'] is not None:
-                with tarfile.open(self.backup_dir / info['files'][plugin]['file'], 'r:gz') as tar:
-                    target = tar.extractfile(f'{plugin}/{rel}').read().decode(errors='replace')
-            gone = {f for f, marker in markers.items() if marker in current and marker not in target}
+            pairs[plugin] = (live.read_text(errors='replace') if live.is_file() else '',
+                             '' if self.plugins[plugin]['files'][rel]['before'] is None else target(plugin, rel, info))
+        self.refuse_blind_target(pairs, 'rollback')
+
+    def check_content_downgrade(self):
+        """Publicacao: um pacote mais antigo que o instalado tambem e um downgrade."""
+        pairs = {}
+        for plugin, rel, h in self.files():
+            if plugin in VITRINE_FILES and rel == VITRINE_FILES[plugin][0]:
+                live = self.plugin_root(plugin) / rel
+                if live.is_file():
+                    pairs[plugin] = (live.read_text(errors='replace'), '' if h['after'] is None else (self.dir / 'candidate' / plugin / rel).read_text(errors='replace'))
+        self.refuse_blind_target(pairs, 'publicacao')
+
+    def refuse_blind_target(self, pairs, action):
+        """Decide pelo que o CODIGO DE DESTINO sabe ler, nao pelo numero da versao. So SQL + php CLI (vale com o WordPress quebrado)."""
+        lost = {}
+        for plugin, (current, target) in pairs.items():
+            gone = {f for f, marker in VITRINE_FILES[plugin][1].items() if marker in current and marker not in target}
             if gone:
                 lost[plugin] = gone
         if not lost:
@@ -591,10 +605,11 @@ class Release:
         used = vitrine_features(self.vitrine_option())
         unsafe = {p: sorted(g & used) for p, g in lost.items() if g & used}
         if unsafe:
-            names = {'draft': 'rascunho', 'period': 'periodo de exibicao', 'repeat': 'campanha recorrente', 'fill': 'preenchimento automatico', 'look': 'pecas opcionais/substitutas de look'}
+            names = {'draft': 'rascunho', 'period': 'periodo de exibicao', 'repeat': 'campanha recorrente', 'fill': 'preenchimento automatico',
+                     'look': 'pecas opcionais/substitutas de look', 'schema': 'formato protegido da Vitrine'}
             detail = '; '.join(f'{p}: ' + ', '.join(names[f] for f in g) for p, g in unsafe.items())
-            raise Abort(f'rollback bloqueado: a Vitrine usa recursos que a versao de destino ignora ({detail}). Conteudo oculto ficaria publico. '
-                        'Corrija para frente (nova versao) ou remova esses recursos na Vitrine antes de reverter')
+            raise Abort(f'{action} bloqueado(a): a Vitrine usa recursos que a versao de destino ignora ({detail}). Conteudo oculto ficaria publico ou sumiria. '
+                        'Corrija para frente (nova versao) ou remova esses recursos na Vitrine antes')
 
     def vitrine_option(self):
         with self.db() as (dump, client, name, env):

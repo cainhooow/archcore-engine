@@ -1,0 +1,3 @@
+/* MUNDO-237: envio indisponível até a verificação concluir. */
+[data-ag-locked][data-ag-locked]{opacity:.5;cursor:not-allowed}
+.ag-turnstile-msg{margin:.25rem 0 .75rem;font-size:.875rem}

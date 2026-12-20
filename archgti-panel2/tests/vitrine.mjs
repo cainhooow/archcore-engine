@@ -98,3 +98,31 @@ try {
   assert.equal((await put({ ...(await get()).values, collections: start.collections ?? [] })).status, 200);
   console.log('vitrine: look, substituta e período ok');
 }
+
+// Virada agendada de verdade: o cron dispara, o cache é limpo e a loja muda nos dois limites (aparece e sai).
+{
+  const web = (process.env.LAB_NAME || 'mm-ap2') + '-web', mu = '/var/www/html/wp-content/mu-plugins/zz-qa-purge.php';
+  execFileSync('docker', ['exec', '-i', web, 'sh', '-c', `cat > ${mu}`], { input: "<?php add_action('litespeed_purge_all', static function () { update_option('qa_purges', (int) get_option('qa_purges') + 1, false); });" });
+  const start = (await get()).values;
+  try {
+    const [from, until] = JSON.parse(wp(`echo wp_json_encode([wp_date('Y-m-d\\\\TH:i', time()+90), wp_date('Y-m-d\\\\TH:i', time()+150)]);`));
+    const row = { title: 'QA virada', slug: 'qa-virada', products: [ids[0]], scheduled: [], start: '', end: '', repeat: '', fill: '', draft: false, from, until, optional: [], swaps: [], cover: 0 };
+    assert.equal((await put({ ...start, collections: [row] })).status, 200);
+    const shown = () => wp(`echo count(\\ArchGTi\\MundoM\\Core\\Layout\\Collections::ids('qa-virada'));`);
+    assert.equal(shown(), '0', 'apareceu antes do começo');
+    for (const [edge, at, expected] of [['from', from, '1'], ['until', until, '0']]) {
+      const due = +wp(`echo (new DateTime('${at}', wp_timezone()))->getTimestamp();`);
+      assert.equal(+wp(`echo wp_next_scheduled('archpanel2_vitrine_collection', ['qa-virada', '${edge}']);`), due, 'limpeza não agendada em ' + edge);
+      const purges = +wp(`echo (int) get_option('qa_purges');`);
+      // A limpeza pode rodar pelo cron que o próprio WordPress dispara ou pela chamada abaixo: conta o antes já aqui.
+      await new Promise((r) => setTimeout(r, Math.max(0, due * 1000 - Date.now()) + 3000));
+      execFileSync('docker', ['exec', '-u', 'www-data', web, 'php', '-r', 'define("DOING_CRON", true); require "/var/www/html/wp-load.php"; foreach (wp_get_ready_cron_jobs() as $t => $hooks) foreach ($hooks as $hook => $events) if ($hook === "archpanel2_vitrine_collection") foreach ($events as $e) { wp_unschedule_event($t, $hook, $e["args"]); do_action_ref_array($hook, $e["args"]); }']);
+      assert.ok(+wp(`echo (int) get_option('qa_purges');`) > purges, 'cache não foi limpo em ' + edge);
+      assert.equal(shown(), expected, 'loja não mudou em ' + edge);
+    }
+  } finally {
+    await put({ ...(await get()).values, collections: start.collections ?? [] });
+    execFileSync('docker', ['exec', web, 'rm', '-f', mu]); wp(`delete_option('qa_purges');`);
+  }
+  console.log('vitrine: viradas agendadas limpam o cache e mudam a loja');
+}

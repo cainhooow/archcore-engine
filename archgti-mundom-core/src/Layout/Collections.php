@@ -5,13 +5,17 @@ defined('ABSPATH') || exit;
 /** Coleções escolhidas pela loja. Preço, estoque e visibilidade continuam no WooCommerce. */
 final class Collections {
     public const SCHEMA = 1;
+    /** Esquema gravado quando há conteúdo oculto ou de look: leitores antigos (só o 1) passam a não mostrar nada em vez de publicar rascunho. */
+    public const GUARDED_SCHEMA = 2;
+    /** Recursos que quem grava precisa declarar em 'features' para não apagá-los sem perceber. */
+    public const FEATURES = ['draft', 'period', 'repeat', 'fill', 'look'];
     public const OPTION = 'archcore_vitrine';
     /** Fontes que podem completar os itens fixados. */
     public const FILL = ['recent', 'popular', 'featured', 'sale'];
 
     public static function all(): array {
         $saved = get_option(self::OPTION, []);
-        return is_array($saved) && ($saved['schema'] ?? null) === self::SCHEMA
+        return is_array($saved) && in_array($saved['schema'] ?? null, [self::SCHEMA, self::GUARDED_SCHEMA], true)
             && is_array($saved['collections'] ?? null) ? $saved['collections'] : [];
     }
 
@@ -74,6 +78,8 @@ final class Collections {
     public static function replace(mixed $input): array|\WP_Error {
         if (!is_array($input) || ($input['schema'] ?? null) !== self::SCHEMA || !is_array($input['collections'] ?? null)
             || count($input['collections']) > 24) return self::error('Esquema ou quantidade de coleções inválida.');
+        $unknown = array_diff(self::used(self::all()), array_filter((array) ($input['features'] ?? []), 'is_string'));
+        if ($unknown) return self::error('A Vitrine tem rascunhos, períodos ou looks que esta versão do painel não conhece. Atualize o ArchPanel antes de salvar; nada foi alterado.');
         $out = []; $seen = [];
         foreach ($input['collections'] as $entry) {
             if (!is_array($entry)) return self::error('Coleção inválida.');
@@ -122,11 +128,24 @@ final class Collections {
             $out[] = $row;
         }
         $saved = (array) get_option(self::OPTION, []);
-        $saved['schema'] = self::SCHEMA;
+        $saved['schema'] = self::used($out) ? self::GUARDED_SCHEMA : self::SCHEMA;
         $saved['collections'] = $out;
         update_option(self::OPTION, $saved, false);
         do_action('archgti_mundom/collections_updated', $out);
         return ['schema'=>self::SCHEMA, 'collections'=>$out];
+    }
+
+    /** Recursos de visibilidade e look presentes. @return string[] */
+    public static function used(array $collections): array {
+        $used = [];
+        foreach ($collections as $c) {
+            if (!empty($c['draft'])) $used['draft'] = 'draft';
+            if (!empty($c['from']) || !empty($c['until'])) $used['period'] = 'period';
+            if (!empty($c['campaign']['repeat'])) $used['repeat'] = 'repeat';
+            if (!empty($c['fill'])) $used['fill'] = 'fill';
+            if (!empty($c['optional']) || !empty($c['swaps']) || !empty($c['cover'])) $used['look'] = 'look';
+        }
+        return array_values($used);
     }
 
     private static function products(mixed $raw): ?array {

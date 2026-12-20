@@ -129,7 +129,7 @@ archpanel2_settings(['id' => 'vitrine', 'label' => 'Vitrine', 'module' => 'Marke
         if (!empty($v['end']) && !empty($v['start']) && strtotime($v['end']) <= strtotime($v['start'])) return archpanel2_error('O fim precisa ser depois do começo.', 422, ['end' => 'Antes do começo.']);
         // As coleções são validadas e gravadas pelo serviço do Core, antes de qualquer outra gravação.
         if ($rows !== null) {
-            $saved = $archpanel2_collections::replace(['schema' => $archpanel2_collections::SCHEMA, 'collections' => array_map(static function ($r) {
+            $saved = $archpanel2_collections::replace(['schema' => $archpanel2_collections::SCHEMA, 'features' => defined($archpanel2_collections . '::FEATURES') ? constant($archpanel2_collections . '::FEATURES') : [], 'collections' => array_map(static function ($r) {
                 $c = ['slug' => ($r['slug'] ?? '') ?: substr(sanitize_title($r['title'] ?? ''), 0, 40), 'title' => (string) ($r['title'] ?? ''), 'products' => array_values((array) ($r['products'] ?? []))];
                 if (!empty($r['fill'])) $c['fill'] = (string) $r['fill'];
                 if (!empty($r['draft'])) $c['draft'] = true;

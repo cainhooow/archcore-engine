@@ -1,5 +1,5 @@
 # Downgrade da Vitrine: conteudo oculto nunca volta a publico por rollback. python3 test_content_downgrade.py
-import contextlib, hashlib, json, subprocess, sys, tarfile, tempfile, unittest
+import contextlib, hashlib, json, subprocess, sys, tarfile, tempfile, unittest, zipfile
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -7,6 +7,7 @@ import archdeploy
 
 WORK = HERE.parents[1]
 NEW = {'archgti-mundom-core': WORK / 'round6/final238/plugins/archgti-mundom-core', 'archgti-panel2': WORK / 'round6/rel-panel49/candidate/archgti-panel2'}
+OLD_PANEL = next((WORK / 'cro-claude/archpanel2/release/2.0.0-rc.47').glob('archgti-panel2-*.zip'))   # pacote publicado
 OLD_CORE = WORK / 'round6/prod38/archgti-mundom-core'   # alpha.37: publicada, ignora rascunho e periodo
 
 
@@ -66,6 +67,24 @@ class ContentDowngradeTest(unittest.TestCase):
 
     def test_real_published_core_alpha37_is_refused_for_drafts(self):
         self.assertIn('rascunho', self.guard('archgti-mundom-core', source(OLD_CORE, 'archgti-mundom-core'), option(draft=True)))
+
+    def test_real_published_panel_rc47_is_refused_for_drafts(self):
+        with zipfile.ZipFile(OLD_PANEL) as z:
+            old = z.read('archgti-panel2/' + archdeploy.VITRINE_FILES['archgti-panel2'][0]).decode()
+        self.assertIn('rascunho', self.guard('archgti-panel2', old, option(draft=True)) or '')
+
+    def test_guarded_schema_counts_as_a_feature(self):
+        self.assertIn('schema', archdeploy.vitrine_features({'schema': 2, 'collections': []}))
+
+    def test_publishing_an_older_package_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            release = Fake(Path(tmp), 'archgti-mundom-core', source(NEW['archgti-mundom-core'], 'archgti-mundom-core'), BLIND, option(draft=True))
+            rel = archdeploy.VITRINE_FILES['archgti-mundom-core'][0]
+            candidate = release.dir / 'candidate/archgti-mundom-core' / rel
+            candidate.parent.mkdir(parents=True)
+            candidate.write_text(source(OLD_CORE, 'archgti-mundom-core'))
+            with self.assertRaisesRegex(archdeploy.Abort, 'publicacao bloqueado'):
+                release.check_content_downgrade()
 
     def test_plain_collections_and_capable_targets_roll_back(self):
         for plugin in NEW:
