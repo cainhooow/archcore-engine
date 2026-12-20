@@ -51,6 +51,8 @@ out += ['', '## Pendentes', ''] + [f'- **{m["id"]}** {m["name"]}' for m in missi
 out += ['', '## Detalhe', '', '| ID | Área | Capacidade | Crítica | API | Navegador | Situação |', '|---|---|---|---|---|---|---|'] + [f'| {r[1]} | {r[0]} | {r[2]} | {r[3]} | {r[4]} | {r[5]} | {r[6]} |' for r in rows]
 (ev / 'CAPABILITY-MATRIX.md').write_text('\n'.join(out) + '\n')
 summary = {'done': done, 'total': total, 'percent': round(pct, 1), 'critical': f'{crit_ok}/{len(critical)}', 'missing': [m['id'] for m in missing]}
+perf_file = ev / 'tests/performance.json'
+if perf_file.is_file(): summary['runtime_sha256'] = json.loads(perf_file.read_text()).get('runtime_sha256')  # liga a matriz ao runtime que o assinador exige
 (ev / 'tests/matrix.json').write_text(json.dumps(summary, indent=1))
 print(summary)
 # MUNDO-190: capacidade crítica sem prova reprova a qualificação (falha fechada).

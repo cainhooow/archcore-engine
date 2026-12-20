@@ -44,4 +44,22 @@ class PerfGate(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, 'vencido'): perf_evidence(perf_file(self.d, self.t, at='2020-01-01T00:00:00Z'), self.t, 'rc41')
 
 
+
+class QualificationMatrix(unittest.TestCase):
+    """Assinar o painel exige a matriz do qualify.sh completa e do mesmo runtime."""
+    def check(self, data):
+        with tempfile.TemporaryDirectory() as d:
+            f = pathlib.Path(d) / 'matrix.json'
+            if data is not None: f.write_text(json.dumps(data))
+            return rg.qualification_evidence(f, 'r1')
+
+    def test_complete_matrix_of_same_runtime_passes(self):
+        self.assertIn('sha256', self.check({'done': 112, 'total': 112, 'critical': '23/23', 'missing': [], 'runtime_sha256': 'r1'})[0])
+
+    def test_absent_incomplete_critical_or_foreign_is_refused(self):
+        ok = {'done': 112, 'total': 112, 'critical': '23/23', 'missing': [], 'runtime_sha256': 'r1'}
+        for bad in (None, {**ok, 'done': 111, 'missing': ['Q02']}, {**ok, 'critical': '22/23'}, {**ok, 'runtime_sha256': 'r2'}, {k: v for k, v in ok.items() if k != 'runtime_sha256'}):
+            with self.assertRaises(SystemExit): self.check(bad)
+
+
 if __name__ == '__main__': unittest.main()

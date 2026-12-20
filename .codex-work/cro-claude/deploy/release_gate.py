@@ -206,6 +206,18 @@ def perf_evidence(perf, tree, label, waiver=None, runtime=None):
     return {'sha256': sha(f.read_bytes()), 'failed': failed, 'waiver': {k: w[k] for k in ('release_label', 'checks', 'reason', 'operator_approved')}}, f
 
 
+def qualification_evidence(matrix, want):
+    """A matriz de capacidades do qualify.sh é obrigatória: completa, sem pendências e do mesmo runtime (MUNDO-190, falha fechada)."""
+    f = pathlib.Path(matrix)
+    if not f.is_file(): raise SystemExit(f'matriz de qualificação ausente: {f}')
+    d = json.loads(f.read_text())
+    if d.get('runtime_sha256') != want: raise SystemExit('a matriz de qualificação é de outro runtime')
+    crit = str(d.get('critical', '')).split('/')
+    if d.get('missing') != [] or not d.get('total') or d.get('done') != d.get('total') or len(crit) != 2 or crit[0] != crit[1]:
+        raise SystemExit(f'qualificação incompleta: {d.get("done")}/{d.get("total")}, críticas {d.get("critical")}, pendentes {d.get("missing")}')
+    return {'sha256': sha(f.read_bytes())}, f
+
+
 def _tree_filemap(tree, tops):
     tree = pathlib.Path(tree)
     return {str(p.relative_to(tree)): sha(p.read_bytes()) for t in tops for p in ([tree / t] if (tree / t).is_file() else (tree / t).rglob('*')) if p.is_file()}
@@ -243,13 +255,14 @@ def sign(manifest, rel_dir, plugin, tree, label, environment='production', key=N
     perf_ev = None
     if environment == 'production' and plugin == 'archgti-panel2':
         perf_ev, perf_file = perf_evidence(perf or PERF, tree, label, waiver, runtime=runtime); shutil.copy(perf_file, pathlib.Path(rel_dir) / 'evidence' / 'performance.json')
+        qual_ev, qual_file = qualification_evidence(pathlib.Path(perf or PERF).parent / 'matrix.json', want); shutil.copy(qual_file, pathlib.Path(rel_dir) / 'evidence' / 'matrix.json')
     issued = issued_at or utcnow()
     oldest = min(parse(e['date']) for e in ev.values())
     body = {'v': 1, 'environment': environment, 'release': manifest['release'], 'issued_at': iso(issued),
             'not_after': iso(min(issued + datetime.timedelta(seconds=validity), oldest + datetime.timedelta(seconds=MAX_AGE))),
             'manifest_sha256': manifest_digest(manifest), 'plugins': {plugin: filemap_digest(manifest['plugins'][plugin])},
             'g3': {'plugin': plugin, 'label': label, 'runtime_sha256': want, 'profiles': ev}}
-    if perf_ev: body['perf'] = perf_ev
+    if perf_ev: body['perf'] = perf_ev; body['qualification'] = qual_ev
     evdir = pathlib.Path(rel_dir) / 'evidence'
     data = canon(body)
     (evdir / 'attestation.json').write_bytes(data)
