@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowDown, ArrowUp, ChevronRight, Settings2 } from 'lucide-react';
@@ -8,15 +8,13 @@ import { Button, Dialog, Failure, Icon, Skeleton, Status } from '../ui/core';
 import { Card, CardTitle } from '../ui/kit/card';
 import { LineChart } from '../ui/kit/chart';
 import { cn } from '../ui/kit/cn';
+import { ExtensionBlocks } from './ExtensionBlocks';
 import { IconButton } from '../ui/kit/icon-button';
 import { Favorites } from '../shell/Favorites';
 import { NoticeItem } from './NoticeItem';
 import { AgendaCard } from './AgendaCard';
 import { useMarkRead, useNotices } from './notifications';
 import { usePreferences } from '../shell/preferences';
-
-// Carregado só quando há widgets de extensões, pelo mesmo arquivo das telas: não cria um download a mais nas demais rotas.
-const Blocks = lazy(() => import('../screens/screens').then((m) => ({ default: m.Blocks })));
 
 export const WIDGETS = { agenda: 'Minha agenda', kpis: 'Desempenho comercial', grafico: 'Gráfico de vendas', atencao: 'Central de atenção', avisos: 'Acontecimentos recentes', favoritos: 'Favoritos', pedidos: 'Pedidos recentes', vendidos: 'Mais vendidos', google: 'Google Shopping' } as const;
 type Size = 'small' | 'medium' | 'large';
@@ -123,7 +121,7 @@ export function Dashboard({ screens }: { screens: Screen[] }) {
       {query.isError ? <Failure error={query.error} retry={() => query.refetch()} /> : !query.data ? <Skeleton /> : (
         <div data-slot="grid" aria-busy={query.isFetching} className="grid grid-cols-1 items-start gap-4 min-[901px]:grid-cols-3">{widgets.map((w) => <div key={w.id} className={cn('min-w-0', w.size ? SIZES.find(([k]) => k === w.size)![2] : SPAN[w.id], !preferences.widgets?.length && MOBILE_ORDER[w.id])}>{render[w.id]()}</div>)}</div>
       )}
-      {!!query.data?.blocks.some((b) => b.ext) && <div className="mt-4"><Suspense fallback={<Skeleton />}><Blocks blocks={query.data.blocks.filter((b) => b.ext)} /></Suspense></div>}
+      {!!query.data?.blocks.some((b) => b.ext) && <ExtensionBlocks blocks={query.data.blocks.filter((b) => b.ext)} />}
       {custom && <Customize list={layout(preferences.widgets)} onClose={() => setCustom(false)} onSave={(widgets) => { save({ widgets }); setCustom(false); }} />}
     </>
   );
