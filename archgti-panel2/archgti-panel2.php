@@ -14,12 +14,13 @@ define('ARCHPANEL2_VERSION', '2.0.0-rc.52');
 define('ARCHPANEL2_DIR', __DIR__ . '/');
 define('ARCHPANEL2_URL', plugin_dir_url(__FILE__));
 
-foreach (['Registry', 'Fields', 'Audit', 'Policy', 'Routing', 'App', 'Studio', 'StudioContract', 'Extensions', 'PostRevisions', 'Api', 'Modules', 'OrderSet', 'Tracking', 'Proof', 'DeliveryPrefs', 'Pickup', 'Roles', 'Packing', 'Incidents', 'Returns', 'Risk', 'Notices', 'Notifications', 'Health', 'Push'] as $class) require_once ARCHPANEL2_DIR . 'src/' . $class . '.php';
+foreach (['Registry', 'Fields', 'Audit', 'Policy', 'Routing', 'App', 'Studio', 'StudioContract', 'Extensions', 'PostRevisions', 'Api', 'Modules', 'OrderSet', 'Tracking', 'Proof', 'DeliveryPrefs', 'Pickup', 'Roles', 'Packing', 'Incidents', 'Returns', 'Risk', 'Notices', 'Notifications', 'Health', 'Push', 'LoginIntent'] as $class) require_once ARCHPANEL2_DIR . 'src/' . $class . '.php';
 require_once ARCHPANEL2_DIR . 'src/sdk.php';
 // Eventos precisam valer na loja e nas tarefas agendadas, não só quando o painel carrega os módulos.
 require_once ARCHPANEL2_DIR . 'src/events.php';
 require_once ARCHPANEL2_DIR . 'src/module-defs.php';
 \ArchGTi\Panel2\Tracking::boot();
+\ArchGTi\Panel2\LoginIntent::boot();
 \ArchGTi\Panel2\DeliveryPrefs::boot();
 \ArchGTi\Panel2\Pickup::boot();
 \ArchGTi\Panel2\Roles::boot();
