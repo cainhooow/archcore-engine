@@ -1,6 +1,7 @@
 <?php
 $_SERVER["HTTP_HOST"]="172.25.0.3"; require "/var/www/html/wp-load.php"; global $wpdb; $t=$wpdb->prefix."agce_checkout"; $fails=0;
 $ok=function($n,$c,$d='') use(&$fails){ echo ($c?"ok   ":"FAIL ").$n.($c?"":" ".$d)."\n"; if(!$c)$fails++; };
+add_filter("agce_checkout_enabled","__return_true",99); agce_ck_install();   // acompanhamento ligado e tabela criada aqui: a suíte não depende de outro teste ter rodado antes
 $wpdb->query("TRUNCATE $t"); $before=(array)get_option("agme_settings",[]);
 $mkUser=function($n,$subscribe) { $e="ckmk$n@example.invalid"; $u=get_user_by("email",$e); $id=$u?$u->ID:wp_insert_user(["user_login"=>"ckmk$n","user_pass"=>wp_generate_password(),"user_email"=>$e,"role"=>"customer"]); if($subscribe!==null){ $c=agme_upsert_contact($e,["first_name"=>"T"]); $cid=is_array($c)?$c["id"]:(int)$c; if($subscribe) agme_subscribe($cid,"lab","lab-evidence"); } return [$id,$e]; };
 [$a,$ea]=$mkUser("a",true); [$b,$eb]=$mkUser("b",false); [$c,$ec]=$mkUser("c",null); [$d,$ed]=$mkUser("d",true);

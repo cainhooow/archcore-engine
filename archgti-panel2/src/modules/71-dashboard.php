@@ -78,6 +78,7 @@ function ap2_dash_blocks(array $p): array {
                 return ['cells' => [(string) $r['number'], (string) $r['customer'], ap2_money($o->get_total()), wc_get_order_status_name($o->get_status())], 'to' => 'pedidos/' . $o->get_id()];
             }, $recent)];
     }
+    foreach (ap2_extension_blocks() as $b) $blocks[] = $b + ['ext' => true];
     return $blocks;
 }
 

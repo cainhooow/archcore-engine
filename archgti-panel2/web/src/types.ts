@@ -11,7 +11,7 @@ export type Favorite = { id: string; label?: string };
 export type Preferences = { theme?: string; favorites?: Favorite[]; recent?: string[]; widgets?: { id: string; on: boolean; size?: string }[] };
 export type Link = { label: string; url?: string; legacy?: string; to?: string; external?: boolean };
 export type Block = {
-  type: 'stats' | 'table' | 'chart' | 'text' | 'alerts' | 'image' | 'legacy' | 'preview' | 'lines'; html?: string; text_alt?: string; title?: string; note?: string; collapsed?: boolean; totals?: { label: string; value: string }[]; empty?: string; text?: string; url?: string;
+  type: 'stats' | 'table' | 'chart' | 'text' | 'alerts' | 'image' | 'legacy' | 'preview' | 'lines'; html?: string; text_alt?: string; title?: string; note?: string; collapsed?: boolean; ext?: boolean; totals?: { label: string; value: string }[]; empty?: string; text?: string; url?: string;
   items?: { label?: string; value?: string; text?: string; to?: string; note?: string; delta?: string; icon?: string; key?: string }[]; export?: boolean; columns?: string[]; id?: string; kind?: 'line'; money?: boolean; rows?: { cells: string[]; to?: string }[];
   points?: { label: string; value: number }[]; links?: { label: string; path: string }[];
 };

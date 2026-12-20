@@ -5,7 +5,8 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.dirname + '/../web/package.json')('@playwright/test');
 const BASE = process.env.STORE || 'http://172.25.0.3';
 const php = (c) => execFileSync('docker', ['exec', '-u', 'www-data', (process.env.LABC || 'mm-acs-web'), 'php', '-r', '$_SERVER["HTTP_HOST"]="' + (process.env.LABIP || '172.25.0.3') + '"; require "/var/www/html/wp-load.php"; ' + c], { encoding: 'utf8' }).trim();
-const ADD = '/?add-to-cart=118&variation_id=119&attribute_pa_tamanho=unico';
+const PID = +(process.env.LAB_PRODUCT || 118), VID = +(process.env.LAB_VARIATION || 119);
+const ADD = `/?add-to-cart=${PID}&variation_id=${VID}&attribute_pa_tamanho=unico`;
 let fails = 0; const step = async (n, f) => { try { await f(); console.log('ok  ', n); } catch (e) { fails++; console.log('FAIL', n, String(e.message).split('\n').slice(0, 4).join(' | ').slice(0, 500)); } };
 const rows = () => JSON.parse(php('global $wpdb; echo json_encode($wpdb->get_results("SELECT * FROM {$wpdb->prefix}agce_checkout ORDER BY id", ARRAY_A));'));
 php('update_option("agco_settings",["enabled"=>"1","policy"=>1]+(array)get_option("agco_settings",[])); $s=(array)get_option("archpanel2_modules",[]); $s["state"]["checkout-abandonment"]=["on"=>true]; update_option("archpanel2_modules",$s); global $wpdb; if(get_option("agce_checkout_db")) $wpdb->query("TRUNCATE {$wpdb->prefix}agce_checkout"); foreach(wc_get_orders(["limit"=>-1,"return"=>"ids"]) as $i) wc_get_order($i)->delete(true);');
@@ -93,10 +94,10 @@ await step('link adulterado, expirado ou sem consentimento não atribui nada e s
 await step('item removido por estoque zerado não é atrito: só a falha da checagem de estoque conta (0.12.7)', async () => {
   const ctx = await browser.newContext(); await ctx.addCookies([consent('1000')]); const p = await ctx.newPage(); p.setDefaultTimeout(12000);
   await p.goto(BASE + ADD, { waitUntil: 'networkidle' }); await p.goto(BASE + '/checkout/', { waitUntil: 'networkidle' });
-  const id = rows().at(-1).id; const stock = php('$p=wc_get_product(119); echo (int)$p->get_stock_quantity()."|".($p->managing_stock()?1:0);');
-  php('$p=wc_get_product(119); $p->set_manage_stock(true); $p->set_stock_quantity(0); $p->set_backorders("no"); $p->save();');
+  const id = rows().at(-1).id; const stock = php('$p=wc_get_product(' + VID + '); echo (int)$p->get_stock_quantity()."|".($p->managing_stock()?1:0);');
+  php('$p=wc_get_product(' + VID + '); $p->set_manage_stock(true); $p->set_stock_quantity(0); $p->set_backorders("no"); $p->save();');
   try { await p.goto(BASE + '/checkout/', { waitUntil: 'networkidle' }); await p.goto(BASE + '/checkout/', { waitUntil: 'networkidle' }); }
-  finally { const [q, m] = stock.split('|'); php('$p=wc_get_product(119); $p->set_manage_stock(' + (m === '1' ? 'true' : 'false') + '); $p->set_stock_quantity(' + q + '); $p->save();'); }
+  finally { const [q, m] = stock.split('|'); php('$p=wc_get_product(' + VID + '); $p->set_manage_stock(' + (m === '1' ? 'true' : 'false') + '); $p->set_stock_quantity(' + q + '); $p->save();'); }
   const f = JSON.parse(rowById(id).friction || '{}'); assert.equal(f.stock_changed, undefined, JSON.stringify(f)); assert.equal(f.stock_check_failed, undefined, JSON.stringify(f)); await ctx.close();
 });
 await step('pedido: pendente não é abandono; pago confirma uma vez; COD processando não prova pagamento; falha nunca rebaixa pago', async () => {

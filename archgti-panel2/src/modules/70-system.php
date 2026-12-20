@@ -332,13 +332,16 @@ archpanel2_widget(['cap' => 'archpanel_access', 'order' => 90, 'render' => stati
 }]);
 archpanel2_view([
     'id' => 'inicio', 'label' => 'Visão geral', 'module' => 'Início', 'icon' => 'home', 'order' => 1, 'cap' => 'archpanel_access',
-    'blocks' => static function (): array {
-        $blocks = [];
-        foreach (\ArchGTi\Panel2\Registry::widgets() as $widget) {
-            if (!current_user_can($widget['cap'])) continue;
-            try { array_push($blocks, ...(($widget['render'])())); }
-            catch (\Throwable $e) { error_log('[archpanel2] widget: ' . $e->getMessage()); $blocks[] = ['type' => 'text', 'title' => 'Indicador indisponível', 'text' => 'Não foi possível carregar este bloco.']; }
-        }
-        return $blocks;
-    },
+    'blocks' => 'ap2_extension_blocks',
 ]);
+
+/** Blocos que extensões registram com archpanel2_widget(): aparecem na visão legada "inicio" e no painel inicial. */
+function ap2_extension_blocks(): array {
+    $blocks = [];
+    foreach (\ArchGTi\Panel2\Registry::widgets() as $widget) {
+        if (!current_user_can($widget['cap'])) continue;
+        try { array_push($blocks, ...(($widget['render'])())); }
+        catch (\Throwable $e) { error_log('[archpanel2] widget: ' . $e->getMessage()); $blocks[] = ['type' => 'text', 'title' => 'Indicador indisponível', 'text' => 'Não foi possível carregar este bloco.']; }
+    }
+    return $blocks;
+}

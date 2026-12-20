@@ -7,6 +7,7 @@ import type { Block, Screen } from '../types';
 import { Button, Dialog, Failure, Icon, Skeleton, Status } from '../ui/core';
 import { Card, CardTitle } from '../ui/kit/card';
 import { LineChart } from '../ui/kit/chart';
+import { Blocks } from '../ui/blocks';
 import { cn } from '../ui/kit/cn';
 import { IconButton } from '../ui/kit/icon-button';
 import { Favorites } from '../shell/Favorites';
@@ -120,6 +121,7 @@ export function Dashboard({ screens }: { screens: Screen[] }) {
       {query.isError ? <Failure error={query.error} retry={() => query.refetch()} /> : !query.data ? <Skeleton /> : (
         <div data-slot="grid" aria-busy={query.isFetching} className="grid grid-cols-1 items-start gap-4 min-[901px]:grid-cols-3">{widgets.map((w) => <div key={w.id} className={cn('min-w-0', w.size ? SIZES.find(([k]) => k === w.size)![2] : SPAN[w.id], !preferences.widgets?.length && MOBILE_ORDER[w.id])}>{render[w.id]()}</div>)}</div>
       )}
+      {!!query.data?.blocks.some((b) => b.ext) && <div className="mt-4"><Blocks blocks={query.data.blocks.filter((b) => b.ext)} /></div>}
       {custom && <Customize list={layout(preferences.widgets)} onClose={() => setCustom(false)} onSave={(widgets) => { save({ widgets }); setCustom(false); }} />}
     </>
   );

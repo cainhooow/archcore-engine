@@ -84,7 +84,7 @@ def main():
             if plugin == 'delirevey':
                 run(['docker', 'exec', '-u', 'www-data', lab['c'], 'php', '-r', f'$_SERVER["HTTP_HOST"]="{lab["ip"]}"; require "/var/www/html/wp-load.php"; foreach(get_posts(["post_type"=>"motorista_regra","numberposts"=>-1,"post_status"=>"draft","title"=>"LAB zona 11900"]) as $r) {{ wp_update_post(["ID"=>$r->ID,"post_status"=>"publish"]); update_post_meta($r->ID,"_bairros_responsaveis",["Centro","Jardim Ribeira"]); }}'])
         else:
-            envs = [{'STORE': f"http://{l['ip']}", 'LAB_WEB': l['c'], 'TERM_Q': t} for l, t in ((LABS['hpos'], ''), (LABS['cpt'], 'item'))] if plugin in ('mundo-m-header', 'mundo-m-auth-form') else [{'STORE': f"http://{LABS['hpos']['ip']}", 'LABC': LABS['hpos']['c']}]
+            envs = [{'STORE': f"http://{l['ip']}", 'LAB_WEB': l['c'], 'TERM_Q': t} for l, t in ((LABS['hpos'], ''), (LABS['cpt'], 'item'))] if plugin in ('mundo-m-header', 'mundo-m-auth-form') else [{'STORE': f"http://{LABS['hpos']['ip']}", 'LABC': LABS['hpos']['c'], 'LABIP': LABS['hpos']['ip'], 'LAB_PRODUCT': os.environ.get('LAB_PRODUCT', ''), 'LAB_VARIATION': os.environ.get('LAB_VARIATION', '')}]
             envs = [{k: v for k, v in e.items() if v} for e in envs]
             for cmd, env in [(c, e) for c in BROWSER[plugin] for e in envs]:
                 rc, out = run(list(cmd), env=env, timeout=1500); n += 1; log.append(f'--- {" ".join(cmd)}\n{out[-3000:]}')
