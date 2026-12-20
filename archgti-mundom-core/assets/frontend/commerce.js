@@ -158,7 +158,7 @@ window.agmRelease="1.2.0-alpha.40";/* release marker (MUNDO-234), see commerce.c
          {r:row('#reg_email'),t:'Seu e-mail',h:'Você entra com ele e recebe por ele a confirmação e o rastreio dos pedidos.'},
          {r:row('#reg_password'),t:'Sua senha',h:'Use pelo menos 8 caracteres, misturando letras e números.'}].filter(function(x){return x.r;});
     if(S.length>1&&subRow){
-      var last=S[S.length-1];[].slice.call(rf.children).forEach(function(c){if(c===subRow||c.classList.contains('ac-auth__google')||c.classList.contains('ac-auth__or')||c.tagName==='INPUT'||S.some(function(x){return x.r===c;}))return;(last.extra=last.extra||[]).push(c);});
+      var last=S[S.length-1];[].slice.call(rf.children).forEach(function(c){if(c===subRow||c.classList.contains('ac-auth__google')||c.classList.contains('ac-auth__social')||c.classList.contains('ac-auth__or')||c.tagName==='INPUT'||S.some(function(x){return x.r===c;}))return;(last.extra=last.extra||[]).push(c);});
       var bar=d.createElement('div');bar.className='ac-steps';bar.innerHTML='<div class="ac-steps__bar">'+S.map(function(){return '<i></i>';}).join('')+'</div><p class="ac-steps__lbl" aria-live="polite"></p>';
       var hint=d.createElement('p');hint.className='ac-steps__hint';
       var nav=d.createElement('div');nav.className='ac-steps__nav';nav.innerHTML='<button type="button" class="ac-steps__back">Voltar</button><button type="button" class="ac-steps__next">Continuar</button>';
@@ -166,7 +166,7 @@ window.agmRelease="1.2.0-alpha.40";/* release marker (MUNDO-234), see commerce.c
       var cur=0,goStep=function(n,focus){cur=n;S.forEach(function(x,i){x.r.hidden=i!==n;(x.extra||[]).forEach(function(c){c.hidden=i!==n;});});
         x=S[n];x.r.after(hint);hint.textContent=x.h;$('.ac-steps__lbl',bar).textContent='Etapa '+(n+1)+' de '+S.length+' · '+x.t;
         $$('.ac-steps__bar i',bar).forEach(function(b,i){b.className=i<=n?'on':'';});
-        $$('.ac-auth__google,.ac-auth__or',rf).forEach(function(g){g.hidden=n>0;});
+        $$('.ac-auth__google,.ac-auth__social,.ac-auth__or',rf).forEach(function(g){g.hidden=n>0;});
         $('.ac-steps__back',nav).hidden=n===0;$('.ac-steps__next',nav).hidden=n===S.length-1;subRow.hidden=n!==S.length-1;
         if(focus){var i=$('input',x.r);if(i)i.focus();}},x;
       var next=function(){var i=$('input',S[cur].r);if(i&&!i.checkValidity()){i.reportValidity();return;}if(cur<S.length-1)goStep(cur+1,true);};

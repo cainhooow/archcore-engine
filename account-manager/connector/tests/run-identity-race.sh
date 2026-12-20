@@ -30,6 +30,14 @@ T=$(( $(date +%s) + 4 ))
 out=$(run "for i in 1 2 3 4 5 6 7 8; do php $W/race.php consume \$i $T $st & done; wait")
 won=$(echo "$out" | grep -c '^won$'); echo "consumo concorrente do mesmo estado: $won vencedor(es) de 8"; [ "$won" = 1 ] || { echo "FAIL consumo não é único"; rc=1; }
 rep=$(run "php $W/race.php consume 0 0 $st"); [ "$rep" = lost ] || { echo "FAIL repetição aceita"; rc=1; }
+# 2b) Remoção concorrente dos dois únicos métodos de entrada: exatamente um sai, um fica (trava no MariaDB real)
+for round in 1 2 3; do
+  read -r acc row fid <<<"$(run "php $W/race.php mkacct 0 0")"
+  T=$(( $(date +%s) + 4 ))
+  out=$(run "for i in 1 2 3 4 5 6 7 8; do php $W/race.php drop \$i $T $acc $row $fid & done; wait")
+  rem=$(echo "$out" | grep -c '^removed$'); left=$(run "php $W/race.php methods 0 0 $acc")
+  echo "corrida de remoção $round: $rem removido(s), $left método(s) restante(s)"; [ "$rem" = 1 ] && [ "$left" = 1 ] || { echo "FAIL remoção concorrente: $(echo "$out" | head -3 | tr '\n' ' ')"; rc=1; }
+done
 # 3) Rodadas por chave: cada uma em processo novo e reprovando o conjunto se falhar
 for m in key samekey nokey otherkey; do
   case $m in key|samekey) setkey "$K1";; nokey) setkey "";; otherkey) setkey "$K2";; esac

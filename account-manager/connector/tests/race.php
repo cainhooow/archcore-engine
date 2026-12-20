@@ -20,5 +20,14 @@ try {
     elseif ($mode === 'secret') { echo Connector::internalSecret(), "\n"; }
     elseif ($mode === 'consume') { echo External::consumeState($state) !== null ? "won\n" : "lost\n"; }
     elseif ($mode === 'verify') { echo External::secretState(), "\n"; }
+    elseif ($mode === 'mkacct') { /* conta com exatamente dois métodos: vínculo Google e chave de acesso, sem senha */
+        Connector::store()->install(); $e = Connector::engine(); $sub = 'race-' . bin2hex(random_bytes(6));
+        $e->enableProvider(new \MundoMasculino\Identity\Providers\GoogleOidc('123456789-race.apps.googleusercontent.com', 's', 'k', static fn() => [], new class implements \MundoMasculino\Identity\Clock { public function now(): int { return time(); } }));
+        $r = $e->loginExternal('google', ['subject' => $sub, 'email' => $sub . '@example.test', 'email_verified' => true], []);
+        $fid = bin2hex(random_bytes(8)); Connector::store()->insert('factors', ['id' => $fid, 'account_id' => $r['account'], 'type' => 'passkey', 'label' => 'k', 'secret' => '', 'enabled_at' => time(), 'last_step' => 0, 'created_at' => time()]);
+        echo $r['account'], ' ', (string)$e->sessionRow($r['session'])['id'], ' ', $fid, "\n"; }
+    elseif ($mode === 'drop') { [$acc, $row, $fid] = array_slice($argv, 4, 3); $e = Connector::engine(); $e->setOfferedMethods(static fn() => ['google', 'passkey']); $ref = new \MundoMasculino\Identity\SessionRef($row);
+        echo ((int)$idx % 2 ? $e->unlinkExternal($ref, 'google', []) : $e->removeFactor($ref, $fid, [])) ? "removed\n" : "kept\n"; }
+    elseif ($mode === 'methods') { $s = Connector::store(); $acc = $state; echo count(array_filter($s->all('links', ['account_id' => $acc]), static fn($l) => $l['provider'] !== 'wordpress')) + count($s->all('factors', ['account_id' => $acc, 'type' => 'passkey'])), "\n"; }
     elseif ($mode === 'mkstate') { global $wpdb; $st = bin2hex(random_bytes(32)); $wpdb->query($wpdb->prepare("INSERT INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')", 'mm_g_' . hash('sha256', $st), wp_json_encode(['n' => 'n', 'p' => 'login', 'row' => '', 'to' => '', 'exp' => time() + 600]))); echo $st, "\n"; }
 } catch (\Throwable $t) { echo 'ERR ', get_class($t), ': ', $t->getMessage(), "\n"; exit(2); }

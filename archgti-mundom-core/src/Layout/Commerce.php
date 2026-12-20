@@ -198,7 +198,7 @@ final class Commerce {
                 'google'=>['type'=>'enum','options'=>['soon','hidden'],'default'=>'soon']],
             'render'=>static function($p){if($p['mode']==='link')return '<a class="ac-btn ac-btn--ghost" href="'.esc_url(function_exists('wc_get_page_permalink')?wc_get_page_permalink('myaccount'):'/').'">'.(is_user_logged_in()?'Minha conta':'Entrar').'</a>';
                 if(is_user_logged_in())return self::sc('woocommerce_my_account');
-                return self::auth($p);},'assets'=>['ac-layout','ac-commerce']]);
+                return self::auth($p);},'assets'=>['ac-layout','ac-commerce','ac-commerce-js']]);
         $r->component('checkout',['label'=>'Finalização da compra','category'=>'commerce','owner'=>'woocommerce','props'=>['part'=>['type'=>'enum','options'=>['cart','checkout','tracking'],'default'=>'checkout']],
             'render'=>static fn($p)=>$p['part']==='tracking'?self::tracking():self::sc(['cart'=>'woocommerce_cart','checkout'=>'woocommerce_checkout'][$p['part']]),'assets'=>['ac-layout','ac-commerce']]);
         $r->component('consent',['label'=>'Preferências e consentimento','category'=>'commerce','owner'=>'archgti-consent','props'=>[],
