@@ -36,6 +36,7 @@ final class Connector {
         $q = new class implements Scheduler { public function defer(callable $f): void { add_action('shutdown', $f); } }; /* depois da resposta ao cliente; sem diferença de tempo observável */
         self::$engine = new Engine(self::store(), $clock, $mail, $q, $secret); self::$engine->mfa()->register(new TotpFactor(self::store(), $clock, self::$engine->box()));
         self::$engine->setRevocationListener([self::class, 'onRevoke']);
+        self::$engine->setOfferedMethods(static fn(): array => class_exists(External::class) ? array_values(array_filter([External::enabled() ? 'google' : null, External::passkeysEnabled() ? 'passkey' : null])) : []);
         return self::$engine;
     }
     /** Cliente = só papéis de cliente. Qualquer papel de equipe (inclusive junto com cliente) mantém o fluxo do WordPress. */

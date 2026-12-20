@@ -24,7 +24,7 @@ Quando você escolhe "Fazer login/Cadastrar-se com o Google", o Google informa a
 - **Não usamos** dados vindos do Google para publicidade, remarketing, perfilamento ou qualquer finalidade alheia à autenticação, e **não os vendemos nem transferimos** para corretores de dados ou plataformas de anúncio.
 - **Proteção contra tomada de conta:** nunca vinculamos o Google a uma conta existente só porque o e-mail coincide. Para vincular, você precisa estar dentro da conta e confirmar sua identidade (senha, ou outro método seu).
 - **Alternativas:** e-mail e senha continuam disponíveis; o uso do Google é opcional.
-- **Desvincular/revogar:** na página *Segurança* da sua conta (ver `exclusao-e-desvinculo`), e também em https://myaccount.google.com/permissions.
+- **Desvincular/revogar:** na página *Segurança* da sua conta, desde que reste outra forma de entrar, (ver `exclusao-e-desvinculo`), e também em https://myaccount.google.com/permissions.
 - **Base legal:** execução de contrato (acesso à conta que você pediu) e consentimento quando você escolhe o botão do Google.
 
 ## 4. Finalidades e bases legais

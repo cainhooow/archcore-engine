@@ -183,7 +183,7 @@ class Run:
             counter = self.results / 'archgate-seq'
             seq = (int(counter.read_text()) if counter.is_file() else 0) + 1
             counter.write_text(str(seq))
-            self.observer(self.run_id, seq, name, dict(self.ledger[name]))
+            self.observer(self.run_id, seq, name, json.loads(json.dumps(self.ledger[name])))  # cópia profunda
         except Exception as error:
             print(f'observação indisponível: {type(error).__name__}', flush=True)
 

@@ -31,6 +31,23 @@ final class Engine {
         $a = $this->s->find('accounts', ['id' => $id]); if (!$a || $a['status'] !== 'active' || ($a['authority'] ?? 'engine') !== 'engine') return $fail;
         return $this->startSession($id, 'passkey', $ctx);
     }
+    /** @var (callable():list<string>)|null métodos ligados agora na loja (provedores e 'passkey'); sem isso, vale o que foi registrado neste motor */ private $offered = null;
+    public function setOfferedMethods(callable $f): void { $this->offered = $f; }
+    /** Formas de entrar que continuariam funcionando: senha, outro provedor LIGADO ou chave de acesso LIGADA. */
+    private function usableMethods(string $acc, ?string $withoutProvider = null, ?string $withoutFactor = null): int {
+        $on = $this->offered ? ($this->offered)() : array_merge(array_keys($this->idp), $this->pk ? ['passkey'] : []);
+        $n = $this->s->find('credentials', ['account_id' => $acc]) ? 1 : 0;
+        foreach ($this->s->all('links', ['account_id' => $acc]) as $l) if ($l['provider'] !== 'wordpress' && $l['provider'] !== $withoutProvider && in_array($l['provider'], $on, true)) $n++;
+        if (in_array('passkey', $on, true)) foreach ($this->s->all('factors', ['account_id' => $acc, 'type' => 'passkey']) as $f) if ($f['id'] !== $withoutFactor && $f['enabled_at'] !== null) $n++;
+        return $n;
+    }
+    /** Duas remoções ao mesmo tempo não podem passar ambas pela conferência. */
+    private function withMethodLock(string $acc, callable $f): bool {
+        $key = ['hash' => hash('sha256', 'methods:' . $acc)]; $old = $this->s->find('tokens', $key);
+        if ($old && (int)$old['expires_at'] < $this->c->now()) $this->s->delete('tokens', $key);
+        try { $this->s->insert('tokens', $key + ['type' => 'lock', 'account_id' => $acc, 'expires_at' => $this->c->now() + 30, 'used_at' => null]); } catch (UniqueViolation) { return false; }
+        try { return $f(); } finally { $this->s->delete('tokens', $key); }
+    }
     public function enableProvider(ExternalIdentityProvider $p): void { $this->idp[$p->name()] = $p; }
     public static function uuid(): string { $b = random_bytes(16); $b[6] = chr((ord($b[6]) & 0x0f) | 0x40); $b[8] = chr((ord($b[8]) & 0x3f) | 0x80); return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($b), 4)); }
     public static function email(string $e): string { return strtolower(trim($e)); }
@@ -162,7 +179,11 @@ final class Engine {
     /** Remove um fator exigindo autenticação recente; revoga as outras sessões e avisa por e-mail. */
     public function removeFactor(string|SessionRef $sid, string $factorId, array $ctx = []): bool {
         $f = $this->freshAccount($sid); if (!$f) return false; $acc = $f['account']; $r = $f['row'];
-        if (!$this->s->delete('factors', ['id' => $factorId, 'account_id' => $acc])) return false;
+        if (!$this->withMethodLock($acc, function () use ($acc, $factorId, $ctx) {
+            $x = $this->s->find('factors', ['id' => $factorId, 'account_id' => $acc]);
+            if ($x && $x['type'] === 'passkey' && $this->usableMethods($acc, null, $factorId) < 1) { $this->audit('mfa.remove_refused_last_method', $acc, $ctx); return false; }
+            return (bool)$this->s->delete('factors', ['id' => $factorId, 'account_id' => $acc]);
+        })) return false;
         if (!$this->mfa->enabledTypes($acc)) $this->s->delete('factors', ['account_id' => $acc, 'type' => 'recovery']);
         foreach ($this->s->all('sessions', ['account_id' => $acc, 'revoked_at' => null]) as $o) if ($o['id'] !== $r['id']) { $this->s->update('sessions', ['id' => $o['id']], ['revoked_at' => $this->c->now()]); $this->revoked($acc, (string)$o['id']); }
         $a = $this->s->find('accounts', ['id' => $acc]); $this->q->defer(fn() => $this->m->send((string)$a['email'], 'factor_removed', [])); $this->audit('mfa.factor_removed', $acc, $ctx); return true;
@@ -200,7 +221,9 @@ final class Engine {
         if ($e = $this->policyError($new)) return ['ok' => false, 'error' => $e];
         $id = $this->consume('recover', $raw); $acc0 = $id ? $this->s->find('accounts', ['id' => $id]) : null;
         if (!$id || !$acc0 || ($acc0['authority'] ?? 'engine') !== 'engine' || $acc0['status'] !== 'active') return ['ok' => false, 'error' => 'Link inválido, expirado ou já usado.'];
-        $this->s->update('credentials', ['account_id' => $id], ['hash' => $this->pw->hash($new), 'legacy_hash' => null, 'updated_at' => $this->c->now()]); /* senha mudou de verdade: o hash do WordPress deixa de valer para rollback */
+        $cred = ['hash' => $this->pw->hash($new), 'legacy_hash' => null, 'updated_at' => $this->c->now()]; /* senha mudou de verdade: o hash do WordPress deixa de valer para rollback */
+        if ($this->s->find('credentials', ['account_id' => $id])) $this->s->update('credentials', ['account_id' => $id], $cred);
+        else $this->s->insert('credentials', ['account_id' => $id] + $cred); /* conta criada pelo Google: o link no e-mail é a prova para a primeira senha */
         $this->s->update('accounts', ['id' => $id, 'email_verified_at' => null], ['email_verified_at' => $this->c->now(), 'email_trust' => 'verified']); /* receber o link prova posse do e-mail */
         $this->revokeAll($id, $ctx); $this->audit('password.reset', $id, $ctx); return ['ok' => true];
     }
@@ -307,6 +330,13 @@ final class Engine {
         if ($this->mfa->enabledTypes($id)) return ['ok' => false, 'mfa' => true, 'challenge' => $this->mfa->openChallenge($id), 'factors' => $this->mfa->enabledTypes($id)];
         return $this->startSession($id, 'ext:' . $provider, $ctx);
     }
+    /** Desfaz uma conta recém-criada por provedor cuja projeção na loja falhou. Só apaga se não houver usuário da loja nem senha: nada comercial existe. */
+    public function discardUnprojected(string $accountId): bool {
+        if ($this->s->find('credentials', ['account_id' => $accountId]) || $this->s->find('links', ['account_id' => $accountId, 'provider' => 'wordpress'])) return false;
+        $this->revokeAll($accountId);
+        foreach ($this->s->all('links', ['account_id' => $accountId]) as $l) $this->s->delete('links', ['account_id' => $accountId, 'provider' => $l['provider']]);
+        $this->s->delete('sessions', ['account_id' => $accountId]); return $this->s->delete('accounts', ['id' => $accountId]) === 1;
+    }
     /** Vínculo de provedor: exige sessão com autenticação recente (é um novo método de entrada) e conta sob autoridade do motor. Um subject pertence a uma única conta. */
     public function linkExternal(string|SessionRef $sid, string $provider, array $claims, array $ctx = []): bool {
         $f = $this->freshAccount($sid); if (!$f || !isset($this->idp[$provider]) || !$claims['email_verified'] || $claims['subject'] === '') return false;
@@ -321,10 +351,10 @@ final class Engine {
     public function unlinkExternal(string|SessionRef $sid, string $provider, array $ctx = []): bool {
         $f = $this->freshAccount($sid); if (!$f) return false; $acc = $f['account'];
         $l = $this->s->find('links', ['account_id' => $acc, 'provider' => $provider]); if (!$l) return false;
-        $others = count(array_filter($this->s->all('links', ['account_id' => $acc]), fn($x) => $x['provider'] !== 'wordpress' && $x['provider'] !== $provider));
-        $methods = ($this->s->find('credentials', ['account_id' => $acc]) ? 1 : 0) + $others + count($this->s->all('factors', ['account_id' => $acc, 'type' => 'passkey']));
-        if ($methods < 1) { $this->audit('account.unlink_refused_last_method', $acc, $ctx, ['provider' => $provider]); return false; }
-        if (!$this->s->delete('links', ['account_id' => $acc, 'provider' => $provider])) return false;
+        if (!$this->withMethodLock($acc, function () use ($acc, $provider, $ctx) {
+            if ($this->usableMethods($acc, $provider) < 1) { $this->audit('account.unlink_refused_last_method', $acc, $ctx, ['provider' => $provider]); return false; }
+            return (bool)$this->s->delete('links', ['account_id' => $acc, 'provider' => $provider]);
+        })) return false;
         foreach ($this->s->all('sessions', ['account_id' => $acc, 'revoked_at' => null]) as $o) if ($o['id'] !== $f['row']['id'] && str_starts_with((string)$o['amr'], 'ext:' . $provider)) { $this->s->update('sessions', ['id' => $o['id']], ['revoked_at' => $this->c->now()]); $this->revoked($acc, (string)$o['id']); }
         $a = $this->s->find('accounts', ['id' => $acc]); $this->q->defer(fn() => $this->m->send((string)$a['email'], 'provider_unlinked', ['provider' => $provider])); $this->audit('account.unlinked', $acc, $ctx, ['provider' => $provider]); return true;
     }

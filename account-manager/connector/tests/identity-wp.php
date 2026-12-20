@@ -50,6 +50,10 @@ if ($mode === 'key') {
     $ck('desligado: estado "desligada", sem botão', External::readiness()[0] === 'desligada' && External::button('login') === '');
     update_option(External::OPT, ['on' => true, 'cid' => $CID, 'sec' => ''], false);
     $ck('sem segredo: estado "incompleta", sem botão', External::readiness()[0] === 'incompleta' && External::button('login') === '');
+    External::save(false, $CID, $SEC, 'lab');
+    update_option(External::OPT, array_merge(External::config(), ['on' => true, 'cid' => 'invalid']), false);
+    $ck('ID inválido com credencial LEGÍVEL e identidade ativa: sem botão, não habilitado', External::secretState() === 'ok' && !External::configured() && !External::enabled() && External::button('login') === '' && External::readiness()[0] === 'invalida');
+    try { External::save(false, 'invalid', null, 'lab'); $ck('gravar ID inválido é recusado', false); } catch (\RuntimeException $e) { $ck('gravar ID inválido é recusado', str_contains($e->getMessage(), 'formato inválido')); }
     update_option(External::OPT, ['on' => true, 'cid' => 'xyz', 'sec' => 'v2:AAAA'], false);
     $ck('ID inválido: estado "invalida", sem botão', External::readiness()[0] === 'invalida' && External::button('login') === '');
     External::save(false, $CID, $SEC, 'lab');
@@ -97,6 +101,20 @@ if ($mode === 'key') {
     $rows = External::statusRows();
     $ck('status não afirma validação sem troca real', str_starts_with($rows['validação OAuth'], 'não validada'));
     $ck('status mostra configurado e ativo separados', $rows['configurado'] === 'sim' && $rows['ativo'] === 'não');
+    // G1: falha ao criar o usuário da loja depois da conta do motor não deixa sobra; a repetição conclui uma vez
+    update_option('mm_identity_mode', 'enforce'); $e = Connector::engine();
+    $e->enableProvider(new \MundoMasculino\Identity\Providers\GoogleOidc($CID, 's', 'k', static fn() => [], new class implements \MundoMasculino\Identity\Clock { public function now(): int { return time(); } }));
+    $project = new \ReflectionMethod(External::class, 'project'); $mail = 'g1-' . bin2hex(random_bytes(4)) . '@example.test';
+    $claims = ['subject' => 'g1-' . bin2hex(random_bytes(6)), 'email' => $mail, 'email_verified' => true];
+    $rows = static fn() => (int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$wpdb->prefix}mmid_accounts WHERE email = %s", $mail));
+    $break = static fn() => []; add_filter('wp_pre_insert_user_data', $break, 99);
+    $r = $e->loginExternal('google', $claims, []);
+    $ck('G1: projeção que falha não devolve usuário e não deixa conta, vínculo nem sessão', $r['ok'] && $project->invoke(null, $e, (string)$r['account'], $mail, true) === null && $rows() === 0 && !$e->linkedAccount('google', $claims['subject']) && !email_exists($mail));
+    remove_filter('wp_pre_insert_user_data', $break, 99);
+    $r = $e->loginExternal('google', $claims, []); $u = $project->invoke(null, $e, (string)$r['account'], $mail, true);
+    $ck('G1: nova tentativa cria uma conta e um usuário', $u instanceof \WP_User && $rows() === 1 && $e->linkedAccount('google', $claims['subject']) === $r['account']);
+    if ($u) { require_once ABSPATH . 'wp-admin/includes/user.php'; wp_delete_user($u->ID); }
+    update_option('mm_identity_mode', 'off');
     // Concorrência: escritas simultâneas deixam um selo legível (ver race.php)
 } elseif ($mode === 'samekey') {
     echo "== modo samekey (processo novo, mesma chave)\n";

@@ -31,7 +31,8 @@ final class External {
     }
     public static function secretReadable(): bool { return self::secretState() === 'ok'; }
     /** Configurado = chave fora do banco + ID + segredo legível. NÃO significa ativo. */
-    public static function configured(): bool { $c = self::config(); return self::keyOutsideDb() && $c['cid'] !== '' && self::secretReadable(); }
+    public static function validClientId(string $cid): bool { return preg_match('/\A[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com\z/', $cid) === 1; }
+    public static function configured(): bool { $c = self::config(); return self::keyOutsideDb() && self::validClientId($c['cid']) && self::secretReadable(); }
     /** Ativo = modo enforce + ligado nas configurações + configurado. */
     public static function enabled(): bool { return Connector::mode() === 'enforce' && self::config()['on'] && self::configured(); }
     public static function passkeysEnabled(): bool { return Connector::mode() === 'enforce' && get_option(self::OPT_PK, '0') === '1'; }
@@ -40,6 +41,7 @@ final class External {
      *  $secret: null mantém, '' apaga, texto novo é selado. A auditoria nunca transforma uma gravação concluída em erro. */
     public static function save(bool $on, string $cid, ?string $secret, string $actor = ''): void {
         $cid = trim($cid); $old = self::config();
+        if ($cid !== '' && !self::validClientId($cid)) throw new \RuntimeException('O ID do cliente está em formato inválido: copie de novo do Google Cloud (termina em .apps.googleusercontent.com).');
         $sealed = ($secret !== null && $secret !== '') ? self::seal($secret) : null; /* exige chave antes de selar */
         $sec = $secret === null ? $old['sec'] : ($secret === '' ? '' : (string)$sealed);
         if ($on) {
@@ -67,7 +69,7 @@ final class External {
         $c = self::config(); $on = $c['on'];
         $no = static fn(string $code, string $why) => [$code, ($on ? 'LIGADO, mas o botão do Google NÃO aparece. ' : 'O botão do Google não aparece. ') . $why];
         if ($c['cid'] === '' || $c['sec'] === '') return $no('incompleta', 'Falta informar o ' . ($c['cid'] === '' ? 'ID do cliente' : 'segredo do cliente') . '.');
-        if (!preg_match('/^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/', $c['cid'])) return $no('invalida', 'O ID do cliente está em formato inválido: copie de novo do Google Cloud.');
+        if (!self::validClientId($c['cid'])) return $no('invalida', 'O ID do cliente está em formato inválido: copie de novo do Google Cloud.');
         if (!self::keyOutsideDb()) return $no('ilegivel', 'Falta a chave MM_IDENTITY_KEY no servidor: chame o suporte.');
         if (self::secretState() !== 'ok') return $no('ilegivel', 'O segredo salvo não pode ser lido: digite o segredo do cliente de novo e salve.');
         if (!is_file(dirname(__DIR__) . '/engine/vendor/autoload.php')) return $no('motor', 'O motor de identidade está incompleto nesta instalação: chame o suporte.');
@@ -193,19 +195,25 @@ final class External {
         if ($new && $cl['email_verified'] && email_exists($cl['email'])) self::back('exists'); /* e-mail já é de conta da loja: só entra com a senha e vincula em Segurança */
         $r = $e->loginExternal('google', $cl, $ctx); if (!empty($r['link_required'])) self::back('exists');
         $acc = !empty($r['ok']) ? (string)$r['account'] : (!empty($r['mfa']) ? (string)$e->mfaChallengeAccount((string)$r['challenge']) : ''); if ($acc === '') self::back('fail');
-        $wp = self::wpUser($acc, $cl['email']); if (!$wp || !Connector::isCustomer($wp)) { if (!empty($r['ok'])) $e->revoke($acc, (string)($e->sessionRow($r['session'])['id'] ?? ''), $ctx); self::back('fail'); }
+        $wp = self::project($e, $acc, $cl['email'], $new); if (!$wp || !Connector::isCustomer($wp)) { if (!$new && !empty($r['ok'])) $e->revoke($acc, (string)($e->sessionRow($r['session'])['id'] ?? ''), $ctx); self::back('fail'); }
         if ($st['to'] !== '') $_REQUEST['redirect_to'] = $st['to'];
         if (!empty($r['mfa'])) { Mfa::start((string)$r['challenge'], $wp); self::back('fail'); } /* segundo passo na página própria; chega lá com redirecionamento e exit */
         Connector::trust($wp->ID, (string)$r['session']); wp_set_current_user($wp->ID); wp_set_auth_cookie($wp->ID, true);
         wp_safe_redirect($st['to'] ?: (function_exists('wc_get_page_permalink') ? wc_get_page_permalink('myaccount') : home_url('/'))); exit;
     }
     /** Usuário do WordPress da conta: SÓ pelo vínculo do motor. Conta nova do Google ganha o usuário comercial (cliente) agora, sem aproveitar usuário existente. */
+    /** Projeta a conta na loja; se uma conta NOVA não conseguir usuário, desfaz o que nasceu para a próxima tentativa começar limpa. */
+    private static function project(\MundoMasculino\Identity\Engine $e, string $acc, string $email, bool $new): ?\WP_User {
+        try { $u = self::wpUser($acc, $email); } catch (\Throwable) { $u = null; }
+        if (!$u && $new) $e->discardUnprojected($acc);
+        return $u;
+    }
     private static function wpUser(string $acc, string $email): ?\WP_User {
         $l = Connector::store()->find('links', ['account_id' => $acc, 'provider' => Connector::PROVIDER]); if ($l) { $u = get_userdata((int)$l['external_id']); return $u ?: null; }
         if (email_exists($email)) return null;
         $login = sanitize_user($email, true); if ($login === '' || username_exists($login)) $login = 'g' . bin2hex(random_bytes(6));
         $id = wp_insert_user(['user_login' => $login, 'user_email' => $email, 'user_pass' => wp_generate_password(48, true, true), 'role' => 'customer']); if (is_wp_error($id)) return null;
-        try { Connector::store()->insert('links', ['account_id' => $acc, 'provider' => Connector::PROVIDER, 'external_id' => (string)$id]); } catch (\Throwable) { return null; }
+        try { Connector::store()->insert('links', ['account_id' => $acc, 'provider' => Connector::PROVIDER, 'external_id' => (string)$id]); } catch (\Throwable) { require_once ABSPATH . 'wp-admin/includes/user.php'; wp_delete_user((int)$id); return null; } /* usuário sem vínculo não fica para trás */
         return get_userdata($id) ?: null;
     }
     private static function secUrl(): string { return wc_get_endpoint_url('seguranca', '', wc_get_page_permalink('myaccount')); }

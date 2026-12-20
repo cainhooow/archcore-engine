@@ -62,6 +62,8 @@ def engine_profile(contract, tree, log):
 
 def connector_profile(contract, tree, log):
     errs = []
+    rc, out = run(['bash', str(AM / 'connector/tests/run-lab.contract.sh')]); log.append('--- run-lab contract\n' + out[-400:])
+    if rc != 0: errs.append('run-lab aceita suíte quebrada')
     stage = pathlib.Path(tempfile.mkdtemp(prefix='am-stage-')); (stage / 'plugins').mkdir()
     frozen = pathlib.Path(FROZEN) if FROZEN else ROOT
     for p in ('woocommerce', 'elementor', 'modal-api', 'archgti-panel', 'archgti-mundom-core', 'archgti-conversion-engine', 'archgti-consent', 'archgti-marketing-engine', 'archgti-wishlist', 'archgti-reviews', 'archgti-panel2'):

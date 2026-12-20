@@ -1,7 +1,7 @@
 # Divulgação — entrada com o Google (texto para o site e para a política)
 
 **Texto curto (perto do botão e na tela de cadastro):**
-> Ao continuar com o Google, o Mundo Masculino 12 recebe o seu e-mail verificado e um identificador da sua conta Google, só para criar ou acessar a sua conta na loja. Não acessamos Gmail, Drive, contatos nem outros dados do Google, e não usamos essas informações para publicidade. Você pode desvincular quando quiser em Minha conta › Segurança. [Política de Privacidade] · [Termos de Uso]
+> Ao continuar com o Google, o Mundo Masculino 12 recebe o seu e-mail verificado e um identificador da sua conta Google, só para criar ou acessar a sua conta na loja. Não acessamos Gmail, Drive, contatos nem outros dados do Google, e não usamos essas informações para publicidade. Desde que reste outra forma de entrar na conta, você pode desvincular quando quiser em Minha conta › Segurança. [Política de Privacidade] · [Termos de Uso]
 
 **Quadro para a política (mesmo conteúdo da seção 3 da política v2):**
 | Item | Declaração (verificada no código/laboratório em 14/12/2026) |
