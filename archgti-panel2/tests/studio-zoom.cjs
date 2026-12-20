@@ -15,7 +15,10 @@ const errors=[];let fail=0;const t=async(name,fn)=>{try{await fn();console.log('
 const open=async opts=>{const x=await br.newContext({locale:'pt-BR',...opts});await x.addCookies(cookies);const p=await x.newPage();p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());return [x,p]};
 const ready=async p=>{await p.goto(URL_+'/dashboard/estudio/layout?id='+id);await p.waitForFunction(()=>window.__archcore?.cur);await p.frameLocator('#cv').locator('[data-acn]').first().waitFor({state:'attached'});await p.waitForTimeout(700)};
 const norm=(k,v)=>k==='props'&&Array.isArray(v)&&!v.length?{}:v;const doc=p=>p.evaluate(()=>JSON.stringify(window.__archcore.doc.root)).then(s=>JSON.stringify(JSON.parse(s),norm));
-const settle=p=>p.waitForTimeout(450);
+/* Espera fixa não basta sob carga: a troca de dispositivo redesenha o canvas mais tarde e desfaz a medição (largura errada ou elemento ausente). Segue só com o canvas presente e sem mudanças por 600 ms. */
+const settle=async p=>{await p.waitForTimeout(450);await p.waitForFunction(()=>{const f=document.querySelector('#cv'),d=f?.contentDocument,e=d?.querySelector('[data-acn="b1"]');if(!e)return false;
+ const state=d.body.innerHTML.length+':'+f.getBoundingClientRect().width+':'+e.getBoundingClientRect().width,now=performance.now();
+ if(window.__qaState!==state||window.__qaNode!==e){window.__qaState=state;window.__qaNode=e;window.__qaSince=now}return now-window.__qaSince>=600},null,{timeout:20000,polling:100})};
 const DEVW={desktop:1366,tablet:768,mobile:375};
 const zoomTo=async(p,z)=>{await p.getByRole('button',{name:'Zoom do canvas'}).click();
  if(z==='fit'||z==='screen'){await p.getByRole('menuitem',{name:z==='fit'?'Ajustar à largura':'Ajustar à tela'}).click()}
