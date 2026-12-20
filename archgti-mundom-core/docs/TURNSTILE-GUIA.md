@@ -1,6 +1,12 @@
 # Cloudflare Turnstile · guia de ativação (MUNDO-237)
 
-A proteção vem **desligada**. Ela só funciona depois das duas chaves no `wp-config.php` e de ligar cada item no painel.
+A proteção vem **desligada**. **Colocar as chaves não liga nada.** Um fluxo só é protegido quando as três condições valem ao mesmo tempo:
+
+1. `MUNDOM_TURNSTILE_SITE_KEY` e `MUNDOM_TURNSTILE_SECRET` definidas e não vazias no `wp-config.php`;
+2. o interruptor daquele fluxo ligado em ArchPanel → Sistema → Proteção contra robôs (opção `mundom_turnstile`: `login`, `register`, `checkout`);
+3. `MUNDOM_TURNSTILE_OFF` ausente ou `false`.
+
+`login` também cobre a recuperação de senha; `checkout` cobre o pagamento de pedido pendente e a API da loja. A verificação por risco (módulo de risco comercial, desligada por padrão) pode exigir o checkout de quem já acumulou sinais, mesmo com o interruptor desligado. `wp-login.php` não é protegido.
 
 ## 1. Criar o widget
 1. Entre em https://dash.cloudflare.com → **Turnstile** → **Adicionar widget**.

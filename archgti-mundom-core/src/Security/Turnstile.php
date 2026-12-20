@@ -59,9 +59,27 @@ final class Turnstile {
     }
     /** Render explícito: sobrevive às trocas por AJAX do checkout; token usado ou vencido pede outro sem recarregar nem apagar o formulário. */
     public static function footer(): void {
-        echo '<script>(function(){function run(){if(!window.turnstile)return;document.querySelectorAll(".ag-turnstile").forEach(function(el){if(el.dataset.agId&&el.querySelector("iframe,input"))return;el.innerHTML="";el.dataset.agId=turnstile.render(el,{sitekey:el.dataset.sitekey,action:el.dataset.action,size:"flexible",language:"pt-br","refresh-expired":"auto",theme:document.documentElement.dataset.theme==="dark"?"dark":"auto"})})}'
-            . 'function reset(){if(window.turnstile)document.querySelectorAll(".ag-turnstile").forEach(function(el){if(el.dataset.agId)turnstile.reset(el.dataset.agId)})}'
-            . 'window.agTurnstileReady=run;if(window.jQuery){jQuery(document.body).on("updated_checkout",run).on("checkout_error",reset)}var s=document.createElement("script");s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=agTurnstileReady";s.async=true;s.defer=true;document.head.appendChild(s)})();</script>';
+        // O botão de envio só fica disponível com a verificação concluída. É só a tela: quem barra de fato é o servidor.
+        // aria-disabled em vez de disabled: o WooCommerce usa disabled para a força da senha e um não pode desfazer o outro.
+        echo <<<'HTML'
+<style>[data-ag-locked]{opacity:.5!important;cursor:not-allowed!important}.ag-turnstile-msg{margin:.25rem 0 .75rem;font-size:.875rem}</style>
+<script>(function(){
+var failed=false;
+function form(el){return el.closest('form')}
+function ready(el){var i=el.querySelector('[name="cf-turnstile-response"]');return !!(i&&i.value)}
+function buttons(el){var a=el.dataset.action,f=form(el);if(a==='checkout'||a==='pay')return document.querySelectorAll('[name="woocommerce_checkout_place_order"],#place_order');return f?f.querySelectorAll('button[type="submit"],input[type="submit"],button:not([type])'):[]}
+function note(el){var n=el.nextElementSibling;if(!n||!n.classList.contains('ag-turnstile-msg')){n=document.createElement('p');n.className='ag-turnstile-msg';n.setAttribute('role','status');el.after(n)}return n}
+function sync(){document.querySelectorAll('.ag-turnstile').forEach(function(el){var ok=ready(el),text=ok?'':(failed||el.dataset.agError?'Não foi possível carregar a verificação de segurança. Atualize a página ou desative o bloqueador de anúncios.':'Aguardando a verificação de segurança para liberar o envio.'),n=note(el);if(n.textContent!==text)n.textContent=text;n.hidden=ok;buttons(el).forEach(function(b){if(ok){if(b.hasAttribute('data-ag-locked')){b.removeAttribute('data-ag-locked');b.removeAttribute('aria-disabled')}}else if(!b.hasAttribute('data-ag-locked')){b.setAttribute('data-ag-locked','');b.setAttribute('aria-disabled','true')}})})}
+function run(){if(window.turnstile)document.querySelectorAll('.ag-turnstile').forEach(function(el){if(el.dataset.agId&&el.querySelector('iframe,input'))return;el.innerHTML='';el.dataset.agId=turnstile.render(el,{sitekey:el.dataset.sitekey,action:el.dataset.action,size:'flexible',language:'pt-br','refresh-expired':'auto',theme:document.documentElement.dataset.theme==='dark'?'dark':'auto',callback:function(){delete el.dataset.agError;setTimeout(sync,0)},'expired-callback':function(){setTimeout(sync,0)},'timeout-callback':function(){setTimeout(sync,0)},'error-callback':function(){el.dataset.agError='1';setTimeout(sync,0)}})});sync()}
+function reset(){if(window.turnstile)document.querySelectorAll('.ag-turnstile').forEach(function(el){if(el.dataset.agId)turnstile.reset(el.dataset.agId)});sync()}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ag-locked]');if(b){e.preventDefault();e.stopImmediatePropagation()}},true);
+document.addEventListener('submit',function(e){var el=e.target.querySelector&&e.target.querySelector('.ag-turnstile');if(el&&!ready(el)){e.preventDefault();e.stopImmediatePropagation();sync()}},true);
+window.agTurnstileReady=run;
+if(window.jQuery){jQuery(document.body).on('updated_checkout',run).on('checkout_error',reset)}
+sync();
+setInterval(sync,500);
+var s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=agTurnstileReady';s.async=true;s.defer=true;s.onerror=function(){failed=true;sync()};document.head.appendChild(s)})();</script>
+HTML;
     }
 
     private static function showError(\WP_Error $errors, string $action): \WP_Error {

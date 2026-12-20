@@ -15,7 +15,8 @@ add_filter('pre_http_request', static function ($r, $a, $url) { if (!str_contain
 const mock = (on) => execFileSync('docker', ['exec', '-i', web, 'sh', '-c', on ? `cat > ${mu}` : `rm -f ${mu}`], { input: on ? MOCK : '' });
 const enable = (areas) => wp(`update_option("mundom_turnstile",json_decode('${JSON.stringify(areas)}',true)); echo 1;`);
 // Simulação mínima do api.js: desenha um campo com token e gera outro a cada reset. window.__bad força token reprovado.
-const STUB = `(()=>{let n=0;const els={};const draw=(id)=>{const {el,o}=els[id];el.innerHTML='<input type="hidden" name="cf-turnstile-response" value="'+(window.__bad?'bad':'ok-'+o.action+'-'+Date.now()+'-'+(++n))+'"><span class="qa-ts">verificação</span>';};
+const STUB = `(()=>{let n=0;const els={};const val=(o)=>window.__bad?'bad':'ok-'+o.action+'-'+Date.now()+'-'+(++n);const draw=(id)=>{const {el,o}=els[id];el.innerHTML='<input type="hidden" name="cf-turnstile-response" value="'+(sessionStorage.qaHold?'':val(o))+'"><span class="qa-ts">verificação</span>';};
+window.__release=()=>{sessionStorage.removeItem('qaHold');for(const id in els){const {el,o}=els[id];el.querySelector('input').value=val(o);o.callback&&o.callback()}};
 window.turnstile={render(el,o){const id='w'+(++n);els[id]={el,o};draw(id);return id},reset(id){if(els[id]){window.__resets=(window.__resets||0)+1;draw(id)}}};window.agTurnstileReady&&window.agTurnstileReady();})();`;
 let fails = 0; const step = async (n, f) => { try { await f(); console.log('ok  ', n); } catch (e) { fails++; console.log('FAIL', n, String(e.message).split('\n').slice(0, 4).join(' | ').slice(0, 500)); } };
 const vid = Number(wp('$p=get_page_by_path("mm-jeans",OBJECT,"product")??null; $ids=$p?wc_get_product($p->ID)->get_children():[]; foreach($ids as $v){$x=wc_get_product($v); $x->set_stock_quantity(50); $x->set_stock_status("instock"); $x->save(); echo $v; break;}'));
@@ -65,6 +66,22 @@ try {
     assert.ok(!(await logged()), 'entrou com verificação reprovada');
     await form.locator('.ag-turnstile input').waitFor({ state: 'attached' }); await form.locator('#username').fill(email); await form.locator('#password').fill(pass);
     await Promise.all([s.p.waitForNavigation(), form.locator('button[name=login]').click()]); assert.ok(await logged(), 'não entrou com verificação aprovada'); await s.c.close();
+  });
+  await step('botão indisponível até a verificação concluir: login, cadastro e Finalizar pedido', async () => {
+    const locked = async (loc) => (await loc.getAttribute('aria-disabled')) === 'true';
+    const s = await open(); await s.p.addInitScript(() => { if (!sessionStorage.qaReleased) sessionStorage.qaHold = '1'; });
+    await s.p.goto(base + '/my-account/', { waitUntil: 'networkidle' });
+    const login = s.p.locator('form.woocommerce-form-login button[name=login]'), reg = s.p.locator('form.woocommerce-form-register button[name=register]');
+    await s.p.waitForTimeout(1200); assert.ok(await locked(login), 'entrar liberado antes da verificação'); if (await reg.count()) assert.ok(await locked(reg), 'cadastrar liberado antes da verificação');
+    assert.ok(await s.p.getByText('Aguardando a verificação de segurança').first().isVisible(), 'sem aviso de espera');
+    await s.p.locator('form.woocommerce-form-login #username').fill(email); await s.p.locator('form.woocommerce-form-login #password').fill(pass);
+    let posted = false; s.p.on('request', (r) => { if (r.method() === 'POST' && r.url().includes('/my-account')) posted = true; });
+    await login.click({ force: true }); await s.p.locator('form.woocommerce-form-login #password').press('Enter'); await s.p.waitForTimeout(1000); assert.ok(!posted, 'formulário enviado sem verificação');
+    await s.p.evaluate(() => window.__release()); await s.p.waitForTimeout(800); assert.ok(!(await locked(login)), 'entrar continuou bloqueado'); await s.c.close();
+    const c = await open(); await c.p.addInitScript(() => { sessionStorage.qaHold = '1'; }); await toPayment(c.p); await c.p.waitForTimeout(1200);
+    const btn = c.p.locator('button[name=woocommerce_checkout_place_order]:visible').first(); assert.ok(await locked(btn), 'finalizar liberado antes da verificação');
+    const before = orders(); await btn.click({ force: true }); await c.p.waitForTimeout(3000); assert.equal(orders(), before, 'pedido criado antes da verificação');
+    await c.p.evaluate(() => window.__release()); await c.p.waitForTimeout(800); assert.ok(!(await locked(btn)), 'finalizar continuou bloqueado'); await c.c.close();
   });
   await step('API da loja sem token: 403', async () => {
     const r = await fetch(base + '/wp-json/wc/store/v1/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
