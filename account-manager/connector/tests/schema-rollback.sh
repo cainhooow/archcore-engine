@@ -52,7 +52,8 @@ swap "$NEW"
 php_ "$EXT"'$x::save(false,"123456789-rb.apps.googleusercontent.com","rb-synthetic-secret-0001","lab"); echo "ok";' >"$work/seal.log" 2>&1
 check "credencial gravada no código novo (selo v2)" '[ "$(php_ "$EXT"'"'"'echo substr($x::config()["sec"],0,3), ":", $x::secretState();'"'"' | tail -1)" = "v2::ok" ]'
 swap "$OLD"
-check "código anterior carrega com o selo novo: sem fatal, Google desligado, segredo apenas ilegível" '[ "$(php_ "$EXT"'"'"'echo $x::secretReadable()?"legivel":"ilegivel", ":", $x::enabled()?"ativo":"desligado";'"'"' | tail -1)" = "ilegivel:desligado" ]'
+# O código anterior pode ser anterior ao selo v2 (só não consegue ler: "ilegivel") ou já conhecê-lo (2.5.3 em diante: "legivel"). Nos dois casos: sem fatal e Google desligado.
+check "código anterior carrega com o selo novo: sem fatal, Google desligado (segredo legível ou apenas ilegível)" '[[ "$(php_ "$EXT"'"'"'echo $x::secretReadable()?"legivel":"ilegivel", ":", $x::enabled()?"ativo":"desligado";'"'"' | tail -1)" =~ ^i?legivel:desligado$ ]]'
 check "login WordPress funciona no código anterior com o selo novo no banco" '[ "$(login cli1 "Senha-Cli-1!x")" = OK ]'
 swap "$NEW"
 check "voltando ao código novo, o mesmo selo abre" '[ "$(php_ "$EXT"'"'"'echo $x::secretState();'"'"' | tail -1)" = ok ]'
