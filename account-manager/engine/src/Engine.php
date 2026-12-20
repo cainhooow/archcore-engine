@@ -44,9 +44,11 @@ final class Engine {
     /** Duas remoções ao mesmo tempo não podem passar ambas pela conferência. */
     private function withMethodLock(string $acc, callable $f): bool {
         $key = ['hash' => hash('sha256', 'methods:' . $acc)]; $old = $this->s->find('tokens', $key);
-        if ($old && (int)$old['expires_at'] < $this->c->now()) $this->s->delete('tokens', $key);
-        try { $this->s->insert('tokens', $key + ['type' => 'lock', 'account_id' => $acc, 'expires_at' => $this->c->now() + 30, 'used_at' => null]); } catch (UniqueViolation) { return false; }
-        try { return $f(); } finally { $this->s->delete('tokens', $key); }
+        /* Só a linha vencida que foi VISTA é apagada: se outro já a trocou, o dono novo fica. */
+        if ($old && (int)$old['expires_at'] < $this->c->now()) $this->s->delete('tokens', $key + ['expires_at' => $old['expires_at'], 'used_at' => $old['used_at']]);
+        $owner = random_int(1, PHP_INT_MAX);
+        try { $this->s->insert('tokens', $key + ['type' => 'lock', 'account_id' => $acc, 'expires_at' => $this->c->now() + 300, 'used_at' => $owner]); } catch (UniqueViolation) { return false; }
+        try { return $f(); } finally { $this->s->delete('tokens', $key + ['used_at' => $owner]); /* libera só a própria trava */ }
     }
     public function enableProvider(ExternalIdentityProvider $p): void { $this->idp[$p->name()] = $p; }
     public static function uuid(): string { $b = random_bytes(16); $b[6] = chr((ord($b[6]) & 0x0f) | 0x40); $b[8] = chr((ord($b[8]) & 0x3f) | 0x80); return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($b), 4)); }

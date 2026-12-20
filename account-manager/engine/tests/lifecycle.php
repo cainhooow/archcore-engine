@@ -34,8 +34,27 @@ ck('e então o Google, último método, permanece', !$e->unlinkExternal((string)
 $key = $passkeys($acc);
 $s->insert('tokens', ['hash' => hash('sha256', 'methods:' . $acc), 'type' => 'lock', 'account_id' => $acc, 'expires_at' => $clock->t + 30, 'used_at' => null]);
 ck('remoção concorrente (trava ocupada) é recusada', !$e->unlinkExternal((string)$b['session'], 'google', []));
-$clock->t += 31;
+$clock->t += 301;
 ck('trava vencida não prende a conta', $e->unlinkExternal((string)$b['session'], 'google', []));
+
+/* Trava vencida disputada: o sucessor entra entre a leitura e a limpeza; a conta continua com um método */
+$race = new class implements \MundoMasculino\Identity\Store {
+    public MemoryStore $m; public ?array $successor = null; public function __construct() { $this->m = new MemoryStore(); }
+    public function insert(string $t, array $r): void { $this->m->insert($t, $r); }
+    public function find(string $t, array $w): ?array { $row = $this->m->find($t, $w); if ($t === 'tokens' && $row && $row['type'] === 'lock' && $this->successor) { $this->m->delete('tokens', ['hash' => $row['hash']]); $this->m->insert('tokens', $this->successor + ['hash' => $row['hash']]); $this->successor = null; } return $row; }
+    public function all(string $t, array $w): array { return $this->m->all($t, $w); }
+    public function update(string $t, array $w, array $s): int { return $this->m->update($t, $w, $s); }
+    public function delete(string $t, array $w): int { return $this->m->delete($t, $w); }
+    public function counter(string $k, int $now, int $win): int { return $this->m->counter($k, $now, $win); }
+};
+$e2 = new Engine($race, $clock, $mail, $q, 'segredo-de-teste'); $e2->enableProvider($idp);
+$d = $e2->loginExternal('google', ['subject' => 'race', 'email' => 'race@x.test', 'email_verified' => true], []); $acc = (string)$d['account'];
+$race->insert('credentials', ['account_id' => $acc, 'hash' => 'x', 'legacy_hash' => null, 'updated_at' => $clock->t]);
+$lock = hash('sha256', 'methods:' . $acc);
+$race->insert('tokens', ['hash' => $lock, 'type' => 'lock', 'account_id' => $acc, 'expires_at' => $clock->t - 1, 'used_at' => 1]);
+$race->successor = ['type' => 'lock', 'account_id' => $acc, 'expires_at' => $clock->t + 300, 'used_at' => 2];
+ck('quem perdeu a disputa pela trava vencida não entra na seção protegida', !$e2->unlinkExternal((string)$d['session'], 'google', []) && $e2->linkedAccount('google', 'race') === $acc);
+ck('a trava do sucessor não é apagada', ($race->m->find('tokens', ['hash' => $lock])['used_at'] ?? null) === 2);
 
 /* G1 */
 $c = $google('g1'); $acc = (string)$c['account'];
