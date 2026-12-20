@@ -53,6 +53,11 @@ out += ['', '## Detalhe', '', '| ID | Área | Capacidade | Crítica | API | Nave
 summary = {'done': done, 'total': total, 'percent': round(pct, 1), 'critical': f'{crit_ok}/{len(critical)}', 'missing': [m['id'] for m in missing]}
 perf_file = ev / 'tests/performance.json'
 if perf_file.is_file(): summary['runtime_sha256'] = json.loads(perf_file.read_text()).get('runtime_sha256')  # liga a matriz ao runtime que o assinador exige
+verdict = ev / 'tests/verdict.json'
+pending = json.loads(verdict.read_text())['pending'] if verdict.is_file() else ['agendador não executado']
+(ev / 'tests/matrix.json').unlink(missing_ok=True)
+if pending:
+    print('REPROVADO: suítes sem evidência válida:', ', '.join(pending)); raise SystemExit(1)
 (ev / 'tests/matrix.json').write_text(json.dumps(summary, indent=1))
 print(summary)
 # MUNDO-190: capacidade crítica sem prova reprova a qualificação (falha fechada).

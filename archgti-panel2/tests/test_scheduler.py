@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""Contrato de evidência do agendador (sem Docker): python3 -m unittest tests/test_scheduler.py"""
+import json, pathlib, sys, tempfile, unittest
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import scheduler as s
+
+
+class Contract(unittest.TestCase):
+    def setUp(self):
+        self.tmp = pathlib.Path(tempfile.mkdtemp())
+        (self.tmp / 'tests').mkdir(); (self.tmp / 'res').mkdir()
+        (self.tmp / 'tests/helper.mjs').write_text('export const x = 1;')
+        (self.tmp / 'tests/a.mjs').write_text("import { x } from './helper.mjs';")
+        (self.tmp / 'tests/b.mjs').write_text('// independente')
+        self.lab = self.tmp / 'lab.sh'; self.lab.write_text('#!/bin/sh\nexit 0\n'); self.lab.chmod(0o755)
+        self.table = {'a': ('hpos', 2, 'echo ran-a; true # tests/a.mjs\necho 1 > "$T/a.json"', ['a.json']),
+                      'b': ('hpos', 1, 'echo ran-b; true # tests/b.mjs', [])}
+
+    def run_(self, env='v1', table=None, **kw):
+        r = s.Run(self.tmp / 'res', self.lab, {'runtime': env}, table or self.table, {}, tests=self.tmp / 'tests', min_free=0, cwd=self.tmp)
+        r.stagger, r.tick = 0, 0.02
+        rc = r.execute(**kw)
+        return rc, json.loads((self.tmp / 'res/verdict.json').read_text())
+
+    def test_failure_propagates_and_is_never_reused(self):
+        table = dict(self.table, b=('hpos', 1, 'exit 3 # tests/b.mjs', []))
+        self.assertEqual(self.run_(table=table)[0], 1)
+        rc, v = self.run_(table=table, reuse=True)
+        self.assertEqual((rc, v['pending'], v['reused']), (1, ['b'], ['a']))
+
+    def test_missing_check_blocks(self):
+        rc, v = self.run_(only=['a'])
+        self.assertEqual((rc, v['pending']), (1, ['b']))
+
+    def test_declared_evidence_must_exist(self):
+        table = dict(self.table, b=('hpos', 1, 'true # tests/b.mjs', ['never.json']))
+        self.assertEqual(self.run_(table=table)[0], 1)
+
+    def test_identical_inputs_are_reused(self):
+        self.assertEqual(self.run_()[0], 0)
+        self.assertEqual(sorted(self.run_(reuse=True)[1]['reused']), ['a', 'b'])
+
+    def test_shared_dependency_invalidates_dependents_only(self):
+        self.run_()
+        (self.tmp / 'tests/helper.mjs').write_text('export const x = 2;')
+        self.assertEqual(self.run_(reuse=True)[1]['reused'], ['b'])
+
+    def test_runtime_change_invalidates_everything(self):
+        self.run_()
+        self.assertEqual(self.run_(env='v2', reuse=True)[1]['reused'], [])
+
+    def test_tampered_output_invalidates(self):
+        self.run_()
+        (self.tmp / 'res/a.json').write_text('forged')
+        self.assertEqual(self.run_(reuse=True)[1]['reused'], ['b'])
+
+    def test_unresolved_dependency_covers_whole_test_folder(self):
+        self.assertIsNone(s.test_inputs('node tests/absent.mjs', self.tmp / 'tests'))
+        self.assertIsNone(s.test_inputs('node tests/$t.mjs', self.tmp / 'tests'))
+        self.assertEqual(s.test_inputs('node tests/a.mjs', self.tmp / 'tests'), ['a.mjs', 'helper.mjs'])
+
+    def test_unknown_suite_is_refused(self):
+        with self.assertRaises(SystemExit):
+            self.run_(only=['zz'])
+
+
+if __name__ == '__main__':
+    unittest.main()

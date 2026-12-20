@@ -85,7 +85,8 @@ archpanel2_settings([
         if (!ap2_idn_ready()) return ['redirect' => add_query_arg('mm-google', 'callback', home_url('/')), 'enabled' => false, 'client_id' => '', 'client_secret' => '', 'passkeys' => false, 'status' => 'Motor de identidade indisponível.'];
         $ex = '\MundoMasculino\Identity\Wp\External'; $c = $ex::config();
         return ['redirect' => $ex::redirectUri(), 'enabled' => $c['on'], 'client_id' => $c['cid'], 'client_secret' => '', 'passkeys' => get_option($ex::OPT_PK, '0') === '1',
-            'status' => $ex::statusText()];
+            /* O painel pode ser publicado antes do Account Manager novo: sem statusText, mostra o essencial. */
+            'status' => method_exists($ex, 'statusText') ? $ex::statusText() : ($ex::enabled() ? 'Ativo' : 'Desligado') . ' · modo ' . \MundoMasculino\Identity\Wp\Connector::mode() . ' · segredo ' . ($c['sec'] === '' ? 'ausente' : ($ex::secretReadable() ? 'configurado' : 'ILEGÍVEL (digite o segredo de novo)'))];
     },
     'save' => static function (array $d) {
         if (!ap2_idn_ready()) return archpanel2_error('Motor de identidade indisponível.');

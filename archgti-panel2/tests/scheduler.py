@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+"""Fila de suítes do qualify.sh (MUNDO-190): maior primeiro, um laboratório por suíte, admissão por memória livre.
+
+Evidência: ledger.json guarda, por suíte, a impressão digital de tudo o que ela lê (plugins montados, laboratório, imagens,
+navegador, arquivos de teste e seus imports) e o hash das saídas. Só há reaproveitamento (--reuse) com impressão idêntica,
+resultado aprovado e saídas intactas; dependência não resolvida inclui a pasta de testes inteira (invalida por excesso, nunca por falta).
+
+    scheduler.py run [--reuse] [--only a,b] [--max 5]
+    scheduler.py status
+"""
+import argparse, hashlib, json, os, pathlib, re, signal, subprocess, sys, time
+
+TESTS = pathlib.Path(__file__).resolve().parent
+PANEL = TESTS.parent
+PLUGINS = PANEL.parent
+E = PLUGINS / '.codex-work/cro-claude/archpanel2'
+MIN_FREE_KB = 2_600_000  # um laboratório (web, banco) e um navegador
+
+PHPT = lambda f: f'docker cp tests/{f} "$LAB_NAME-web:/tmp/{f}" && docker exec -u www-data "$LAB_NAME-web" php -d memory_limit=512M /tmp/{f} | tee "$T/{f}.log" && grep -q "^tudo ok" "$T/{f}.log"'
+PANEL_UI = 'tests/lab-plugins.sh >/dev/null 2>&1; docker exec "$LAB_NAME-web" sh -c "echo memory_limit=512M > /usr/local/etc/php/conf.d/zz-mem.ini; apache2ctl graceful" >/dev/null 2>&1; r=0; '
+CRON = ('docker exec "$LAB_NAME-web" mkdir -p /var/www/html/wp-content/mu-plugins && docker cp tests/cron-registry-type.php "$LAB_NAME-web:/var/www/html/wp-content/mu-plugins/zz-qa-type.php" && '
+        'docker cp tests/cron-registry.php "$LAB_NAME-web:/tmp/cr.php" && sleep 3 && docker exec -u www-data "$LAB_NAME-web" php -d memory_limit=512M /tmp/cr.php cron | grep "^tudo ok"')
+
+# nome: (modo de pedidos, custo estimado em s, comando, saídas que a matriz lê)
+SUITES = {
+    'api-hpos': ('hpos', 155, 'HPOS=$(mode); node tests/api.mjs && node tests/routing.mjs; r=$?; phplog api; echo "{\\"hpos\\":\\"$HPOS\\"}" > "$T/storage-hpos.json"; exit $r', ['api.json', 'routing.json', 'storage-hpos.json']),
+    'browser-hpos': ('hpos', 296, 'timeout 590 node tests/browser.mjs; r=$?; phplog browser; exit $r', ['browser.json']),
+    'api-cpt': ('cpt', 128, 'CPT=$(mode); AP2_MODE=cpt node tests/api.mjs; r=$?; echo "{\\"cpt\\":\\"$CPT\\"}" > "$T/storage-cpt.json"; exit $r', ['cpt/api.json', 'storage-cpt.json']),
+    'browser-cpt': ('cpt', 307, 'AP2_MODE=cpt timeout 560 node tests/browser.mjs', ['cpt/browser.json']),
+    'updates': ('hpos', 68, 'timeout 590 node tests/updates.mjs', ['updates.json']),
+    'compat': ('hpos', 52, 'timeout 300 node tests/compat.mjs', ['compat.json']),
+    'native': ('hpos', 92, 'LAB_PASS=$(grep LAB_PASS "$LAB_ENV_FILE" | cut -d= -f2) node tests/native.mjs && node tests/native-browser.mjs; r=$?; phplog native; exit $r', []),
+    'studio': ('hpos', 363, 'tests/lab-plugins.sh && timeout 590 node tests/studio.mjs; r=$?; node tests/baseui.mjs || r=1; exit $r', []),
+    **{n: ('hpos', c, f'timeout 280 node tests/{n}.cjs', []) for n, c in (('studio-pro', 130), ('studio-parity', 110), ('studio-library', 70), ('studio-zoom', 90), ('studio-viewports', 90), ('native-header-footer', 70))},
+    'screens': ('hpos', 398, 'timeout 590 node tests/screens.mjs', []),
+    'notify-stock': ('hpos', 111, 'node tests/notify-delivery.mjs && docker cp tests/shared-stock.php "$LAB_NAME-web:/tmp/s.php" && docker exec -u www-data "$LAB_NAME-web" php /tmp/s.php && docker cp tests/search-attribution.php "$LAB_NAME-web:/tmp/a.php" && docker exec -u www-data "$LAB_NAME-web" php /tmp/a.php | tee "$T/search.log" && grep -q "^tudo ok" "$T/search.log" && docker cp tests/notify-prefs.php "$LAB_NAME-web:/tmp/np.php" && docker exec -u www-data "$LAB_NAME-web" php /tmp/np.php', []),
+    'lifecycle': ('hpos', 150, 'node tests/pickup-lifecycle.mjs', []),
+    'lifecycle-cpt': ('cpt', 176, 'node tests/pickup-lifecycle.mjs', []),
+    'risk': ('hpos', 31, 'node tests/pickup-upgrade.mjs && docker cp tests/risk.php "$LAB_NAME-web:/tmp/risk.php" && docker exec -u www-data "$LAB_NAME-web" php /tmp/risk.php', []),
+    'notify-upgrade': ('hpos', 28, PHPT('notify-upgrade.php'), []),
+    'blocks': ('hpos', 25, PHPT('block-content.php'), []),
+    'protected': ('hpos', 27, PHPT('content-protected.php'), []),
+    'returns': ('hpos', 62, 'node tests/returns.mjs', []),
+    'panel-ui': ('hpos', 190, PANEL_UI + 'for t in revisions workspaces mobile-flows; do timeout 280 node tests/$t.cjs || r=1; done; node tests/store-options.mjs || r=1; exit $r', []),
+    'panel-rules': ('hpos', 180, PANEL_UI + 'node tests/vitrine.mjs || r=1; docker exec -i -u www-data "$LAB_NAME-web" php -d memory_limit=512M < tests/help.php || r=1; ' + PHPT('revision-integrity.php') + ' || r=1; ' + PHPT('look-insights.php') + ' || r=1; ' + CRON + ' || r=1; docker exec "$LAB_NAME-web" rm -f /var/www/html/wp-content/mu-plugins/zz-qa-type.php; ' + PHPT('returns-window.php') + ' || r=1; exit $r', []),
+    'rollback': ('hpos', 101, 'node tests/rollback.mjs', ['rollback.json']),
+}
+ALONE = {'perf': ('hpos', 158, 'node tests/perf.mjs', ['performance.json'])}  # sensível a tempo: roda sem vizinhos
+
+PREAMBLE = r'''set -u
+mode() { docker exec "$LAB_NAME-web" php -r 'require "/var/www/html/wp-load.php"; echo \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled()?"HPOS":"CPT";' 2>/dev/null; }
+phplog() { docker exec "$LAB_NAME-web" sh -c 'grep -E "PHP (Fatal|Warning|Notice|Deprecated)" wp-content/debug.log 2>/dev/null' | sed 's/^\[[^]]*\] //' | sort | uniq -c > "$T/php-$1.log"; }
+'''
+
+# O primeiro pedido compila o PHP inteiro; sem aquecer, a primeira espera de cada suíte mede o laboratório frio.
+WARM = '''u=$(sed -n 's/^LAB_URL=//p' "$LAB_ENV_FILE"); for p in / /wp-login.php /dashboard/ /wp-admin/ /wp-json/; do curl -s -o /dev/null -m 60 "$u$p"; done
+'''
+
+
+def sha_file(p):
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def sha_tree(root, skip=('node_modules', '.git', '__pycache__', 'web', 'tests')):
+    h = hashlib.sha256()
+    for d, dirs, files in os.walk(root):
+        dirs[:] = sorted(x for x in dirs if not (x in skip and pathlib.Path(d) == root) and x not in ('node_modules', '.git', '__pycache__'))
+        for f in sorted(files):
+            p = pathlib.Path(d) / f
+            h.update(str(p.relative_to(root)).encode() + b'\0')
+            h.update(p.read_bytes() if p.is_file() else b'?')
+    return h.hexdigest()
+
+
+def test_inputs(command, tests=TESTS):
+    """Arquivos de teste que o comando usa, seguindo imports relativos; qualquer referência não resolvida devolve a pasta inteira."""
+    refs = re.findall(r'tests/([\w./-]+\.(?:mjs|cjs|js|php|sh|py))', command)
+    if 'tests/$t.cjs' in command:
+        for loop in re.findall(r'for t in ([\w -]+); do', command):
+            refs += [f'{t}.cjs' for t in loop.split()]
+    elif '$t' in command and 'tests/' in command:
+        return None
+    seen, queue = set(), list(refs)
+    while queue:
+        f = queue.pop()
+        if f in seen:
+            continue
+        p = tests / f
+        if not p.is_file():
+            return None
+        seen.add(f)
+        text = p.read_text(errors='replace')
+        for m in re.findall(r'''(?:from|import\(|require\()\s*['"](\./[\w./-]+)['"]''', text) + ['./' + x for x in re.findall(r'tests/([\w./-]+\.(?:mjs|cjs|php|sh))', text)]:
+            queue.append(os.path.normpath(os.path.join(os.path.dirname(f), m)))
+    return sorted(seen) or None
+
+
+def environment_fingerprint():
+    h = {}
+    lab = (E / 'lab/lab.sh').read_text()
+    mounted = re.search(r'LIST="\$\{AP2_EXTRA_PLUGINS:-\} ([^"]+)"', lab)
+    names = (os.environ.get('AP2_EXTRA_PLUGINS', '').split() + (mounted.group(1).split() if mounted else []) + ['archgti-panel2'])
+    if not mounted:
+        raise SystemExit('lab.sh sem lista de plugins reconhecível: impressão digital impossível')
+    for n in sorted(set(names)):
+        h['plugin:' + n] = sha_tree(PLUGINS / n)
+    h['web'] = sha_tree(PANEL / 'web/src') + sha_file(PANEL / 'web/package-lock.json')
+    h['lab'] = sha_tree(E / 'lab', skip=()) if False else hashlib.sha256(b''.join(p.read_bytes() for p in sorted((E / 'lab').glob('*')) if p.is_file() and p.name != '.env')).hexdigest()
+    for image in ('wordpress:php8.3-apache', 'mariadb:11.4'):
+        r = subprocess.run(['docker', 'image', 'inspect', '-f', '{{.Id}}', image], capture_output=True, text=True)
+        if r.returncode:
+            raise SystemExit('imagem de laboratório ausente: ' + image)
+        h['image:' + image] = r.stdout.strip()
+    browsers = pathlib.Path(os.environ.get('PLAYWRIGHT_BROWSERS_PATH') or pathlib.Path.home() / '.cache/ms-playwright')
+    h['browsers'] = ','.join(sorted(p.name for p in browsers.glob('*'))) if browsers.is_dir() else 'unknown'
+    h['scheduler'] = sha_file(TESTS / 'scheduler.py')  # mudou o executor, nada anterior vale
+    h['docs'] = sha_tree(PANEL / 'docs', skip=())
+    return h
+
+
+def fingerprint(name, spec, env, tests=TESTS):
+    orders, _, command, _ = spec
+    inputs = test_inputs(command, tests)
+    files = {f: sha_file(tests / f) for f in inputs} if inputs else {'*': sha_tree(tests, skip=())}
+    return hashlib.sha256(json.dumps({'env': env, 'name': name, 'orders': orders, 'command': command, 'preamble': PREAMBLE, 'tests': files}, sort_keys=True).encode()).hexdigest()
+
+
+def reusable(record, fp, results):
+    """Fail-closed: qualquer campo ausente, resultado reprovado, impressão diferente ou saída alterada invalida."""
+    try:
+        if record['rc'] != 0 or record['fingerprint'] != fp:
+            return False
+        return all(sha_file(results / f) == h for f, h in record['outputs'].items())
+    except (KeyError, TypeError, OSError):
+        return False
+
+
+def free_kb():
+    return int(re.search(r'MemAvailable:\s+(\d+)', pathlib.Path('/proc/meminfo').read_text()).group(1))
+
+
+class Run:
+    def __init__(self, results, lab_script, env_fp, table, alone, tests=TESTS, slots=4, min_free=MIN_FREE_KB, cwd=PANEL):
+        self.results, self.lab, self.env_fp, self.table, self.alone, self.tests, self.cwd = results, str(lab_script), env_fp, table, alone, tests, cwd
+        self.slots, self.min_free = slots, min_free
+        self.run_id = f'q{os.getpid()}-{int(time.time())}'
+        self.ledger_file = results / 'ledger.json'
+        self.ledger = json.loads(self.ledger_file.read_text()) if self.ledger_file.is_file() else {}
+        self.running = {}
+
+    def save(self):
+        tmp = self.ledger_file.with_suffix('.tmp'); tmp.write_text(json.dumps(self.ledger, indent=1)); tmp.replace(self.ledger_file)
+
+    def start(self, name, spec):
+        orders, _, command, outputs = spec
+        for f in outputs:  # saída antiga nunca vale como resultado desta execução
+            (self.results / f).unlink(missing_ok=True)
+        (self.results / 'logs').mkdir(parents=True, exist_ok=True)
+        lab = f'mm-ap2q-{self.run_id}-{name}'
+        env = dict(os.environ, LAB_NAME=lab, LAB_ENV_FILE=f'/tmp/{lab}.env', LAB_OWNER=self.run_id, LAB_ORDERS=orders, T=str(self.results), AP2_PKG=os.environ.get('AP2_PKG', '1'))
+        script = PREAMBLE + f'"{self.lab}" down >/dev/null 2>&1; "{self.lab}" up >/dev/null 2>&1 || {{ echo "FAIL lab-up"; exit 90; }}\n' + WARM + f'(\n{command}\n)\nrc=$?\n"{self.lab}" down >/dev/null 2>&1; exit $rc\n'
+        log = (self.results / 'logs' / f'{name}.log').open('w')
+        self.ledger.pop(name, None); self.save()
+        self.running[name] = (subprocess.Popen(['bash', '-c', script], cwd=self.cwd, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True), time.time(), spec, lab, env, log)
+
+    def finish(self, name):
+        proc, started, spec, lab, env, log = self.running.pop(name)
+        log.close()
+        rc = proc.returncode
+        outputs = {f: sha_file(self.results / f) for f in spec[3] if (self.results / f).is_file()}
+        if rc == 0 and len(outputs) != len(spec[3]):
+            rc = 91  # terminou "bem" sem produzir a evidência declarada
+        self.ledger[name] = {'fingerprint': fingerprint(name, spec, self.env_fp, self.tests), 'rc': rc, 'seconds': round(time.time() - started), 'outputs': outputs, 'at': int(time.time())}
+        self.save()
+        print(f'{"ok  " if rc == 0 else "FAIL"} {name} rc={rc} {self.ledger[name]["seconds"]}s', flush=True)
+
+    def stop(self, *_):
+        for name, (proc, _s, _spec, _lab, env, _log) in list(self.running.items()):
+            try:
+                os.killpg(proc.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+            subprocess.run([self.lab, 'down'], env=env, capture_output=True)
+        print('interrompido: retome com --reuse', flush=True)
+        sys.exit(130)
+
+    def queue(self, names, table, slots):
+        pending = sorted(names, key=lambda n: -self.history.get(n, table[n][1]))
+        while pending or self.running:
+            while pending and len(self.running) < slots and (not self.running or free_kb() > self.min_free):
+                n = pending.pop(0); self.start(n, table[n]); time.sleep(self.stagger)
+            time.sleep(self.tick)
+            for n in [n for n, v in self.running.items() if v[0].poll() is not None]:
+                self.finish(n)
+
+    stagger, tick = 3, 1
+
+    def execute(self, reuse=False, only=None):
+        hist = self.results.parent / 'suite-durations.json'
+        self.history = json.loads(hist.read_text()) if hist.is_file() else {}
+        everything = {**self.table, **self.alone}
+        if only and set(only) - set(everything):
+            raise SystemExit('suíte desconhecida: ' + ', '.join(sorted(set(only) - set(everything))))
+        wanted = [n for n in everything if not only or n in only]
+        skipped = [n for n in wanted if reuse and reusable(self.ledger.get(n), fingerprint(n, everything[n], self.env_fp, self.tests), self.results)]
+        for n in skipped:
+            print(f'reuse {n} ({self.ledger[n]["fingerprint"][:12]})', flush=True)
+        t0 = time.time()
+        self.queue([n for n in wanted if n in self.table and n not in skipped], self.table, self.slots)
+        self.queue([n for n in wanted if n in self.alone and n not in skipped], self.alone, 1)
+        self.history.update({n: r['seconds'] for n, r in self.ledger.items() if r['rc'] == 0})
+        hist.write_text(json.dumps(self.history, indent=1))
+        # O veredito cobre a tabela inteira, não só o que foi pedido nesta chamada: parcial nunca vira aprovação.
+        bad = [n for n, s in everything.items() if not reusable(self.ledger.get(n), fingerprint(n, s, self.env_fp, self.tests), self.results)]
+        print(f'suites: {len(everything) - len(bad)}/{len(everything)} válidas em {round(time.time() - t0)}s' + (' · pendentes: ' + ', '.join(bad) if bad else ''), flush=True)
+        (self.results / 'verdict.json').write_text(json.dumps({'ok': not bad, 'pending': bad, 'reused': skipped, 'seconds': round(time.time() - t0), 'at': int(time.time())}, indent=1))
+        return 1 if bad else 0
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument('action', choices=['run', 'status']); ap.add_argument('--reuse', action='store_true'); ap.add_argument('--only'); ap.add_argument('--max', type=int, default=4)
+    a = ap.parse_args()
+    results = E / 'tests'; results.mkdir(parents=True, exist_ok=True)
+    if a.action == 'status':
+        ledger = json.loads((results / 'ledger.json').read_text()) if (results / 'ledger.json').is_file() else {}
+        live = subprocess.run(['docker', 'ps', '--format', '{{.Names}}'], capture_output=True, text=True).stdout.split()
+        for n in {**SUITES, **ALONE}:
+            r = ledger.get(n); running = any(x.startswith('mm-ap2q-') and x.endswith(f'-{n}-web') for x in live)
+            print(f'{n:22} {"RODANDO" if running else "—" if not r else ("ok " if r["rc"] == 0 else "FALHOU ") + str(r["seconds"]) + "s"}')
+        return 0
+    run = Run(results, E / 'lab/lab.sh', environment_fingerprint(), SUITES, ALONE, slots=a.max)
+    signal.signal(signal.SIGINT, run.stop); signal.signal(signal.SIGTERM, run.stop)
+    return run.execute(a.reuse, a.only.split(',') if a.only else None)
+
+
+if __name__ == '__main__':
+    sys.exit(main())
