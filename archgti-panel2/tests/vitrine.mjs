@@ -78,3 +78,23 @@ try {
   assert.equal(out, 'botao preco link', out);
   console.log('vitrine: cartão de variação ok');
 }
+
+// MUNDO-169: look com peça obrigatória, opcional, substituta da mesma categoria e período.
+{
+  const made = JSON.parse(wp(`$cat=wp_insert_term('QA look '.uniqid(),'product_cat')['term_id']; $ids=[]; foreach(['camisa','calca','reserva'] as $n){$p=new WC_Product_Simple();$p->set_name('QA '.$n);$p->set_status('publish');$p->set_regular_price('50');$p->set_category_ids([$cat]);$p->save();$ids[]=$p->get_id();} echo wp_json_encode($ids);`));
+  const [shirt, trousers, spare] = made;
+  const start = (await get()).values;
+  const row = { title: 'QA conjunto', slug: 'qa-conjunto', products: [shirt, trousers], optional: [trousers], swaps: [spare], scheduled: [], start: '', end: '', repeat: '', fill: '', draft: false, from: '', until: '', cover: 0 };
+  const html = () => wp(`$c=\\ArchGTi\\MundoM\\Core\\Layout\\Collections::find('qa-conjunto'); echo wp_json_encode(array_map(fn($r)=>[$r['product']->get_id(),$r['required']],\\ArchGTi\\MundoM\\Core\\Layout\\Commerce::look($c)));`);
+  assert.equal((await put({ ...start, collections: [row] })).status, 200);
+  assert.deepEqual(JSON.parse(html()), [[shirt, true], [trousers, false]]);
+  wp(`$p=wc_get_product(${shirt});$p->set_stock_status('outofstock');$p->save();`);
+  assert.deepEqual(JSON.parse(html()), [[spare, true], [trousers, false]], 'substituta não assumiu');
+  wp(`$p=wc_get_product(${spare});$p->set_stock_status('outofstock');$p->save();`);
+  assert.deepEqual(JSON.parse(html()), [], 'look sem peça obrigatória apareceu');
+  assert.equal((await put({ ...(await get()).values, collections: [{ ...row, from: '2030-01-01T00:00' }] })).status, 200);
+  assert.equal((await get()).values.collections[0].state, 'Agendado');
+  wp(`foreach([${made}] as $i) wc_get_product($i)->delete(true);`);
+  assert.equal((await put({ ...(await get()).values, collections: start.collections ?? [] })).status, 200);
+  console.log('vitrine: look, substituta e período ok');
+}

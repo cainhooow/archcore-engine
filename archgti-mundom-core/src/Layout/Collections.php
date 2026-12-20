@@ -21,12 +21,22 @@ final class Collections {
         return null;
     }
 
+    /** draft | scheduled | active | expired, pelo período de exibição no horário da loja. */
+    public static function state(array $c, ?int $now = null): string {
+        if (!empty($c['draft'])) return 'draft';
+        $now ??= time();
+        $from = self::timestamp((string)($c['from'] ?? ''));
+        $until = self::timestamp((string)($c['until'] ?? ''));
+        if ($from && $now < $from) return 'scheduled';
+        return $until && $now >= $until ? 'expired' : 'active';
+    }
+
     /** @return int[] */
     public static function ids(string $slug = 'default', ?int $now = null): array {
         foreach (self::all() as $collection) {
             if (($collection['slug'] ?? '') !== $slug) continue;
-            if (!empty($collection['draft'])) return [];   // rascunho não aparece na loja
             $now ??= time();
+            if (self::state($collection, $now) !== 'active') return [];   // rascunho, ainda não começou ou já terminou
             $campaign = $collection['campaign'] ?? null;
             if (is_array($campaign) && !empty($campaign['products'])) {
                 $window = self::window($campaign, $now);
@@ -80,6 +90,19 @@ final class Collections {
             if ($fill !== '' && !in_array($fill, self::FILL, true)) return self::error('Preenchimento automático inválido.');
             if ($fill !== '') $row['fill'] = $fill;
             if (!empty($entry['draft'])) $row['draft'] = true;
+            foreach (['optional', 'swaps'] as $key) {
+                if (empty($entry[$key])) continue;
+                $list = self::products($entry[$key]);
+                if (!is_array($list)) return self::error('Peças do look inválidas.');
+                if ($list) $row[$key] = $list;
+            }
+            if (!empty($entry['cover'])) $row['cover'] = max(0, (int) $entry['cover']);
+            $from = (string)($entry['from'] ?? ''); $until = (string)($entry['until'] ?? '');
+            $a = $from === '' ? 0 : self::timestamp($from);
+            $b = $until === '' ? 0 : self::timestamp($until);
+            if (($from !== '' && !$a) || ($until !== '' && !$b) || ($a && $b && $b <= $a)) return self::error('Confira o período de exibição.');
+            if ($from !== '') $row['from'] = $from;
+            if ($until !== '') $row['until'] = $until;
             if (isset($entry['campaign'])) {
                 $c = $entry['campaign'];
                 if (!is_array($c)) return self::error('Campanha inválida.');

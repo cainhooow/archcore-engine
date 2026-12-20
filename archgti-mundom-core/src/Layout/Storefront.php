@@ -217,13 +217,19 @@ final class Storefront {
                 return $h.'</div><p class="ac-empty" data-ac-none hidden>Nenhuma peça com esse filtro agora. Veja todas.</p></section>'.self::qv();},'assets'=>$J]);
 
         $r->component('look',['label'=>'Compre o look','category'=>'commerce','owner'=>'woocommerce',
-            'props'=>['kicker'=>$s(30,'Look 01'),'title'=>$s(120,'Fim de semana'),'ids'=>$s(120,''),'media'=>$media,'dark'=>$b(false)],
-            'render'=>static function($p){$items=[];foreach(array_slice(array_values(array_filter(array_map('absint',explode(',',$p['ids'])))),0,4) as $id){$pr=Commerce::product($id);if($pr)$items[]=$pr;}
+            'props'=>['kicker'=>$s(30,'Look 01'),'title'=>$s(120,'Fim de semana'),'ids'=>$s(120,''),'collection'=>$s(60,''),'media'=>$media,'dark'=>$b(false)],
+            'render'=>static function($p){$items=[];$required=[];
+                if($p['collection']!==''){   // look salvo na Vitrine: peças, obrigatórias, substitutas, capa e período
+                    $c=Collections::find(sanitize_title($p['collection']));if(!$c)return '';
+                    foreach(array_slice(Commerce::look($c),0,6) as $row){$items[]=$row['product'];if($row['required']&&!empty($c['optional']))$required[$row['product']->get_id()]=true;}
+                    if(!$p['media'])$p['media']=(int)($c['cover']??0);
+                    if($p['title']==='Fim de semana')$p['title']=(string)$c['title'];   // título padrão do componente: usa o da Vitrine
+                }else foreach(array_slice(array_values(array_filter(array_map('absint',explode(',',$p['ids'])))),0,4) as $id){$pr=Commerce::product($id);if($pr)$items[]=$pr;}
                 if(!$items)return '';$rows='';$pics='';
                 foreach($items as $i=>$pr){$sz=self::sizes($pr);$opt='';
                     if($pr->is_type('variable')){if(!$sz)continue;foreach($sz as $l=>$vid)$opt.='<option value="'.(int)$vid.'">'.esc_html($l).'</option>';}
                     $vid=$pr->is_type('variable')?'':$pr->get_id();
-                    $rows.='<li class="ac-look__row" data-price="'.esc_attr((string)(float)$pr->get_price()).'"><label class="ac-switch"><input type="checkbox" checked data-ac-look-item><span aria-hidden="true"></span><span class="screen-reader-text">Incluir '.esc_html($pr->get_name()).'</span></label>'
+                    $rows.='<li class="ac-look__row" data-price="'.esc_attr((string)(float)$pr->get_price()).'"><label class="ac-switch"><input type="checkbox" checked data-ac-look-item'.(isset($required[$pr->get_id()])?' disabled':'').'><span aria-hidden="true"></span><span class="screen-reader-text">'.(isset($required[$pr->get_id()])?'Peça obrigatória: ':'Incluir ').esc_html($pr->get_name()).'</span></label>'
                         .'<div class="ac-look__name"><a href="'.esc_url($pr->get_permalink()).'">'.esc_html($pr->get_name()).'</a><span>'.$pr->get_price_html().'</span></div>'
                         .($opt?'<select aria-label="Tamanho de '.esc_attr($pr->get_name()).'" data-ac-look-size>'.$opt.'</select>':'<input type="hidden" data-ac-look-size value="'.(int)$vid.'"><span class="ac-look__one">Único</span>').'</li>';
                     if($i<3&&$pr->get_image_id())$pics.=self::img((int)$pr->get_image_id(),'woocommerce_single',['class'=>'ac-look__pic ac-look__pic--'.($i+1),'alt'=>'']);}

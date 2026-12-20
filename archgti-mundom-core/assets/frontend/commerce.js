@@ -49,7 +49,7 @@ window.agmRelease="1.2.0-alpha.38";/* release marker (MUNDO-234), see commerce.c
     $('[data-ac-bag-sub]',bag).textContent=fmt(Object.assign({},c.totals,{price:c.totals.total_items}));foot.hidden=false;}
   function loadCart(){if(!api)return;store('cart').then(renderCart).catch(function(){$('[data-ac-bag-list]',bag).innerHTML='<p class="ac-empty">Não foi possível carregar a sacola agora.</p>';});}
   function addItem(id,qty){return store('cart/add-item',{id:parseInt(id,10),quantity:qty||1}).then(function(c){renderCart(c);if(window.jQuery)jQuery(d.body).trigger('wc_fragment_refresh');return c;});}
-  function errMsg(e){return e&&e.message?String(e.message).replace(/<[^>]+>/g,''):'Não foi possível adicionar. Tente novamente.';}
+  function errMsg(e){if(!e||!e.message)return 'Não foi possível adicionar. Tente novamente.';var t=d.createElement('textarea');t.innerHTML=String(e.message).replace(/<[^>]+>/g,'');return t.value;}   // textarea decodifica &quot; sem executar marcação
 
   /* ---------- cliques ---------- */
   d.addEventListener('click',function(e){
@@ -90,8 +90,11 @@ window.agmRelease="1.2.0-alpha.38";/* release marker (MUNDO-234), see commerce.c
     $('[data-ac-look-total]',l).textContent=brl.format(t);var b=$('[data-ac-look-add] span',l);if(b)b.textContent=n?'Adicionar look ('+n+(n>1?' peças)':' peça)'):'Selecione uma peça';$('[data-ac-look-add]',l).disabled=!n;}
   $$('[data-ac-look]').forEach(function(l){lookSum(l);l.addEventListener('change',function(){lookSum(l);});});
   function lookAdd(btn){var l=btn.closest('[data-ac-look]'),ids=$$('.ac-look__row',l).filter(function(r){return $('[data-ac-look-item]',r).checked;}).map(function(r){return $('[data-ac-look-size]',r).value;});
-    if(!ids.length)return;btn.classList.add('is-busy');var p=Promise.resolve();ids.forEach(function(id){p=p.then(function(){return addItem(id,1);});});
-    p.then(function(){btn.classList.remove('is-busy');toast('Look adicionado à sacola');openSheet('ac-bag',btn);}).catch(function(err){btn.classList.remove('is-busy');toast(errMsg(err));});}
+    if(!ids.length)return;btn.classList.add('is-busy');var p=Promise.resolve(),ok=0,fail=null;
+    ids.forEach(function(id){p=p.then(function(){return addItem(id,1).then(function(){ok++;},function(err){fail=fail||err;});});});
+    p.then(function(){btn.classList.remove('is-busy');
+      if(!fail){toast('Look adicionado à sacola');}else{toast(ok?ok+' de '+ids.length+' peças entraram na sacola. '+errMsg(fail):errMsg(fail));}
+      if(ok)openSheet('ac-bag',btn);});}
 
   /* ---------- busca instantânea ---------- */
   $$('[data-ac-search]').forEach(function(f){

@@ -40,8 +40,12 @@ function archpanel2_vitrine_calendar(int $from, int $to): array {
     if (!method_exists($class, 'window')) return [];
     $out = [];
     foreach ($class::all() as $c) {
-        if (empty($c['campaign']['products'])) continue;
         $title = $c['title'] . (empty($c['draft']) ? '' : ' (rascunho)');
+        foreach (['from' => 'Começa a aparecer', 'until' => 'Sai da loja'] as $key => $what) {
+            $at = empty($c[$key]) ? false : date_create_immutable($c[$key], wp_timezone());
+            if ($at && $at->getTimestamp() >= $from && $at->getTimestamp() <= $to) $out[] = [$at->getTimestamp(), $title, $what];
+        }
+        if (empty($c['campaign']['products'])) continue;
         for ($cursor = $from, $i = 0; $i < 60; $i++) {
             $w = $class::window($c['campaign'], $cursor);
             if (!$w || $w[0] > $to) break;
@@ -62,7 +66,9 @@ function archpanel2_vitrine_schedule(): void {
     if (!method_exists($class, 'window')) return;
     foreach ($class::all() as $c) {
         $w = empty($c['campaign']) ? null : $class::window($c['campaign'], time());
-        foreach ($w ? ['start' => $w[0], 'end' => $w[1]] : [] as $edge => $at) if ($at > time()) wp_schedule_single_event($at, 'archpanel2_vitrine_collection', [$c['slug'], $edge]);
+        $edges = $w ? ['start' => $w[0], 'end' => $w[1]] : [];
+        foreach (['from', 'until'] as $key) if (!empty($c[$key]) && ($d = date_create_immutable($c[$key], wp_timezone()))) $edges[$key] = $d->getTimestamp();
+        foreach ($edges as $edge => $at) if ($at > time()) wp_schedule_single_event($at, 'archpanel2_vitrine_collection', [$c['slug'], $edge]);
     }
 }
 add_action('archpanel2_vitrine_collection', static function () { archpanel2_vitrine_schedule(); }, 20);
@@ -88,6 +94,12 @@ archpanel2_settings(['id' => 'vitrine', 'label' => 'Vitrine', 'module' => 'Marke
             ['key' => 'products', 'label' => 'Produtos fixados (nesta ordem)', 'type' => 'lookup', 'source' => 'sellables', 'multiple' => true, 'sortable' => true, 'default' => []],
             ['key' => 'fill', 'label' => 'Completar as vagas com', 'type' => 'select', 'options' => archpanel2_options(['' => 'Nada: só os fixados', 'recent' => 'Mais novos', 'popular' => 'Mais vendidos', 'featured' => 'Em destaque', 'sale' => 'Em promoção']), 'default' => ''],
             ['key' => 'draft', 'label' => 'Rascunho (ainda não aparece na loja)', 'type' => 'boolean', 'default' => false],
+            ['key' => 'from', 'label' => 'Mostrar a partir de', 'type' => 'datetime'],
+            ['key' => 'until', 'label' => 'Mostrar até', 'type' => 'datetime'],
+            ['key' => 'cover', 'label' => 'Look: foto de capa', 'type' => 'media'],
+            ['key' => 'optional', 'label' => 'Look: peças opcionais (as demais fixadas são obrigatórias)', 'type' => 'lookup', 'source' => 'sellables', 'multiple' => true, 'default' => []],
+            ['key' => 'swaps', 'label' => 'Look: substitutas quando uma peça esgotar (mesma categoria)', 'type' => 'lookup', 'source' => 'sellables', 'multiple' => true, 'sortable' => true, 'default' => []],
+            ['key' => 'state', 'label' => 'Situação', 'type' => 'readonly'],
             ['key' => 'scheduled', 'label' => 'Produtos agendados', 'type' => 'lookup', 'source' => 'sellables', 'multiple' => true, 'sortable' => true, 'default' => []],
             ['key' => 'start', 'label' => 'Agendados começam em', 'type' => 'datetime'],
             ['key' => 'end', 'label' => 'Agendados terminam em', 'type' => 'datetime'],
@@ -99,6 +111,8 @@ archpanel2_settings(['id' => 'vitrine', 'label' => 'Vitrine', 'module' => 'Marke
     'load' => static function () use ($archpanel2_collections, $archpanel2_has_collections) {
         $v = (array) get_option('archcore_vitrine', []);
         $rows = array_map(static fn($c) => ['title' => $c['title'], 'slug' => $c['slug'], 'products' => $c['products'],
+            'from' => $c['from'] ?? '', 'until' => $c['until'] ?? '', 'cover' => $c['cover'] ?? 0, 'optional' => $c['optional'] ?? [], 'swaps' => $c['swaps'] ?? [],
+            'state' => method_exists('ArchGTi\\MundoM\\Core\\Layout\\Collections', 'state') ? ['draft' => 'Rascunho', 'scheduled' => 'Agendado', 'active' => 'No ar', 'expired' => 'Encerrado'][\ArchGTi\MundoM\Core\Layout\Collections::state($c)] : '',
             'fill' => $c['fill'] ?? '', 'draft' => !empty($c['draft']), 'preview' => archpanel2_vitrine_preview($c),
             'repeat' => $c['campaign']['repeat'] ?? '',
             'scheduled' => $c['campaign']['products'] ?? [], 'start' => $c['campaign']['start'] ?? '', 'end' => $c['campaign']['end'] ?? '',
@@ -119,6 +133,7 @@ archpanel2_settings(['id' => 'vitrine', 'label' => 'Vitrine', 'module' => 'Marke
                 $c = ['slug' => ($r['slug'] ?? '') ?: substr(sanitize_title($r['title'] ?? ''), 0, 40), 'title' => (string) ($r['title'] ?? ''), 'products' => array_values((array) ($r['products'] ?? []))];
                 if (!empty($r['fill'])) $c['fill'] = (string) $r['fill'];
                 if (!empty($r['draft'])) $c['draft'] = true;
+                foreach (['from', 'until', 'cover', 'optional', 'swaps'] as $key) if (!empty($r[$key])) $c[$key] = $r[$key];
                 if (!empty($r['scheduled']) || !empty($r['start'])) $c['campaign'] = ['products' => array_values((array) ($r['scheduled'] ?? [])), 'start' => (string) ($r['start'] ?? ''), 'end' => (string) ($r['end'] ?? '')];
                 if (!empty($r['repeat']) && isset($c['campaign'])) $c['campaign']['repeat'] = (string) $r['repeat'];
                 return $c;

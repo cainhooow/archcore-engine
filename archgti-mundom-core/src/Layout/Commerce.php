@@ -29,8 +29,8 @@ final class Commerce {
                 // Ordem escolhida pela loja; sem escolha disponível, a vitrine mostra os mais novos em vez de ficar vazia.
                 $collection=(string)($p['term']?:'default');
                 $entry=Collections::find($collection);
-                if($entry&&!empty($entry['draft'])&&$collection!=='default')return [];
-                $ids=Collections::ids($collection);$fill=$entry&&empty($entry['draft'])?(string)($entry['fill']??''):'';
+                if($entry&&Collections::state($entry)!=='active'&&$collection!=='default')return [];
+                $ids=Collections::ids($collection);$fill=$entry&&Collections::state($entry)==='active'?(string)($entry['fill']??''):'';
                 $found=self::picked($ids,$a,$fill);
                 if($found)return $found;
                 if($collection!=='default')return [];
@@ -41,6 +41,31 @@ final class Commerce {
             default:$a['orderby']='date';$a['order']='DESC';
         }
         return wc_get_products($a);
+    }
+    /**
+     * Peças de um look salvo na Vitrine. Peça indisponível é trocada pela primeira substituta disponível da mesma categoria;
+     * faltando uma peça obrigatória sem substituta, o look inteiro some (devolve []).
+     * @return array<int,array{product:\WC_Product,required:bool}>
+     */
+    public static function look(array $c): array {
+        if(Collections::state($c)!=='active')return [];
+        $sellable=static function(int $id): ?\WC_Product {
+            $p=$id?wc_get_product($id):null;
+            if(!$p||!$p->is_in_stock()||!$p->is_purchasable()||$p->get_status()!=='publish')return null;
+            $owner=$p->is_type('variation')?wc_get_product($p->get_parent_id()):$p;
+            return $owner&&$owner->get_status()==='publish'&&in_array($owner->get_catalog_visibility(),['visible','catalog'],true)?$p:null;
+        };
+        $cats=static fn(int $id): array=>(array)wc_get_product_term_ids(wp_get_post_parent_id($id)?:$id,'product_cat');
+        $spare=array_map('intval',$c['swaps']??[]);$out=[];
+        foreach($c['products'] as $id){
+            $required=!in_array($id,$c['optional']??[],true);$p=$sellable((int)$id);
+            if(!$p)foreach($spare as $i=>$alt){
+                if(array_intersect($cats((int)$id),$cats($alt))&&($p=$sellable($alt))){unset($spare[$i]);break;}
+            }
+            if($p)$out[]=['product'=>$p,'required'=>$required];
+            elseif($required)return [];
+        }
+        return $out;
     }
     /**
      * Itens fixados (produto ou variação), na ordem escolhida; `$fill` completa as vagas restantes com uma fonte automática.
