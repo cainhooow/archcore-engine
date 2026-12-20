@@ -46,6 +46,7 @@ final class Connector {
         if (self::mode() === 'off') return;
         add_action(self::CRON, [self::class, 'purge']); add_action('init', static function () { if (!wp_next_scheduled(self::CRON)) wp_schedule_event(time() + HOUR_IN_SECONDS, 'daily', self::CRON); }, 30);
         add_action('woocommerce_created_customer', [self::class, 'adopt'], 10, 1);
+        add_action('deleted_user', [self::class, 'onUserDeleted'], 10, 1);
         add_action('wp_set_password', [self::class, 'onPasswordSet'], 10, 2); add_action('profile_update', [self::class, 'onProfileUpdate'], 10, 2);
         if (self::mode() !== 'enforce') return;
         add_filter('authenticate', [self::class, 'authenticate'], 30, 3);
@@ -56,6 +57,13 @@ final class Connector {
         add_action('init', [self::class, 'recheck'], 0); /* outro plugin pode ter resolvido o usuário atual antes deste filtro existir */
         add_action('wp_logout', [self::class, 'logout']);
         add_filter('wp_is_application_passwords_available_for_user', fn($ok, $u) => $ok && !self::isCustomer($u), 10, 2);
+    }
+    /** Cliente apagado no WordPress: a conta do motor é apagada junto (sessões, credenciais e fatores caem; o e-mail é anonimizado). Sem isso sobrava uma conta ativa sem usuário. */
+    public static function onUserDeleted($uid): void {
+        try {
+            $s = self::store(); $l = $s->find('links', ['provider' => self::PROVIDER, 'external_id' => (string)(int)$uid]); if (!$l) return;
+            self::engine()->erase((string)$l['account_id'], ['by' => 'wp_delete_user']); $s->delete('links', ['account_id' => $l['account_id'], 'provider' => self::PROVIDER]);
+        } catch (\Throwable $t) { error_log('[mm-identity] exclusão de usuário não refletida no motor: ' . get_class($t)); }
     }
     public static function currentRow(): ?string { return self::$currentRow; }
     /** Contexto confiável: o usuário foi autenticado nesta requisição por um passo que o motor concluiu (usado pelo segundo passo de MFA). */

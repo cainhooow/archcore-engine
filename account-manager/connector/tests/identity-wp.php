@@ -15,7 +15,7 @@ use MundoMasculino\Identity\Wp\{Connector, External};
 
 global $wpdb;
 $fails = 0; $n = 0;
-$ck = static function (string $name, bool $ok) use (&$fails, &$n): void { $n++; if (!$ok) $fails++; echo ($ok ? 'ok   ' : 'FAIL ') . $name . "\n"; };
+$ck = static function (string $name, bool $ok, string $extra = '') use (&$fails, &$n): void { $n++; if (!$ok) $fails++; echo ($ok ? 'ok   ' : 'FAIL ') . $name . ($ok || $extra === '' ? '' : ' :: ' . $extra) . "\n"; };
 $CID = '123456789-labr8.apps.googleusercontent.com';
 $SEC = 'GOCSPX-synthetic-r8-secret-0001';
 $reset = static function () use ($wpdb): void {
@@ -39,10 +39,10 @@ if ($mode === 'key') {
     $ck('segredo interno criado antes da gravação', Connector::hasInternalSecret());
     // Sem identidade ativa: ligar é recusado, o estado diz o motivo e nenhum botão sai
     try { External::save(true, $CID, null, 'lab'); $ck('modo desligado: ligar o Google é recusado', false); }
-    catch (\RuntimeException $e) { $ck('modo desligado: ligar o Google é recusado com o motivo', str_contains($e->getMessage(), 'ainda não foi ativada')); }
+    catch (\RuntimeException $e) { $ck('modo desligado: ligar o Google é recusado com o motivo', str_contains($e->getMessage(), 'ainda não foi ligado')); }
     $ck('modo desligado: estado "sem ativação", sem botão', External::readiness()[0] === 'sem_ativacao' && External::button('login') === '');
     update_option(External::OPT, array_merge(External::config(), ['on' => true]), false);
-    $ck('opção já marcada com identidade desligada: tela diz que NÃO aparece e não há botão', str_starts_with(External::readiness()[1], 'LIGADO, mas') && External::button('login') === '');
+    $ck('opção já marcada com identidade desligada: tela diz que NÃO aparece e não há botão', str_starts_with(External::readiness()[1], 'Ativado, mas') && External::button('login') === '');
     External::save(true, $CID, null, 'lab'); $ck('opção já marcada continua salvável', External::config()['on'] === true);
     update_option('mm_identity_mode', 'enforce');
     $ck('identidade ativa + ligado + credenciais: estado "pronta" e botão no login e no cadastro', External::readiness()[0] === 'pronta' && str_contains(External::button('login'), 'mm-google=start') && str_contains(External::button('register'), 'Cadastrar-se com o Google'));
@@ -97,6 +97,21 @@ if ($mode === 'key') {
     $ck('caminho interno é aceito', str_contains(External::safeTarget('/minha-conta/'), '/minha-conta/'));
     $ck('URL absoluta do próprio host é aceita', External::safeTarget(home_url('/loja/')) === home_url('/loja/'));
     $ck('host parecido não é aceito', External::safeTarget('https://' . $home . '.evil.example.test/') === '');
+    // Cliente apagado no WordPress não deixa conta ativa no motor (MUNDO-30, achado na ativação)
+    update_option('mm_identity_mode', 'shadow'); Connector::boot();
+    $dpw = wp_generate_password(20); $dem = 'apagar-' . wp_generate_password(6, false) . '@example.invalid'; $duid = wc_create_new_customer($dem, $dem, $dpw);
+    $dacc = Connector::store()->find('links', ['provider' => 'wordpress', 'external_id' => (string)$duid])['account_id'] ?? null;
+    $ck('cliente novo tem conta no motor', is_int($duid) && $dacc !== null);
+    require_once ABSPATH . 'wp-admin/includes/user.php'; wp_delete_user($duid);
+    $da = Connector::store()->find('accounts', ['id' => $dacc]);
+    $ck('apagar o usuário apaga a conta do motor (erased, sem credencial, sem vínculo)', $da && $da['status'] === 'erased' && !Connector::store()->find('credentials', ['account_id' => $dacc]) && !Connector::store()->find('links', ['account_id' => $dacc, 'provider' => 'wordpress']) && !str_contains((string)$da['email'], 'apagar-'));
+    update_option('mm_identity_mode', 'off');
+    // O que o lojista lê não tem vocabulário técnico (nome de configuração, protocolo, modo interno)
+    $tech = '/MM_IDENTITY|OAuth|wp-config|\bmodo\b|migra|motor|enforce|shadow|openid|passkey|token|selo|selagem/iu'; $seen = [];
+    foreach ([['on' => true, 'cid' => $CID, 'sec' => ''], ['on' => true, 'cid' => 'xyz', 'sec' => 'v2:AAAA'], ['on' => true, 'cid' => $CID, 'sec' => base64_encode('antigo')], ['on' => false, 'cid' => $CID, 'sec' => '']] as $cfg) { update_option(External::OPT, $cfg, false); foreach (['off', 'enforce'] as $m) { update_option('mm_identity_mode', $m); $seen[] = External::readiness()[1]; $seen[] = External::statusText(); } }
+    External::save(false, $CID, $SEC, 'lab'); foreach (['off', 'enforce'] as $m) { update_option('mm_identity_mode', $m); $seen[] = External::statusText(); }
+    $ck('textos da tela do lojista sem vocabulário técnico (' . count($seen) . ' estados)', !array_filter($seen, static fn($t) => preg_match($tech, $t)), implode(' | ', array_filter($seen, static fn($t) => preg_match($tech, $t))));
+    update_option('mm_identity_mode', 'off');
     // Status: sem "validado" sem troca real
     $rows = External::statusRows();
     $ck('status não afirma validação sem troca real', str_starts_with($rows['validação OAuth'], 'não validada'));
@@ -124,7 +139,7 @@ if ($mode === 'key') {
     $ck('chave ausente', !External::keyOutsideDb());
     $prev = get_option(External::OPT);
     try { External::save(true, $CID, $SEC, 'lab'); $ck('sem chave, gravar segredo é recusado', false); }
-    catch (\RuntimeException $e) { $ck('sem chave, gravar segredo é recusado com mensagem clara', str_contains($e->getMessage(), 'MM_IDENTITY_KEY')); }
+    catch (\RuntimeException $e) { $ck('sem chave, gravar segredo é recusado com mensagem clara', str_contains($e->getMessage(), 'chave de proteção')); }
     $ck('sem chave, nada é gravado (configuração idêntica)', get_option(External::OPT) === $prev);
     $ck('sem chave, o segredo interno não é tocado nem quebra a tela', is_string(Connector::internalSecret()));
     // Segredo v2 existente sem chave
@@ -133,7 +148,7 @@ if ($mode === 'key') {
     // Segredo selado ANTES da correção (formato sem prefixo, derivação antiga)
     update_option(External::OPT, ['on' => false, 'cid' => $CID, 'sec' => base64_encode(random_bytes(60))], false);
     $ck('segredo antigo (sem prefixo) mostra "digite novamente", sem decifrar', External::secretState() === 'antigo' && str_contains(External::statusRows()['segredo do cliente'], 'digite novamente'));
-    try { External::save(true, $CID, null, 'lab'); $ck('sem chave, ativar com segredo antigo é recusado', false); } catch (\RuntimeException $e) { $ck('sem chave, ativar com segredo antigo pede a chave primeiro', str_contains($e->getMessage(), 'MM_IDENTITY_KEY')); }
+    try { External::save(true, $CID, null, 'lab'); $ck('sem chave, ativar com segredo antigo é recusado', false); } catch (\RuntimeException $e) { $ck('sem chave, ativar com segredo antigo pede a chave primeiro', str_contains($e->getMessage(), 'chave de proteção')); }
     update_option(External::OPT, $prev, false);
 } elseif ($mode === 'otherkey') {
     echo "== modo otherkey (chave K2, diferente da que selou)\n";
@@ -142,7 +157,7 @@ if ($mode === 'key') {
     $ck('chave trocada: estado "ilegivel" mesmo com identidade ativa, sem botão', External::readiness()[0] === 'ilegivel' && External::button('login') === '');
     $ck('segredo selado com a chave anterior aparece ILEGÍVEL (não ativo)', $cfg['sec'] !== '' && External::secretState() === 'ilegivel' && !External::configured());
     $ck('mensagem pede para digitar de novo', str_contains(External::statusRows()['segredo do cliente'], 'ILEGÍVEL'));
-    try { External::save(true, $CID, null, 'lab'); $ck('ativar com segredo ilegível é recusado', false); } catch (\RuntimeException $e) { $ck('ativar com segredo ilegível é recusado', str_contains($e->getMessage(), 'não abre')); }
+    try { External::save(true, $CID, null, 'lab'); $ck('ativar com segredo ilegível é recusado', false); } catch (\RuntimeException $e) { $ck('ativar com segredo ilegível é recusado', str_contains($e->getMessage(), 'não pode mais ser lido')); }
 }
 echo "identity-wp[$mode]: " . ($n - $fails) . "/$n checks passed\n";
 exit($fails ? 1 : 0);
