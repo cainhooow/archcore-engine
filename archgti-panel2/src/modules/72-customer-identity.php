@@ -85,16 +85,17 @@ archpanel2_settings([
         if (!ap2_idn_ready()) return ['redirect' => add_query_arg('mm-google', 'callback', home_url('/')), 'enabled' => false, 'client_id' => '', 'client_secret' => '', 'passkeys' => false, 'status' => 'Motor de identidade indisponível.'];
         $ex = '\MundoMasculino\Identity\Wp\External'; $c = $ex::config();
         return ['redirect' => $ex::redirectUri(), 'enabled' => $c['on'], 'client_id' => $c['cid'], 'client_secret' => '', 'passkeys' => get_option($ex::OPT_PK, '0') === '1',
-            'status' => ($ex::enabled() ? 'Ativo' : 'Desligado') . ' · modo ' . \MundoMasculino\Identity\Wp\Connector::mode() . ' · segredo ' . ($c['sec'] === '' ? 'ausente' : ($ex::secretReadable() ? 'configurado' : 'ILEGÍVEL (chave mudou: digite o segredo de novo)'))];
+            'status' => $ex::statusText()];
     },
     'save' => static function (array $d) {
         if (!ap2_idn_ready()) return archpanel2_error('Motor de identidade indisponível.');
         $ex = '\MundoMasculino\Identity\Wp\External'; $cid = trim((string)($d['client_id'] ?? '')); $sec = (string)($d['client_secret'] ?? ''); $on = !empty($d['enabled']);
         if ($cid !== '' && !preg_match('/^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/', $cid)) return new WP_Error('invalid', 'ID do cliente com formato inválido (termina em .apps.googleusercontent.com).');
         $secret = $sec === '' ? null : ($sec === '-' ? '' : $sec); if ($secret !== null && $secret !== '' && strlen($secret) < 16) return new WP_Error('invalid', 'Segredo do cliente muito curto.');
-        $had = $ex::config(); if ($on && ($cid === '' || ($secret === null && $had['sec'] === '') || $secret === '')) return new WP_Error('invalid', 'Para ativar, informe o ID e o segredo do cliente.');
-        $ex::save($on, $cid, $secret); update_option($ex::OPT_PK, !empty($d['passkeys']) ? '1' : '0', false);
-        \MundoMasculino\Identity\Wp\Connector::engine()->audit('config.google', null, [], ['by' => ap2_idn_actor(), 'enabled' => $on, 'secret_changed' => $secret !== null, 'passkeys' => !empty($d['passkeys'])]);
+        try { $ex::save($on, $cid, $secret, ap2_idn_actor()); } /* valida, sela e grava em uma etapa; a auditoria já está dentro e não derruba a gravação */
+        catch (\RuntimeException $e) { return archpanel2_error($e->getMessage(), 422); }
+        catch (\Throwable $t) { error_log('[archpanel2] configuração do Google: ' . get_class($t)); return archpanel2_error('Não foi possível salvar a configuração do Google. Tente de novo.'); }
+        update_option($ex::OPT_PK, !empty($d['passkeys']) ? '1' : '0', false);
         return true;
     },
 ]);
