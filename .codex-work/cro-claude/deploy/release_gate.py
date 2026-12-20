@@ -11,7 +11,7 @@ o runtime qualificado, o ambiente (production|lab) e a validade (not_after).
 Uso (assinar):  release_gate.py sign <release-dir> --tree <plugin> --plugin NOME --label ROTULO
 O archdeploy chama verify() em preflight e de novo imediatamente antes de publicar. Sem atestado válido: não publica.
 """
-import argparse, datetime, hashlib, json, os, pathlib, shutil, subprocess, sys, tempfile
+import re, argparse, datetime, hashlib, json, os, pathlib, shutil, subprocess, sys, tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 VQA = HERE.parents[1] / '2026-12-06-archpanel-production/visual-qa'
@@ -211,6 +211,18 @@ def _tree_filemap(tree, tops):
     return {str(p.relative_to(tree)): sha(p.read_bytes()) for t in tops for p in ([tree / t] if (tree / t).is_file() else (tree / t).rglob('*')) if p.is_file()}
 
 
+def core_release_markers(tree):
+    """CSS/JS do Core levam a release gravada à mão (MUNDO-234); fora de sincronia, o deploy só falharia depois de trocar os arquivos."""
+    tree = pathlib.Path(tree); main = (tree / 'archgti-mundom-core.php')
+    if not main.is_file(): return
+    m = re.search(r"ARCHGTI_MUNDOM_VERSION'\s*,\s*'([^']+)'", main.read_text())
+    for rel, rx in (('assets/frontend/commerce.css', r'--agm-release:\s*"([^"]*)"'), ('assets/frontend/commerce.js', r'agmRelease="([^"]*)"')):
+        f = tree / rel
+        if not m or not f.is_file(): continue
+        got = re.search(rx, f.read_text())
+        if not got or got.group(1) != m.group(1): raise SystemExit(f'marcador de release de {rel} ({got and got.group(1)}) difere da versão do Core ({m.group(1)})')
+
+
 def sign(manifest, rel_dir, plugin, tree, label, environment='production', key=None, issued_at=None, runtime=None, vqa=None, validity=MAX_AGE, required_tops=None, perf=None, waiver=None):
     """Recusa assinar se: plugin não é o único do manifesto, árvore real ≠ mapa do manifesto, G3 reprovado/vencido/de outro runtime."""
     if environment not in ('production', 'lab'): raise SystemExit('ambiente inválido')
@@ -226,6 +238,7 @@ def sign(manifest, rel_dir, plugin, tree, label, environment='production', key=N
     if set(required) - tops: raise SystemExit('o manifesto não cobre o que o G3 qualificou: ' + ', '.join(sorted(set(required) - tops)))
     real = _tree_filemap(tree, sorted(tops))
     if real != fm: raise SystemExit('árvore do candidato difere do mapa de arquivos do manifesto: ' + ', '.join(sorted(set(real) ^ set(fm) | {k for k in fm if k in real and real[k] != fm[k]})[:6]))
+    if plugin == 'archgti-mundom-core' and environment == 'production': core_release_markers(tree)
     want, ev = collect(label, tree, rel_dir, runtime=runtime, vqa=vqa, plugin=plugin)
     perf_ev = None
     if environment == 'production' and plugin == 'archgti-panel2':
