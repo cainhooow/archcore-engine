@@ -30,6 +30,31 @@ MIN_FREE = 500 * 1024 * 1024
 DUMP_END = b'-- Dump completed'
 
 
+# Arquivo que interpreta a Vitrine em cada plugin e o marcador de cada recurso de visibilidade/colecao que ele sabe ler.
+VITRINE_FILES = {
+    'archgti-mundom-core': ('src/Layout/Collections.php', {'draft': "'draft'", 'period': "'until'", 'repeat': "'repeat'", 'fill': "'fill'", 'look': "'swaps'"}),
+    'archgti-panel2': ('src/modules/95-vitrine.php', {'draft': "'draft'", 'period': "'until'", 'repeat': "'repeat'", 'fill': "'fill'", 'look': "'swaps'"}),
+}
+
+
+def vitrine_features(option):
+    """Recursos efetivamente usados nas colecoes gravadas."""
+    used = set()
+    collections = option.get('collections') or [] if isinstance(option, dict) else []
+    for c in (collections.values() if isinstance(collections, dict) else collections):
+        if c.get('draft'):
+            used.add('draft')
+        if c.get('from') or c.get('until'):
+            used.add('period')
+        if (c.get('campaign') or {}).get('repeat'):
+            used.add('repeat')
+        if c.get('fill'):
+            used.add('fill')
+        if c.get('optional') or c.get('swaps') or c.get('cover'):
+            used.add('look')
+    return used
+
+
 class Abort(Exception):
     pass
 
@@ -537,11 +562,62 @@ class Release:
                 self.exchange(plugin)
         self.wp('eval', 'echo 1;', what='WordPress apos restauracao')
 
+    # ---- trava de downgrade: conteudo oculto da Vitrine ---------------------
+    def guard_content_downgrade(self):
+        """Recusa voltar para um codigo que nao entende rascunho/periodo/look ja gravados: a loja mostraria o que esta oculto e o
+        painel antigo apagaria os campos ao salvar. Decide pelo que o CODIGO DE DESTINO sabe ler, nao pelo numero da versao.
+        So SQL + php CLI (vale com o WordPress quebrado) e antes de qualquer alteracao."""
+        watched = [p for p in self.plugins if p in VITRINE_FILES]
+        if not watched:
+            return
+        info = json.loads((self.backup_dir / 'integrity.json').read_text())
+        lost = {}
+        for plugin in watched:
+            rel, markers = VITRINE_FILES[plugin]
+            spec = self.plugins[plugin]['files']
+            if rel not in spec or info['files'][plugin].get('new'):
+                continue   # o arquivo que interpreta a Vitrine nao muda neste rollback
+            live = self.plugin_root(plugin) / rel
+            current = live.read_text(errors='replace') if live.is_file() else ''
+            target = ''
+            if spec[rel]['before'] is not None:
+                with tarfile.open(self.backup_dir / info['files'][plugin]['file'], 'r:gz') as tar:
+                    target = tar.extractfile(f'{plugin}/{rel}').read().decode(errors='replace')
+            gone = {f for f, marker in markers.items() if marker in current and marker not in target}
+            if gone:
+                lost[plugin] = gone
+        if not lost:
+            return
+        used = vitrine_features(self.vitrine_option())
+        unsafe = {p: sorted(g & used) for p, g in lost.items() if g & used}
+        if unsafe:
+            names = {'draft': 'rascunho', 'period': 'periodo de exibicao', 'repeat': 'campanha recorrente', 'fill': 'preenchimento automatico', 'look': 'pecas opcionais/substitutas de look'}
+            detail = '; '.join(f'{p}: ' + ', '.join(names[f] for f in g) for p, g in unsafe.items())
+            raise Abort(f'rollback bloqueado: a Vitrine usa recursos que a versao de destino ignora ({detail}). Conteudo oculto ficaria publico. '
+                        'Corrija para frente (nova versao) ou remova esses recursos na Vitrine antes de reverter')
+
+    def vitrine_option(self):
+        with self.db() as (dump, client, name, env):
+            def sql(query):
+                return run(client + ['-N', '-B', '-e', query, name], 'guarda da Vitrine', env=env).decode().split()
+            tables = [t for t in sql('SHOW TABLES') if t.endswith('options') and t[:-7] + 'posts' in sql('SHOW TABLES')]
+            if len(tables) != 1 or not re.fullmatch(r'[A-Za-z0-9_]+', tables[0]):
+                raise Abort('rollback bloqueado: nao identifiquei a tabela de opcoes para conferir a Vitrine')
+            value = sql(f"SELECT HEX(option_value) FROM `{tables[0]}` WHERE option_name='archcore_vitrine'")
+        if not value:
+            return {}
+        decode = 'echo json_encode(unserialize(hex2bin($argv[1]), ["allowed_classes" => false]), JSON_THROW_ON_ERROR);'
+        data = json.loads(run(['php', '-r', decode, value[0]], 'leitura da Vitrine').decode())
+        if not isinstance(data, dict):
+            raise Abort('rollback bloqueado: Vitrine gravada em formato inesperado')
+        return data
+
     # ---- trava de downgrade (R3) -------------------------------------------
     def guard_rollback(self):
         """Exclusoes em andamento ('purging') so o codigo novo sabe concluir: o anterior nao as varre. Congela o trabalhador
         (mesma trava do conector) e recusa o rollback enquanto houver conta pendente. So SQL: vale mesmo com o WordPress quebrado.
         Devolve a funcao que solta a trava."""
+        self.guard_content_downgrade()
         if 'account-manager' not in self.plugins:   # derivado dos plugins assinados: nao ha chave a esquecer
             return lambda: None
         with self.db() as (dump, client, name, env):
