@@ -1,0 +1,21 @@
+<?php // wp-cli no laboratório: toda tela precisa de explicação; a Ajuda só mostra o que a conta abre.
+$_SERVER['HTTP_HOST'] = 'x';
+require '/var/www/html/wp-load.php';
+$fails = 0;
+$check = static function (string $name, bool $ok) use (&$fails) { echo ($ok ? 'PASS ' : 'FAIL ') . $name . "\n"; $fails += $ok ? 0 : 1; };
+wp_set_current_user(get_users(['role' => 'administrator', 'number' => 1])[0]->ID);
+\ArchGTi\Panel2\Registry::load();
+$index = archpanel2_help_index();
+$missing = array_column(array_filter($index, static fn($s) => $s['text'] === '' && !str_starts_with($s['id'], 'lab-')), 'id');
+$check('toda tela tem explicação (' . count($index) . ') ' . implode(',', $missing), count($index) > 100 && !$missing);
+$ids = array_column($index, 'id');
+$check('todo guia aponta para tela existente', !array_diff(array_column(archpanel2_help_guides(), 0), $ids));
+$def = \ArchGTi\Panel2\Registry::get('ajuda');
+$found = ($def['blocks'])(['busca' => 'reembolso']);
+$check('busca sem acento encontra a rotina', count($found[0]['rows']) >= 1 && count($found[1]['rows']) >= 1);
+$low = wp_insert_user(['user_login' => 'qa_help_' . wp_rand(), 'user_pass' => wp_generate_password(), 'role' => 'subscriber']);
+wp_set_current_user($low);
+$mine = archpanel2_help_index();
+$check('conta sem acesso não vê telas restritas', !array_intersect(array_column($mine, 'id'), ['pedidos', 'usuarios', 'campanhas']));
+wp_delete_user($low);
+exit($fails ? 1 : 0);
