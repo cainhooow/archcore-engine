@@ -80,7 +80,7 @@ final class Storefront {
         $main=null;foreach($cats as $c)if(!in_array($c->slug,['promocoes','uncategorized','sem-categoria'],true)){$main=$c;break;}
         $sizes=self::sizes($p);$var=$p->is_type('variable');
         $note=(string)apply_filters('archgti_mundom/card_price_note','',$p);
-        $h='<article class="ac-card" data-ac-card data-cats="'.esc_attr(implode(' ',wp_list_pluck($cats,'slug'))).'" data-price="'.esc_attr((string)(float)$p->get_price()).'" data-new="'.(has_term(['lancamento','novo'],'product_tag',$id)?'1':'0').'">';
+        $h='<article class="ac-card" data-ac-card data-cats="'.esc_attr(implode(' ',wp_list_pluck($cats,'slug'))).'" data-price="'.esc_attr((string)(float)$p->get_price()).'" data-new="'.(has_term(['lancamento','novo'],'product_tag',$owner)?'1':'0').'">';
         $h.='<div class="ac-card__media"><a href="'.$link.'" tabindex="-1" aria-hidden="true">'.($img?:'<span class="ac-card__noimg"></span>').'</a>'.self::badge($p)
             
             .(!empty($o['quick'])?'<button type="button" class="ac-card__qv" data-ac-qv="'.$id.'" aria-label="Ver rápido: '.esc_attr($p->get_name()).'">'.self::icon('eye',18).'<span>Ver rápido</span></button>':'').'</div>';
@@ -89,7 +89,9 @@ final class Storefront {
             .'<div class="ac-card__price">'.$p->get_price_html().'</div>'.($note!==''?'<div class="ac-card__note">'.wp_kses_post($note).'</div>':'');
         if($var&&$sizes){$h.='<div class="ac-sizes" role="radiogroup" aria-label="Tamanho">';
             foreach($sizes as $l=>$vid)$h.='<button type="button" role="radio" aria-checked="'.(count($sizes)===1?'true':'false').'" data-v="'.(int)$vid.'">'.esc_html($l).'</button>';$h.='</div>';}
-        if(($var&&$sizes)||(!$var&&$p->is_purchasable()&&$p->is_type('simple')))
+        // Variação com todos os atributos definidos pode ir direto para a sacola; com atributo "qualquer", a escolha é na página.
+        $exact=$p->is_type('variation')&&$p->is_purchasable()&&$p->is_in_stock()&&!in_array('',$p->get_attributes(),true);
+        if(($var&&$sizes)||$exact||(!$var&&$p->is_purchasable()&&$p->is_type('simple')))
             $h.='<button type="button" class="ac-add" data-ac-add="'.($var?'':$id).'" data-need-size="'.($var&&count($sizes)>1?'1':'0').'"'.($var&&count($sizes)===1?' data-ac-add-default="'.(int)reset($sizes).'"':'').'>'.self::icon('bag',18).'<span>Adicionar</span></button>';
         else $h.='<a class="ac-add ac-add--ghost" href="'.$link.'">Ver opções</a>';
         if($wish!=='')$h.='<div class="ac-card__save">'.$wish.'</div>';

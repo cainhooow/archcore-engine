@@ -71,3 +71,10 @@ try {
   assert.equal((await put({ ...(await get()).values, collections: start.collections ?? [] })).status, 200);
   console.log('vitrine: repetição, calendário e agendamento ok');
 }
+
+// MUNDO-168: o cartão de uma variação fixada leva o preço e o botão daquela variação.
+{
+  const out = wp(`$v=wc_get_products(['type'=>'variation','status'=>'publish','stock_status'=>'instock','limit'=>-1]); foreach($v as $x){ $q=wc_get_product($x->get_parent_id()); if($q&&$q->get_status()==='publish'&&!in_array('',$x->get_attributes(),true)&&$x->is_purchasable()){ $h=\\ArchGTi\\MundoM\\Core\\Layout\\Storefront::card($x,['quick'=>true]); echo (str_contains($h,'data-ac-add="'.$x->get_id().'"')?'botao':'sem-botao').' '.(str_contains($h,'woocommerce-Price-amount')?'preco':'sem-preco').' '.(str_contains($h,esc_url($x->get_permalink()))?'link':'sem-link'); break; } }`);
+  assert.equal(out, 'botao preco link', out);
+  console.log('vitrine: cartão de variação ok');
+}
