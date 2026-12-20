@@ -48,6 +48,8 @@ final class External {
             if (!self::keyOutsideDb()) throw new \RuntimeException(self::MSG_KEY);
             if (!str_starts_with($sec, self::SEAL)) throw new \RuntimeException('O segredo foi salvo antes da correção. Digite o segredo do cliente de novo.');
             if ($sealed === null && self::open($sec) === null) throw new \RuntimeException('O segredo salvo não abre com a chave atual (MM_IDENTITY_KEY mudou). Digite o segredo de novo.');
+            /* Ligar agora só quando o botão realmente aparece; uma opção já marcada antes continua salvável (a tela diz que não aparece). */
+            if (!$old['on'] && Connector::mode() !== 'enforce') throw new \RuntimeException('A identidade da loja ainda não foi ativada, então o botão do Google não apareceria. Salve com a opção desmarcada. A ativação é uma etapa separada, feita com a sua autorização.');
         }
         Connector::internalSecret(); /* segredo interno pronto antes da gravação (criação atômica, uma única vez) */
         update_option(self::OPT, ['on' => $on, 'cid' => $cid, 'sec' => $sec], false);
@@ -60,10 +62,24 @@ final class External {
         $r = get_option(self::OPT_CHECK); if (!is_array($r) || empty($r['at'])) return null; $c = self::config();
         return ($r['cid'] ?? '') === hash('sha256', $c['cid']) && ($r['sec'] ?? '') === hash('sha256', $c['sec']) ? ['at' => (int)$r['at']] : null;
     }
+    /** Um único estado, na ordem dos pré-requisitos; "pronta" é o único em que o botão aparece. @return array{0:string,1:string} [código, texto para o lojista] */
+    public static function readiness(): array {
+        $c = self::config(); $on = $c['on'];
+        $no = static fn(string $code, string $why) => [$code, ($on ? 'LIGADO, mas o botão do Google NÃO aparece. ' : 'O botão do Google não aparece. ') . $why];
+        if ($c['cid'] === '' || $c['sec'] === '') return $no('incompleta', 'Falta informar o ' . ($c['cid'] === '' ? 'ID do cliente' : 'segredo do cliente') . '.');
+        if (!preg_match('/^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/', $c['cid'])) return $no('invalida', 'O ID do cliente está em formato inválido: copie de novo do Google Cloud.');
+        if (!self::keyOutsideDb()) return $no('ilegivel', 'Falta a chave MM_IDENTITY_KEY no servidor: chame o suporte.');
+        if (self::secretState() !== 'ok') return $no('ilegivel', 'O segredo salvo não pode ser lido: digite o segredo do cliente de novo e salve.');
+        if (!is_file(dirname(__DIR__) . '/engine/vendor/autoload.php')) return $no('motor', 'O motor de identidade está incompleto nesta instalação: chame o suporte.');
+        if (Connector::mode() !== 'enforce') return $no('sem_ativacao', 'A identidade da loja ainda não foi ativada (hoje o login é o do WordPress). A ativação é uma etapa separada, feita com a sua autorização.');
+        if (!$on) return ['desligada', 'Tudo pronto. Marque "Ativar" e salve para o botão aparecer.'];
+        return ['pronta', 'Funcionando: o botão do Google aparece nas telas de entrada e cadastro.'];
+    }
     /** Situação por pré-requisito (A1). Configurado não implica ativo; "validado" só com troca real com o Google. @return array<string,string> */
     public static function statusRows(): array {
         $c = self::config(); $mode = Connector::mode(); $v = self::validation();
         return [
+            'situação' => self::readiness()[1],
             'chave' => self::keyOutsideDb() ? 'definida fora do banco' : 'ausente ou curta (mín. ' . self::KEY_MIN . ' caracteres)',
             'segredo interno' => Connector::hasInternalSecret() ? 'pronto' : 'ainda não criado',
             'ID do cliente' => $c['cid'] !== '' ? 'informado' : 'ausente',

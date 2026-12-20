@@ -37,6 +37,22 @@ if ($mode === 'key') {
     $ck('segredo recém-salvo abre na mesma requisição e na próxima (estado ok)', External::secretState() === 'ok' && External::open(External::config()['sec']) === $SEC);
     $ck('configurado sem ativo: modo off mantém enabled() falso', External::configured() && !External::enabled());
     $ck('segredo interno criado antes da gravação', Connector::hasInternalSecret());
+    // Sem identidade ativa: ligar é recusado, o estado diz o motivo e nenhum botão sai
+    try { External::save(true, $CID, null, 'lab'); $ck('modo desligado: ligar o Google é recusado', false); }
+    catch (\RuntimeException $e) { $ck('modo desligado: ligar o Google é recusado com o motivo', str_contains($e->getMessage(), 'ainda não foi ativada')); }
+    $ck('modo desligado: estado "sem ativação", sem botão', External::readiness()[0] === 'sem_ativacao' && External::button('login') === '');
+    update_option(External::OPT, array_merge(External::config(), ['on' => true]), false);
+    $ck('opção já marcada com identidade desligada: tela diz que NÃO aparece e não há botão', str_starts_with(External::readiness()[1], 'LIGADO, mas') && External::button('login') === '');
+    External::save(true, $CID, null, 'lab'); $ck('opção já marcada continua salvável', External::config()['on'] === true);
+    update_option('mm_identity_mode', 'enforce');
+    $ck('identidade ativa + ligado + credenciais: estado "pronta" e botão no login e no cadastro', External::readiness()[0] === 'pronta' && str_contains(External::button('login'), 'mm-google=start') && str_contains(External::button('register'), 'Cadastrar-se com o Google'));
+    External::save(false, $CID, null, 'lab');
+    $ck('desligado: estado "desligada", sem botão', External::readiness()[0] === 'desligada' && External::button('login') === '');
+    update_option(External::OPT, ['on' => true, 'cid' => $CID, 'sec' => ''], false);
+    $ck('sem segredo: estado "incompleta", sem botão', External::readiness()[0] === 'incompleta' && External::button('login') === '');
+    update_option(External::OPT, ['on' => true, 'cid' => 'xyz', 'sec' => 'v2:AAAA'], false);
+    $ck('ID inválido: estado "invalida", sem botão', External::readiness()[0] === 'invalida' && External::button('login') === '');
+    External::save(false, $CID, $SEC, 'lab');
     $before = External::config();
     External::save(true, $CID, null, 'lab');
     $ck('manter segredo (null) preserva o selo', External::config()['sec'] === $before['sec']);
@@ -104,6 +120,8 @@ if ($mode === 'key') {
 } elseif ($mode === 'otherkey') {
     echo "== modo otherkey (chave K2, diferente da que selou)\n";
     $cfg = External::config();
+    update_option('mm_identity_mode', 'enforce');
+    $ck('chave trocada: estado "ilegivel" mesmo com identidade ativa, sem botão', External::readiness()[0] === 'ilegivel' && External::button('login') === '');
     $ck('segredo selado com a chave anterior aparece ILEGÍVEL (não ativo)', $cfg['sec'] !== '' && External::secretState() === 'ilegivel' && !External::configured());
     $ck('mensagem pede para digitar de novo', str_contains(External::statusRows()['segredo do cliente'], 'ILEGÍVEL'));
     try { External::save(true, $CID, null, 'lab'); $ck('ativar com segredo ilegível é recusado', false); } catch (\RuntimeException $e) { $ck('ativar com segredo ilegível é recusado', str_contains($e->getMessage(), 'não abre')); }
