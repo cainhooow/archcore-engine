@@ -3,7 +3,7 @@
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 const { chromium } = createRequire(new URL('../web/package.json', import.meta.url))('@playwright/test');
-const { LAB_URL: base, LAB_PASS: pass, LAB_NAME: lab, MODE = 'behavior', N = '30' } = process.env;
+const { LAB_URL: base, LAB_PASS: pass, LAB_NAME: lab, MODE = 'behavior', N = '30', TYPE_MS = '1500', PROFILES = 'desktop,mobile' } = process.env;
 const flag = (v) => execFileSync('docker', ['exec', '-u', 'www-data', `${lab}-web`, 'php', '-r', `require "/var/www/html/wp-load.php"; update_option("archpanel2_intent_prefetch","${v}");`]);
 const target = (r = '/dashboard/') => `${base}/wp-login.php?redirect_to=${encodeURIComponent(base + r)}`;
 const b = await chromium.launch(); let n = 0, fail = 0;
@@ -13,7 +13,7 @@ const isPrivate = (u) => { const p = new URL(u); return /\/wp-json\/|admin-ajax|
 async function fresh(opts = {}) { const ctx = await b.newContext(opts); const page = await ctx.newPage(); const reqs = []; page.on('request', (r) => reqs.push({ u: r.url(), m: r.method(), t: Date.now(), body: r.postData() || '' })); return { ctx, page, reqs }; }
 async function throttle(page, mobile) { const c = await page.context().newCDPSession(page); await c.send('Network.enable'); await c.send('Network.emulateNetworkConditions', mobile ? { offline: false, latency: 150, downloadThroughput: 1.6e6 / 8, uploadThroughput: 750e3 / 8 } : { offline: false, latency: 40, downloadThroughput: 20e6 / 8, uploadThroughput: 10e6 / 8 }); if (mobile) await c.send('Emulation.setCPUThrottlingRate', { rate: 4 }); }
 async function submitToUsable(page, mobile) {
-  await page.goto(target()); await page.locator('#user_login').click(); await page.waitForTimeout(1500); // tempo de digitar
+  await page.goto(target()); await page.locator('#user_login').click(); await page.waitForTimeout(Number(TYPE_MS)); // tempo de digitar
   await page.locator('#user_login').fill('admin'); await page.locator('#user_pass').fill(pass);
   const t0 = Date.now(); await Promise.all([page.waitForURL(/\/dashboard\/(?!login)/), page.locator('#wp-submit').click()]);
   await page.waitForFunction(() => { const r = document.querySelector('#root'); return r && r.children.length && r.innerText.trim().length > 20; }, null, { timeout: 60000 }); return Date.now() - t0;
@@ -46,10 +46,10 @@ if (MODE === 'behavior') {
   console.log(`\n${n} verificações, ${fail} falhas`);
 } else {
   const out = {};
-  for (const [profile, mobile] of [['desktop', false], ['mobile', true]]) for (const v of ['0', '1']) {
+  for (const [profile, mobile] of [['desktop', false], ['mobile', true]].filter(([p]) => PROFILES.split(',').includes(p))) for (const v of ['0', '1']) {
     flag(v); const xs = [];
     for (let i = 0; i < Number(N); i++) { const { ctx, page } = await fresh(mobile ? { viewport: { width: 390, height: 800 }, isMobile: true } : {}); await throttle(page, mobile); try { xs.push(await submitToUsable(page, mobile)); } finally { await ctx.close(); } }
-    xs.sort((a, c) => a - c); const q = (p) => xs[Math.min(xs.length - 1, Math.floor(p * xs.length))]; out[`${profile}-${v === '1' ? 'com' : 'sem'}`] = { n: xs.length, p50: q(0.5), p95: q(0.95), min: xs[0], max: xs[xs.length - 1], mean: Math.round(xs.reduce((a, c) => a + c, 0) / xs.length) };
+    xs.sort((a, c) => a - c); const q = (p) => xs[Math.min(xs.length - 1, Math.floor(p * xs.length))]; out[`${profile}-${v === '1' ? 'com' : 'sem'}-digitando-${TYPE_MS}ms`] = { n: xs.length, p50: q(0.5), p95: q(0.95), min: xs[0], max: xs[xs.length - 1], mean: Math.round(xs.reduce((a, c) => a + c, 0) / xs.length) };
   }
   flag('1'); console.log(JSON.stringify(out, null, 1));
 }

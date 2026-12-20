@@ -43,6 +43,7 @@ SUITES = {
     'returns': ('hpos', 62, 'node tests/returns.mjs', []),
     'panel-ui': ('hpos', 190, PANEL_UI + 'for t in revisions workspaces mobile-flows; do timeout 280 node tests/$t.cjs || r=1; done; node tests/store-options.mjs || r=1; exit $r', []),
     'panel-rules': ('hpos', 180, PANEL_UI + 'node tests/vitrine.mjs || r=1; docker exec -i -u www-data "$LAB_NAME-web" php -d memory_limit=512M < tests/help.php || r=1; ' + PHPT('revision-integrity.php') + ' || r=1; ' + PHPT('look-insights.php') + ' || r=1; ' + CRON + ' || r=1; docker exec "$LAB_NAME-web" rm -f /var/www/html/wp-content/mu-plugins/zz-qa-type.php; ' + PHPT('returns-window.php') + ' || r=1; exit $r', []),
+    'login-intent': ('hpos', 45, 'LAB_URL=$(sed -n "s/^LAB_URL=//p" "$LAB_ENV_FILE") LAB_PASS=$(grep LAB_PASS "$LAB_ENV_FILE" | cut -d= -f2) timeout 240 node tests/intent-staff.mjs', []),
     'rollback': ('hpos', 101, 'node tests/rollback.mjs', ['rollback.json']),
 }
 ALONE = {'perf': ('hpos', 158, 'node tests/perf.mjs', ['performance.json'])}  # sensível a tempo: roda sem vizinhos
