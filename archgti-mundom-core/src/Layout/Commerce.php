@@ -28,10 +28,11 @@ final class Commerce {
             case 'curated':
                 // Ordem escolhida pela loja; sem escolha disponível, a vitrine mostra os mais novos em vez de ficar vazia.
                 $collection=(string)($p['term']?:'default');
-                if($ids=Collections::ids($collection)){
-                    $found=wc_get_products(['include'=>$ids,'limit'=>count($ids)]+$a);
-                    if($found){$pos=array_flip($ids);usort($found,static fn($x,$y)=>$pos[$x->get_id()]<=>$pos[$y->get_id()]);return array_slice($found,0,$a['limit']);}
-                }
+                $entry=Collections::find($collection);
+                if($entry&&!empty($entry['draft'])&&$collection!=='default')return [];
+                $ids=Collections::ids($collection);$fill=$entry&&empty($entry['draft'])?(string)($entry['fill']??''):'';
+                $found=self::picked($ids,$a,$fill);
+                if($found)return $found;
                 if($collection!=='default')return [];
                 $a['orderby']='date';$a['order']='DESC';break;
             case 'sale':$a['include']=array_slice(wc_get_product_ids_on_sale()?:[0],0,60);break;
@@ -40,6 +41,34 @@ final class Commerce {
             default:$a['orderby']='date';$a['order']='DESC';
         }
         return wc_get_products($a);
+    }
+    /**
+     * Itens fixados (produto ou variação), na ordem escolhida; `$fill` completa as vagas restantes com uma fonte automática.
+     * Esgotado, oculto ou de produto não publicado não entra. Usado pela loja e pela prévia do painel.
+     * @param int[] $ids
+     */
+    public static function picked(array $ids,array $a,string $fill=''): array {
+        $found=[];
+        if($ids){
+            $types=array_merge(array_keys(wc_get_product_types()),['variation']);
+            foreach(wc_get_products(['include'=>$ids,'limit'=>count($ids),'type'=>$types]+$a) as $product){
+                if($product->is_type('variation')){
+                    $parent=wc_get_product($product->get_parent_id());   // a variação segue a visibilidade do produto
+                    if(!$parent||$parent->get_status()!=='publish'||!in_array($parent->get_catalog_visibility(),['visible','catalog'],true))continue;
+                }
+                $found[]=$product;
+            }
+            $pos=array_flip($ids);usort($found,static fn($x,$y)=>$pos[$x->get_id()]<=>$pos[$y->get_id()]);
+            $found=array_slice($found,0,$a['limit']);
+        }
+        if($fill===''||count($found)>=$a['limit'])return $found;
+        $skip=$ids;foreach($found as $product)if($product->get_parent_id())$skip[]=$product->get_parent_id();
+        $auto=['limit'=>$a['limit']-count($found),'exclude'=>$skip]+$a;
+        if($fill==='featured')$auto['featured']=true;
+        elseif($fill==='sale')$auto['include']=array_values(array_diff(array_slice(wc_get_product_ids_on_sale(),0,60),$skip))?:[0];
+        elseif($fill==='popular')$auto['orderby']='popularity';
+        else{$auto['orderby']='date ID';$auto['order']='DESC';}
+        return array_merge($found,wc_get_products($auto));
     }
     /**
      * Produtos escolhidos na área Vitrine do painel (opção archcore_vitrine). A seleção agendada vale só entre início e fim (hora da loja).

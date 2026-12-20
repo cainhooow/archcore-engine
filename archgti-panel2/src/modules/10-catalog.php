@@ -18,6 +18,14 @@ archpanel2_lookup('products', 'edit_products', static function (string $search, 
     return array_map(static fn($p) => ['id' => $p->get_id(), 'label' => $p->get_name() . ($p->get_sku() ? ' · ' . $p->get_sku() : ''), 'image' => (string) wp_get_attachment_image_url($p->get_image_id(), 'thumbnail')], wc_get_products($args));
 });
 
+/** Produtos e variações para vitrines: a variação aparece com o nome completo (ex.: “Camiseta - M”). */
+archpanel2_lookup('sellables', 'edit_products', static function (string $search, array $ids): array {
+    if ($ids) $found = array_values(array_filter(array_map('wc_get_product', array_slice($ids, 0, 48))));
+    elseif ($search !== '') $found = array_values(array_filter(array_map('wc_get_product', WC_Data_Store::load('product')->search_products($search, '', true, true, 20))));
+    else $found = wc_get_products(['limit' => 20, 'status' => ['publish', 'private', 'draft'], 'orderby' => 'title', 'order' => 'ASC']);
+    return array_map(static fn($p) => ['id' => $p->get_id(), 'label' => wp_strip_all_tags($p->get_name()) . ($p->get_sku() ? ' · ' . $p->get_sku() : ''), 'image' => (string) wp_get_attachment_image_url($p->get_image_id(), 'thumbnail')], $found);
+});
+
 function ap2_product(string $id): WC_Product|WP_Error {
     $product = wc_get_product((int) $id);
     return $product && !$product->is_type('variation') ? $product : archpanel2_error('Produto não encontrado.', 404);

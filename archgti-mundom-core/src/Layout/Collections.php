@@ -6,6 +6,8 @@ defined('ABSPATH') || exit;
 final class Collections {
     public const SCHEMA = 1;
     public const OPTION = 'archcore_vitrine';
+    /** Fontes que podem completar os itens fixados. */
+    public const FILL = ['recent', 'popular', 'featured', 'sale'];
 
     public static function all(): array {
         $saved = get_option(self::OPTION, []);
@@ -13,20 +15,50 @@ final class Collections {
             && is_array($saved['collections'] ?? null) ? $saved['collections'] : [];
     }
 
+    /** Coleção pelo código (inclui rascunhos; a loja só enxerga o que não é rascunho). */
+    public static function find(string $slug): ?array {
+        foreach (self::all() as $collection) if (($collection['slug'] ?? '') === $slug) return $collection;
+        return null;
+    }
+
     /** @return int[] */
     public static function ids(string $slug = 'default', ?int $now = null): array {
         foreach (self::all() as $collection) {
             if (($collection['slug'] ?? '') !== $slug) continue;
+            if (!empty($collection['draft'])) return [];   // rascunho não aparece na loja
             $now ??= time();
             $campaign = $collection['campaign'] ?? null;
             if (is_array($campaign) && !empty($campaign['products'])) {
-                $start = self::timestamp((string)($campaign['start'] ?? ''));
-                $end = self::timestamp((string)($campaign['end'] ?? ''));
-                if ($start && $now >= $start && (!$end || $now < $end)) return $campaign['products'];
+                $window = self::window($campaign, $now);
+                if ($window && $now >= $window[0]) return $campaign['products'];
             }
             return $collection['products'];
         }
         return $slug === 'default' ? Commerce::curated($now) : [];
+    }
+
+    /** Repetições aceitas e o passo de cada uma no calendário da loja. */
+    public const REPEAT = ['weekly' => '+%d week', 'monthly' => '+%d month', 'yearly' => '+%d year'];
+
+    /**
+     * Janela em curso ou a próxima de uma campanha: [início, fim] em epoch (fim 0 = sem fim); null quando já passou.
+     * A repetição anda no calendário local, preservando o horário; em meses sem o dia (ex.: 31) aquela ocorrência é pulada.
+     * @return array{0:int,1:int}|null
+     */
+    public static function window(array $campaign, int $now): ?array {
+        $start = self::timestamp((string)($campaign['start'] ?? ''));
+        $end = self::timestamp((string)($campaign['end'] ?? ''));
+        if (!$start) return null;
+        $step = self::REPEAT[$campaign['repeat'] ?? ''] ?? null;
+        if (!$step || !$end) return !$end || $now < $end ? [$start, $end] : null;
+        $first = (new \DateTimeImmutable('@' . $start))->setTimezone(wp_timezone());
+        $length = $end - $start;
+        for ($i = 0; $i <= 1200; $i++) {
+            $at = $first->modify(sprintf($step, $i));
+            if ($campaign['repeat'] !== 'weekly' && $at->format('d') !== $first->format('d')) continue;
+            if ($now < $at->getTimestamp() + $length) return [$at->getTimestamp(), $at->getTimestamp() + $length];
+        }
+        return null;
     }
 
     public static function replace(mixed $input): array|\WP_Error {
@@ -44,6 +76,10 @@ final class Collections {
             $products = self::products($entry['products'] ?? null);
             if ($products === null) return self::error('Produtos da coleção inválidos.');
             $row = ['slug'=>$slug, 'title'=>$title, 'products'=>$products];
+            $fill = $entry['fill'] ?? '';
+            if ($fill !== '' && !in_array($fill, self::FILL, true)) return self::error('Preenchimento automático inválido.');
+            if ($fill !== '') $row['fill'] = $fill;
+            if (!empty($entry['draft'])) $row['draft'] = true;
             if (isset($entry['campaign'])) {
                 $c = $entry['campaign'];
                 if (!is_array($c)) return self::error('Campanha inválida.');
@@ -53,6 +89,12 @@ final class Collections {
                 $a = self::timestamp($start); $b = $end === '' ? 0 : self::timestamp($end);
                 if ($selected === null || !$selected || !$a || ($end !== '' && (!$b || $b <= $a))) return self::error('Período ou produtos de campanha inválidos.');
                 $row['campaign'] = ['products'=>$selected, 'start'=>$start, 'end'=>$end];
+                $repeat = $c['repeat'] ?? '';
+                if ($repeat !== '') {
+                    $longest = ['weekly' => 7, 'monthly' => 28, 'yearly' => 365];
+                    if (!isset($longest[$repeat]) || !$b || $b - $a >= $longest[$repeat] * 86400) return self::error('Repetição exige um fim, com duração menor que o intervalo.');
+                    $row['campaign']['repeat'] = $repeat;
+                }
             }
             $out[] = $row;
         }

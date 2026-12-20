@@ -134,8 +134,19 @@ final class Api {
     private static function body(\WP_REST_Request $r): array { return (array) $r->get_json_params(); }
     /** Revisão por conteúdo: impede sobrescrever uma alteração feita em outra aba ou tela. */
     private static function revision(array $values, array $fields): string {
-        $keys = array_column($fields, 'key');
-        return hash('sha256', (string) wp_json_encode(array_intersect_key($values, array_flip($keys))));
+        return hash('sha256', (string) wp_json_encode(self::editable($values, $fields)));
+    }
+
+    /** Só o que a pessoa edita entra na detecção de conflito: campos calculados (somente leitura) podem mudar sozinhos. */
+    private static function editable(array $values, array $fields): array {
+        $out = [];
+        foreach ($fields as $f) {
+            $k = $f['key'];
+            if (($f['type'] ?? '') === 'readonly' || !array_key_exists($k, $values)) continue;
+            $out[$k] = ($f['type'] ?? '') === 'repeater' ? array_map(static fn($row) => self::editable((array) $row, $f['fields']), (array) $values[$k]) : $values[$k];
+        }
+        ksort($out);
+        return $out;
     }
 
     public static function schema(): array {

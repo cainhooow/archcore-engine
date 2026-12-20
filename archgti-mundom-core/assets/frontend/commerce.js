@@ -1,4 +1,4 @@
-window.agmRelease="1.2.0-alpha.37";/* release marker (MUNDO-234), see commerce.css */
+window.agmRelease="1.2.0-alpha.38";/* release marker (MUNDO-234), see commerce.css */
 /* ArchCore — interações da vitrine. Carrinho somente pela Store API do WooCommerce (preços, totais e estoque
    vêm do servidor; aqui só se exibe). Sem dependências; jQuery é usado apenas se existir, para avisar o WooCommerce. */
 (function(){

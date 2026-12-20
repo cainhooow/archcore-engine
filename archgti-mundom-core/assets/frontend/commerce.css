@@ -761,4 +761,4 @@ body:has(.agce-hub) .ac-phero[data-width=narrow] .ac-wrap{max-width:var(--ac-max
 .ac-tl{background-color:var(--ac-surface,#0f131c);color:var(--ac-text,#f4f6fb);border-color:var(--ac-line,rgba(255,255,255,.12))}.ac-tl__item:not(:last-child)::before{background:var(--ac-line,rgba(255,255,255,.18))}.ac-tl__dot{border-color:var(--ac-line,rgba(255,255,255,.3))}
 .ac-track__form input{width:100%;box-sizing:border-box}
 /* release marker (MUNDO-234): verified against served content after a deploy; must equal ARCHGTI_MUNDOM_VERSION (tests/cache-scope.php) */
-:root{--agm-release:"1.2.0-alpha.37"}
+:root{--agm-release:"1.2.0-alpha.38"}

@@ -74,8 +74,9 @@ final class Storefront {
     public static function card(\WC_Product $p,array $o=[]): string {
         $id=$p->get_id();$link=esc_url($p->get_permalink());
         $img=$p->get_image_id()?wp_get_attachment_image($p->get_image_id(),'woocommerce_single',false,['loading'=>empty($o['eager'])?'lazy':'eager','decoding'=>'async','class'=>'ac-card__img','sizes'=>'(max-width:640px) 50vw, 300px']):'';
-        $wish=shortcode_exists('archgti_wishlist_button')?do_shortcode('[archgti_wishlist_button product_id="'.$id.'"]'):'';
-        $cats=wp_get_post_terms($id,'product_cat',['fields'=>'all']);$cats=is_wp_error($cats)?[]:$cats;
+        $owner=$p->get_parent_id()&&$p->is_type('variation')?$p->get_parent_id():$id;   // categorias, selo e favorito são do produto
+        $wish=shortcode_exists('archgti_wishlist_button')?do_shortcode('[archgti_wishlist_button product_id="'.$owner.'"]'):'';
+        $cats=wp_get_post_terms($owner,'product_cat',['fields'=>'all']);$cats=is_wp_error($cats)?[]:$cats;
         $main=null;foreach($cats as $c)if(!in_array($c->slug,['promocoes','uncategorized','sem-categoria'],true)){$main=$c;break;}
         $sizes=self::sizes($p);$var=$p->is_type('variable');
         $note=(string)apply_filters('archgti_mundom/card_price_note','',$p);

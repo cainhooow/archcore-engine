@@ -30,3 +30,44 @@ try {
   } finally { await put({ collections: keep }); }
   console.log('vitrine OK', order.length, 'com coleções');
 } finally { await put({ products: before.products, scheduled: before.scheduled, start: before.start, end: before.end }); }
+
+// MUNDO-168: variação, fixados com preenchimento automático, rascunho e prévia.
+{
+  const variation = +wp(`$v=wc_get_products(['type'=>'variation','status'=>'publish','stock_status'=>'instock','limit'=>-1,'return'=>'ids']); $v=array_values(array_filter($v,fn($i)=>($q=wc_get_product(wp_get_post_parent_id($i)))&&$q->get_status()==='publish'&&in_array($q->get_catalog_visibility(),['visible','catalog'],true))); if(!$v){$p=new WC_Product_Variable();$p->set_name('QA variável');$p->set_status('publish');$a=new WC_Product_Attribute();$a->set_name('Tamanho');$a->set_options(['M']);$a->set_variation(true);$a->set_visible(true);$p->set_attributes([$a]);$p->save();$x=new WC_Product_Variation();$x->set_parent_id($p->get_id());$x->set_attributes(['tamanho'=>'M']);$x->set_regular_price('10');$x->save();$v=[$x->get_id()];} echo $v[0];`);
+  const names = (slug) => JSON.parse(wp(`$c=\\ArchGTi\\MundoM\\Core\\Layout\\Collections::find('${slug}'); $ids=\\ArchGTi\\MundoM\\Core\\Layout\\Collections::ids('${slug}'); $f=$c&&empty($c['draft'])?($c['fill']??''):''; echo wp_json_encode(array_map(fn($p)=>$p->get_id(),$ids?\\ArchGTi\\MundoM\\Core\\Layout\\Commerce::picked($ids,['status'=>'publish','limit'=>4,'stock_status'=>'instock','visibility'=>'catalog'],$f):[]));`));
+  const start = (await get()).values;
+  const row = (slug, extra) => ({ title: 'QA ' + slug, slug, products: [variation], scheduled: [], start: '', end: '', ...extra });
+  let r = await put({ ...start, collections: [row('qa-fixo', { fill: 'recent', draft: false }), row('qa-rasc', { draft: true, fill: '' })] });
+  assert.equal(r.status, 200, JSON.stringify(r.data).slice(0, 300));
+  const shown = names('qa-fixo'); assert.equal(shown[0], variation, 'a variação fixada não veio primeiro'); assert.ok(shown.length > 1, 'não completou com automáticos');
+  assert.deepEqual(names('qa-rasc'), [], 'rascunho apareceu na loja');
+  const view = (await get()).values.collections;
+  assert.match(view.find((x) => x.slug === 'qa-rasc').preview, /Rascunho/); assert.ok(view.find((x) => x.slug === 'qa-fixo').preview.length > 3);
+  const found = (await c.api(`/lookup/sellables?ids=${variation}`)).data;
+  assert.ok(JSON.stringify(found).includes(String(variation)), 'a busca não devolve a variação');
+  assert.equal((await put({ ...start, collections: start.collections ?? [] })).status, 200);
+  console.log('vitrine: variação, fixados + automáticos, rascunho e prévia ok');
+}
+
+// Variação de produto não publicado nunca aparece.
+{
+  const hidden = +wp(`$p=new WC_Product_Variable();$p->set_name('QA oculto');$p->set_status('draft');$p->save();$x=new WC_Product_Variation();$x->set_parent_id($p->get_id());$x->set_regular_price('10');$x->set_status('publish');$x->save();echo $x->get_id();`);
+  assert.equal(wp(`echo count(\\ArchGTi\\MundoM\\Core\\Layout\\Commerce::picked([${hidden}],['status'=>'publish','limit'=>4,'stock_status'=>'instock','visibility'=>'catalog']));`), '0');
+  wp(`$x=wc_get_product(${hidden});$p=wc_get_product($x->get_parent_id());$x->delete(true);$p->delete(true);`);
+  console.log('vitrine: variação de produto não publicado fica fora');
+}
+
+// MUNDO-170: repetição, calendário e limpeza de cache da próxima virada.
+{
+  const start = (await get()).values;
+  const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+  const row = { title: 'QA agenda', slug: 'qa-agenda', products: [ids[0]], scheduled: [ids[1]], start: day(2) + 'T09:00', end: day(2) + 'T18:00', repeat: 'weekly', fill: '', draft: false };
+  assert.equal((await put({ ...start, collections: [row] })).status, 200);
+  const rows = (await c.api('/view/calendario-vitrine')).data.blocks[0].rows.map((r) => r.cells);
+  assert.ok(rows.filter((r) => r[1] === 'QA agenda').length >= 20, 'repetição semanal não aparece nos 90 dias');
+  assert.match(rows[0][0], /09:00/);
+  assert.ok(+wp(`echo wp_next_scheduled('archpanel2_vitrine_collection',['qa-agenda','start']);`) > Date.now() / 1000, 'sem limpeza agendada');
+  assert.ok((await put({ ...(await get()).values, collections: [{ ...row, end: '' }] })).status >= 400, 'repetição sem fim aceita');
+  assert.equal((await put({ ...(await get()).values, collections: start.collections ?? [] })).status, 200);
+  console.log('vitrine: repetição, calendário e agendamento ok');
+}
