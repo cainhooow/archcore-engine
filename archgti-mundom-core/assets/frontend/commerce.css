@@ -466,6 +466,11 @@ body.ac-lock{overflow:hidden}body.ac-lock .ac-wafloat,body.ac-lock .ac-mnav{opac
 .archcore #wc-shipping-sim-results{margin-top:12px;color:var(--ac-text);font-size:14px}
 .archcore #wc-shipping-sim-results :is(table,tr,td,th){background:transparent!important;color:inherit!important;border-color:var(--ac-line)!important}
 .archcore #wc-shipping-sim-results td{padding:8px 0}
+/* Simulador de frete personalizado da loja: o script troca o formulário padrão por este, com cores para fundo claro. */
+.archcore .wc-shipping-simulator-container-current-style{color:var(--ac-text)}
+.archcore .wc-shipping-simulator-input-button-group-current-style{gap:8px}
+.archcore button.wc-shipping-simulator-button-current-style{min-height:44px;background:var(--ac-surface2,#151922)!important;color:var(--ac-text)!important;border:1px solid var(--ac-line)!important}
+.archcore a.wc-shipping-simulator-link-current-style{display:inline-flex;align-items:center;min-height:32px;margin-top:14px!important;color:var(--ac-accent2,#7ea8ff)!important}
 .archcore .woocommerce-tabs ul.tabs li{background:none!important;border:0!important;margin:0!important;padding:0!important}.archcore .woocommerce-tabs ul.tabs::before,.archcore .woocommerce-tabs ul.tabs li::before,.archcore .woocommerce-tabs ul.tabs li::after{display:none!important}
 .archcore .woocommerce-tabs ul.tabs{list-style:none;display:flex;gap:8px;padding:0!important;margin:0 0 16px;flex-wrap:wrap}.archcore .woocommerce-tabs ul.tabs li a{display:block;white-space:nowrap;line-height:1.2;padding:12px 20px!important;border-radius:999px;border:1px solid var(--ac-line);text-decoration:none;font-weight:600}.archcore .woocommerce-tabs ul.tabs li.active a{background:var(--ac-text);color:var(--ac-ink)}
 .archcore .woocommerce-tabs{margin-top:clamp(24px,4vw,48px)}.archcore .woocommerce-Tabs-panel{margin:0!important;padding:24px 28px!important;border-radius:24px;background:var(--ac-surface);border:1px solid var(--ac-line);color:#c7cdd9}.archcore .woocommerce-Tabs-panel h2{font-size:20px;margin-top:0}
