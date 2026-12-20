@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ArchPanel 2.0
  * Description: Plataforma administrativa independente sobre WordPress e WooCommerce, por ArchGTi.
- * Version: 2.0.0-rc.50
+ * Version: 2.0.0-rc.51
  * Author: ArchGTi / Cainhooow
  * Requires at least: 6.6
  * Requires PHP: 8.2
@@ -10,7 +10,7 @@
  * Text Domain: archgti-panel2
  */
 defined('ABSPATH') || exit;
-define('ARCHPANEL2_VERSION', '2.0.0-rc.50');
+define('ARCHPANEL2_VERSION', '2.0.0-rc.51');
 define('ARCHPANEL2_DIR', __DIR__ . '/');
 define('ARCHPANEL2_URL', plugin_dir_url(__FILE__));
 
@@ -43,10 +43,11 @@ add_action('archpanel2/register', static function (): void {
     foreach (glob(ARCHPANEL2_DIR . 'src/modules/*.php') as $file) require_once $file;
 }, 5);
 
-/* Os módulos também agendam tarefas (viradas da Vitrine, varredura do catálogo): sem carregá-los no cron, o evento dispara sem executor. */
-add_action('init', static function (): void {
+/* Os módulos também agendam tarefas (viradas da Vitrine, varredura do catálogo): sem carregá-los no cron, o evento dispara sem executor.
+   Só depois de todo o init: há telas que dependem de tipos registrados por outros plugins (ex.: motorista). */
+add_action('wp_loaded', static function (): void {
     if (wp_doing_cron() || (defined('WP_CLI') && WP_CLI)) \ArchGTi\Panel2\Registry::load();
-}, 5);
+});
 
 /* Responder para (e-mails transacionais da loja): vem da tela Identidade dos e-mails; as campanhas usam o Marketing Engine. */
 add_filter('woocommerce_email_headers', static function ($headers, $id = '', $object = null) {

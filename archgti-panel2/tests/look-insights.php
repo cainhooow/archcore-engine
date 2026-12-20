@@ -11,6 +11,17 @@ try {
     $shirt = $product('QA camisa', $terms['a']); $trousers = $product('QA calça', $terms['b']); $same = $product('QA outra camisa', $terms['a']);
     foreach (['completed', 'completed', 'cancelled'] as $status) { $o = wc_create_order(); foreach ([$shirt, $trousers, $same] as $id) $o->add_product(wc_get_product($id), 1); $o->calculate_totals(); $o->set_status($status); $o->save(); $orders[] = $o; }
     delete_option('archcore_vitrine');
+    // Coleções com todos os recursos: aprovar uma sugestão não pode alterar nada do que já existe.
+    $class = 'ArchGTi\\MundoM\\Core\\Layout\\Collections'; $day = static fn(int $d) => wp_date('Y-m-d\\TH:i', time() + $d * DAY_IN_SECONDS);
+    $seed = $class::replace(['schema' => $class::SCHEMA, 'features' => $class::FEATURES, 'collections' => [
+        ['slug' => 'qa-fixa', 'title' => 'QA fixa', 'products' => [$same], 'fill' => 'recent'],
+        ['slug' => 'qa-periodo', 'title' => 'QA período', 'products' => [$same], 'from' => $day(-1), 'until' => $day(5), 'repeat' => 'yearly', 'draft' => true],
+        ['slug' => 'qa-look', 'title' => 'QA look', 'products' => [$same, $shirt], 'swaps' => [$trousers]]]]);
+    $before = $class::all();
+    $t('coleções de partida gravadas', !is_wp_error($seed) && count($before) === 3);
+    archpanel2_look_draft($shirt, $trousers);
+    $t('aprovar sugestão preserva as coleções existentes', array_slice($class::all(), 0, 3) === $before && count($class::all()) === 4);
+    delete_option('archcore_vitrine');
     $sug = archpanel2_look_suggestions([], archpanel2_look_orders(180));
     $key = min($shirt, $trousers) . '-' . max($shirt, $trousers);
     $t('par comprado junto é sugerido, só pedidos pagos contam', ($sug[$key][2] ?? 0) === 2);

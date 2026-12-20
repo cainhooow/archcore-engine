@@ -48,7 +48,9 @@ function ap2_cq_scan(bool $full = false): int {
 function ap2_cq_where(string $where, \WP_Query $q): string { global $wpdb; $a = (int) $q->get('ap2_cq_after'); return $a > 0 ? $where . $wpdb->prepare(" AND {$wpdb->posts}.ID > %d", $a) : $where; }
 function ap2_cq_counts(array $st): array { $b = 0; $a = 0; foreach ($st['items'] as $it) { if ($it['s'] !== 'publish') continue; foreach ($it['i'] as $r) { if ((AP2_CQ_RULES[$r][1] ?? '') === 'block') $b++; else $a++; } } return [$b, $a]; }
 add_action('ap2_cq_cron', 'ap2_cq_scan');
-add_action('init', static function () { if (!wp_next_scheduled('ap2_cq_cron')) wp_schedule_event(time() + 600, 'hourly', 'ap2_cq_cron'); });
+/* O registro é carregado sob demanda, em geral depois do init: agenda na hora nesse caso. */
+$ap2_cq_schedule = static function (): void { if (!wp_next_scheduled('ap2_cq_cron')) wp_schedule_event(time() + 600, 'hourly', 'ap2_cq_cron'); };
+did_action('init') ? $ap2_cq_schedule() : add_action('init', $ap2_cq_schedule);
 
 function ap2_cq_blocks(array $p): array {
     $st = get_option(AP2_CQ_OPT, null); if (!is_array($st) || empty($st['at'])) { ap2_cq_scan(true); $st = get_option(AP2_CQ_OPT, ['items' => []]); }
