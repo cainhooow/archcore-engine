@@ -34,7 +34,11 @@ def engine_profile(contract, tree, log):
     rc, out = run(['python3', str(AM / 'tools/release_contract.py'), 'verify', str(contract)]); log.append('--- release_contract verify\n' + out[-1500:])
     if rc != 0 or '"verify": "PASS"' not in out: errs.append('contrato de release reprovado')
     e = dev_equals_contract(tree); log.append('--- dev == pacote: ' + ('ok' if not e else '; '.join(e))); errs += e
-    rc, out = run(['docker', 'run', '--rm', '-v', f'{tree}/engine:/am/engine:ro', '-v', f'{AM}/connector/tests:/am/connector/tests:ro', 'php:8.3-cli', 'php', '/am/connector/tests/google-claims.php']); log.append('--- google-claims\n' + out[-1500:])
+    # código do pacote + testes do desenvolvimento, em cópia descartável (o pacote não leva testes)
+    with tempfile.TemporaryDirectory(prefix='am-claims-') as t:
+        t = pathlib.Path(t); t.chmod(0o755); subprocess.run(['cp', '-r', str(tree / 'engine'), str(t / 'engine')], check=True)
+        subprocess.run(['cp', '-r', str(AM / 'engine/tests'), str(t / 'engine/tests')], check=True); (t / 'connector').mkdir(); subprocess.run(['cp', '-r', str(AM / 'connector/tests'), str(t / 'connector/tests')], check=True)
+        rc, out = run(['docker', 'run', '--rm', '-v', f'{t}:/am:ro', 'php:8.3-cli', 'php', '/am/connector/tests/google-claims.php']); log.append('--- google-claims\n' + out[-1500:])
     if rc != 0: errs.append('validação do ID token do Google falhou')
     rc, out = run(['composer', 'audit', '--locked', '--no-interaction'], cwd=str(tree / 'engine')); log.append('--- composer audit\n' + out[-800:])
     if rc != 0: errs.append('composer audit: advisories ou falha')
