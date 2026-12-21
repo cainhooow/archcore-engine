@@ -5,7 +5,7 @@
         get: (k) => { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
         set: (k, v) => { try { window.localStorage.setItem(k, v); } catch (e) { /* armazenamento bloqueado */ } },
     };
-    const post = (url, data) => fetch(url, { method: 'POST', credentials: 'same-origin', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+    const post = (url, data, extraHeaders) => fetch(url, { method: 'POST', credentials: 'same-origin', keepalive: true, headers: Object.assign({ 'Content-Type': 'application/json' }, extraHeaders || {}), body: JSON.stringify(data) });
 
     /*
      * Diálogo da Modal API em volta de nós já existentes: eles são movidos (não copiados),
@@ -228,7 +228,14 @@
                 Object.assign(data, { product: Number(form.dataset.agceProduct), variation: Number(form.elements.variation.value) });
             }
             try {
-                const response = await post(config.leads, data);
+                // Desafio do Core (quando ligado): a resposta é de uso único, então cada envio leva a sua e pede outra depois.
+                const challenge = form.querySelector('[name="cf-turnstile-response"]');
+                if (form.querySelector('.ag-turnstile') && !(challenge && challenge.value)) {
+                    status.textContent = 'Aguarde a verificação de segurança e envie de novo.';
+                    button.disabled = false;
+                    return;
+                }
+                const response = await post(config.leads, data, challenge && challenge.value ? { 'X-Turnstile-Token': challenge.value } : {});
                 const result = await response.json();
                 status.textContent = result.message || 'Não foi possível enviar.';
                 if (response.ok) {
@@ -239,6 +246,7 @@
                 status.textContent = 'Não foi possível enviar. Tente novamente.';
             }
             button.disabled = false;
+            if (window.agTurnstileReset) window.agTurnstileReset();
         });
     });
 })();

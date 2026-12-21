@@ -26,6 +26,7 @@ add_shortcode('agme_inscricao', static function ($atts = []) {
         . '<label class="agme-signup-field" for="' . $id . '">Seu e-mail<input id="' . $id . '" type="email" name="email" required maxlength="190" autocomplete="email"></label>'
         . '<label class="agme-signup-check"><input type="checkbox" name="consent" value="1" required><span>Quero receber ofertas e novidades por e-mail. <a href="' . esc_url(get_privacy_policy_url()) . '">Política de privacidade</a>.</span></label>'
         . '<input class="agme-signup-trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'
+        . agme_challenge_widget()
         . '<button type="submit">Inscrever</button><p class="agme-signup-status" role="status"></p></form>';
     // Sem JavaScript ou sem a Modal API o formulário continua visível no próprio lugar.
     return $modal ? '<div class="agme-signup-modal" data-title="' . esc_attr($atts['titulo']) . '"><button type="button" class="agme-signup-open" hidden>' . esc_html($atts['botao']) . '</button><div class="agme-signup-holder">' . $form . '</div></div>' : $form;
@@ -46,8 +47,23 @@ function agme_signup($email, $consent, $trap, $ip)
     return true;
 }
 
+/** Desafio anti-robô do Core, quando ligado para formulários; sem o Core ou desligado, não imprime nada. */
+function agme_challenge_widget(): string
+{
+    ob_start();
+    do_action('mundom_turnstile_widget', 'newsletter');
+
+    return (string) ob_get_clean();
+}
+
 add_action('rest_api_init', static function () {
     register_rest_route('agme/v1', '/subscribe', ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => static function (WP_REST_Request $r) {
+        $challenge = apply_filters('mundom_turnstile_check', true, 'newsletter');
+        if (is_wp_error($challenge)) {
+            $refusal = $challenge->get_error_message();
+            if (false !== strpos((string) $r->get_header('accept'), 'application/json')) return new WP_REST_Response(['ok' => false, 'message' => $refusal], 403, ['Cache-Control' => 'no-store']);
+            agme_public_page('Não foi possível inscrever', 403, '<p>' . esc_html($refusal) . '</p>');
+        }
         $ok = agme_signup($r->get_param('email'), $r->get_param('consent'), $r->get_param('website'), (string) ($_SERVER['REMOTE_ADDR'] ?? ''));
         $message = $ok ? 'Se o endereço puder ser inscrito, você receberá um pedido de confirmação.' : 'Confira o endereço e a autorização, ou tente mais tarde.';
         if (false !== strpos((string) $r->get_header('accept'), 'application/json')) return new WP_REST_Response(['ok' => $ok, 'message' => $message], $ok ? 200 : 400, ['Cache-Control' => 'no-store']);

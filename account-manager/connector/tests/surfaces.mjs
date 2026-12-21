@@ -4,7 +4,7 @@ const { chromium } = createRequire(new URL('../../../archgti-panel2/web/package.
 const { LAB_URL: base, ON, PRODUCT, SHOTS } = process.env, on = ON === '1';
 let n = 0, fail = 0; const ck = (name, ok, extra = '') => { n++; if (!ok) fail++; console.log((ok ? 'ok   ' : 'FAIL ') + name + (ok || !extra ? '' : ' ' + extra)); };
 const browser = await chromium.launch();
-const gbtn = (p) => p.locator('a.mm-gbtn[href*="mm-google=start"]');
+const gbtn = (p) => p.locator('.mm-gbtn');
 for (const [size, viewport] of [['desktop', { width: 1366, height: 900 }], ['mobile', { width: 375, height: 800 }]]) {
   const ctx = await browser.newContext({ viewport }); const page = await ctx.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   const tag = `${size} ${on ? 'ligado' : 'desligado'}`;

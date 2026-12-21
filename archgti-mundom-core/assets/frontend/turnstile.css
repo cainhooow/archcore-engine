@@ -1,3 +1,7 @@
 /* MUNDO-237: envio indisponível até a verificação concluir. */
 [data-ag-locked][data-ag-locked]{opacity:.5;cursor:not-allowed}
-.ag-turnstile-msg{margin:.25rem 0 .75rem;font-size:.875rem}
+.ag-turnstile-msg{margin:.25rem 0 .75rem;font-size:.875rem;min-height:1.25rem}
+.ag-turnstile-msg.is-ready{visibility:hidden}
+.mm-gwrap{display:grid;gap:6px}
+.mm-gwrap .ag-turnstile-msg{min-height:1.25rem;margin:0}
+.mm-gbtn[aria-busy=true]{cursor:progress}

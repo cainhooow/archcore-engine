@@ -86,6 +86,7 @@ function agce_lead_form($product)
             <label class="agce-consent"><input type="checkbox" name="consent" required> Quero receber por e-mail somente os avisos marcados sobre este produto. <a href="<?php echo esc_url((string) get_privacy_policy_url()); ?>">Política de privacidade</a>.</label>
             <input type="hidden" name="variation" value="0">
             <input type="text" name="website" class="agce-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <?php do_action('mundom_turnstile_widget', 'lead'); ?>
             <p class="agce-status" role="status"></p>
         </form>
         </div></div>
@@ -129,7 +130,7 @@ function agce_preferences_form()
         . '<label for="agce-pref-email">Seu e-mail</label><div class="agce-row"><input id="agce-pref-email" type="email" name="email" required maxlength="190" autocomplete="email"><button type="submit">Salvar preferências</button></div>'
         . '<label class="agce-consent"><input type="checkbox" name="consent" required> ' . agce_privacy_label('prefs') . '</label>'
         . '<p class="agce-terms">Já cadastrou? Envie o mesmo e-mail para receber o link de edição.</p>'
-        . '<input type="text" name="website" class="agce-hp" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="agce-status" role="status"></p></form></div></div></div>';
+        . '<input type="text" name="website" class="agce-hp" tabindex="-1" autocomplete="off" aria-hidden="true">' . agce_challenge_widget() . '<p class="agce-status" role="status"></p></form></div></div></div>';
 }
 add_shortcode('agce_preferencias', static function () {
     do_action('litespeed_tag_add', 'agce');
@@ -181,6 +182,8 @@ function agce_save_lead(WP_REST_Request $request)
     // Resposta idêntica para e-mail novo ou já cadastrado.
     $ok = new WP_REST_Response(['message' => 'Se o e-mail estiver correto, você receberá uma mensagem para confirmar.']);
     if ('' !== (string) $request->get_param('website')) return $ok;
+    $challenge = apply_filters('mundom_turnstile_check', true, 'lead');
+    if (is_wp_error($challenge)) return $fail($challenge->get_error_message(), 403);
     $email = $request->get_param('email');
     $email = is_string($email) && strlen($email) <= 190 ? strtolower(sanitize_email($email)) : '';
     if (!is_email($email)) return $fail('Informe um e-mail válido.');
@@ -240,6 +243,15 @@ function agce_save_lead(WP_REST_Request $request)
         "Recebemos um pedido sobre {$subject}\n\nPara confirmar:\n" . agce_lead_link('confirm', $token) .
         "\n\nSe não foi você, ignore esta mensagem ou cancele:\n" . agce_lead_link('cancel', $token) . "\n");
     return $ok;
+}
+
+/** Desafio anti-robô do Core, quando ligado para formulários; sem o Core ou desligado, não imprime nada. */
+function agce_challenge_widget(): string
+{
+    ob_start();
+    do_action('mundom_turnstile_widget', 'lead');
+
+    return (string) ob_get_clean();
 }
 
 add_action('rest_api_init', static function () {

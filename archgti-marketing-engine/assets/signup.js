@@ -14,6 +14,7 @@
             status.textContent = 'Não foi possível enviar agora. Tente novamente.';
         }
         button.disabled = false;
+        if (window.agTurnstileReset) window.agTurnstileReset();
     });
     document.querySelectorAll('form.agme-signup').forEach(bind);
     // A Modal API pode ser carregada depois deste script: só é procurada com a página pronta.

@@ -3,22 +3,27 @@
 defined('ABSPATH') || exit;
 use ArchGTi\MundoM\Core\Security\Turnstile;
 
-if (class_exists(Turnstile::class)) archpanel2_settings(['id' => 'config-turnstile', 'label' => 'Proteção contra robôs', 'module' => 'Sistema', 'icon' => 'shield', 'order' => 70, 'cap' => 'manage_options',
-    'help' => 'Verificação do Cloudflare no login, no cadastro e no pagamento. As chaves sozinhas não protegem nada: ligue cada item abaixo. Comece por um item de cada vez e faça um teste depois de ligar. Para desligar tudo numa emergência, acrescente MUNDOM_TURNSTILE_OFF ao wp-config.php.',
+if (class_exists(Turnstile::class)) archpanel2_settings(['id' => 'config-turnstile', 'label' => 'Proteção contra mensagens automáticas', 'module' => 'Sistema', 'icon' => 'shield', 'order' => 70, 'cap' => 'manage_options',
+    'help' => 'Pede uma confirmação rápida de que quem está usando a loja é uma pessoa. Ligue uma área de cada vez e faça um teste depois de ligar. Se algo der errado, peça ao suporte para desligar tudo de uma vez.',
     'fields' => static fn() => [
-        ['key' => 'status', 'label' => 'Chaves do Cloudflare', 'type' => 'readonly'],
-        ['key' => 'login', 'label' => 'Proteger login e recuperação de senha', 'type' => 'boolean'],
-        ['key' => 'register', 'label' => 'Proteger cadastro', 'type' => 'boolean'],
-        ['key' => 'checkout', 'label' => 'Proteger o pagamento (checkout)', 'type' => 'boolean'],
+        ['key' => 'status', 'label' => 'Situação', 'type' => 'readonly'],
+        ['key' => 'login', 'label' => 'Entrada na conta e recuperação de senha', 'type' => 'boolean'],
+        ['key' => 'register', 'label' => 'Criação de conta', 'type' => 'boolean'],
+        ['key' => 'checkout', 'label' => 'Finalização de compra', 'type' => 'boolean'],
+        ['key' => 'forms', 'label' => 'Inscrição em ofertas e avisos de produto', 'type' => 'boolean'],
     ],
     'load' => static function (): array {
         $o = (array) get_option(Turnstile::OPTION, []);
-        return ['status' => defined('MUNDOM_TURNSTILE_OFF') && MUNDOM_TURNSTILE_OFF ? 'Desligado por emergência (wp-config.php)' : (!Turnstile::configured() ? 'Não configuradas: nada é verificado' : (array_filter(array_intersect_key($o, ['login' => 1, 'register' => 1, 'checkout' => 1])) ? 'Configuradas' : 'Configuradas, mas nenhum item está ligado: nada é verificado ainda')),
-            'login' => !empty($o['login']), 'register' => !empty($o['register']), 'checkout' => !empty($o['checkout'])];
+        $areas = ['login', 'register', 'checkout', 'forms'];
+        $on = array_filter(array_intersect_key($o, array_flip($areas)));
+        $status = defined('MUNDOM_TURNSTILE_OFF') && MUNDOM_TURNSTILE_OFF
+            ? 'Desligada pelo suporte.'
+            : (!Turnstile::configured() ? 'Ainda não está pronta: fale com o suporte para concluir a configuração.' : ($on ? 'Ligada nas áreas marcadas abaixo.' : 'Pronta, mas nenhuma área está ligada.'));
+        return ['status' => $status] + array_combine($areas, array_map(static fn(string $k) => !empty($o[$k]), $areas));
     },
     'save' => static function (array $d) {
-        $v = ['login' => !empty($d['login']), 'register' => !empty($d['register']), 'checkout' => !empty($d['checkout'])];
-        if (array_filter($v) && !Turnstile::configured()) return archpanel2_error('Coloque as duas chaves no wp-config.php antes de ligar a proteção.', 422, ['login' => 'Chaves ausentes.']);
+        $v = ['login' => !empty($d['login']), 'register' => !empty($d['register']), 'checkout' => !empty($d['checkout']), 'forms' => !empty($d['forms'])];
+        if (array_filter($v) && !Turnstile::configured()) return archpanel2_error('A proteção ainda não está pronta. Fale com o suporte antes de ligar.', 422, ['login' => 'Ainda não está pronta.']);
         update_option(Turnstile::OPTION, $v, true);
         return true;
     },

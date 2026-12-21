@@ -25,12 +25,12 @@ final class Turnstile {
 
     /** Confere o token do envio atual. true | WP_Error. Falha fechada: sem resposta válida do Cloudflare, o envio não passa. */
     public static function check(string $action, ?string $token = null): true|\WP_Error {
-        $token ??= isset($_POST[self::FIELD]) && is_string($_POST[self::FIELD]) ? wp_unslash($_POST[self::FIELD]) : '';
+        $token ??= isset($_POST[self::FIELD]) && is_string($_POST[self::FIELD]) ? wp_unslash($_POST[self::FIELD]) : (string) ($_SERVER['HTTP_X_TURNSTILE_TOKEN'] ?? '');
         $token = trim($token);
         if ($token === '' || strlen($token) > 2048) return self::fail('missing', 'Confirme que você não é um robô e envie novamente.');
         $id = 'ag_ts_' . substr(hash('sha256', $action . '|' . $token), 0, 40);
         if (isset(self::$passed[$id])) return true;
-        if (get_transient($id)) return self::fail('replay', 'A verificação de segurança já foi usada. Aguarde a nova e envie novamente.');
+        if (self::alreadyUsed($id)) return self::fail('replay', 'A verificação de segurança já foi usada. Aguarde a nova e envie novamente.');
         $res = wp_remote_post(self::VERIFY, ['timeout' => 8, 'redirection' => 0, 'body' => array_filter(['secret' => self::secret(), 'response' => $token, 'remoteip' => (string) apply_filters('mundom_client_ip', (string) ($_SERVER['REMOTE_ADDR'] ?? ''))])]);
         $body = is_wp_error($res) || (int) wp_remote_retrieve_response_code($res) !== 200 ? null : json_decode((string) wp_remote_retrieve_body($res), true);
         if (!is_array($body)) return self::fail('unavailable', 'Não foi possível concluir a verificação de segurança agora. Tente novamente em instantes.');
@@ -40,8 +40,56 @@ final class Turnstile {
         if ((string) ($body['action'] ?? '') !== $action) return self::fail('action', 'A verificação de segurança não corresponde a este formulário. Atualize a página.');
         $age = time() - (int) strtotime((string) ($body['challenge_ts'] ?? ''));
         if ($age > self::TTL || $age < -60) return self::fail('expired', 'A verificação de segurança expirou. Refaça e envie novamente.');
-        set_transient($id, 1, self::TTL + 60); self::$passed[$id] = true;
+        if (!self::claim($id)) return self::fail('replay', 'A verificação de segurança já foi usada. Aguarde a nova e envie novamente.');
+        self::$passed[$id] = true;
         return true;
+    }
+
+    private static function claimName(string $id): string {
+        return '_mm_tsu_' . substr($id, 6);
+    }
+
+    private static function alreadyUsed(string $id): bool {
+        global $wpdb;
+        $name = self::claimName($id);
+        $row = $wpdb->get_var($wpdb->prepare("SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $name));
+        return is_string($row) && (int) $row >= time();
+    }
+
+    /** Uso único atômico: o nome da opção é único, então só uma requisição concorrente recebe 1 linha afetada. */
+    private static function claim(string $id): bool {
+        global $wpdb;
+        $now = time();
+        $wpdb->query($wpdb->prepare(
+            "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s AND CAST(option_value AS UNSIGNED) < %d LIMIT 50",
+            $wpdb->esc_like('_mm_tsu_') . '%',
+            $now
+        ));
+        $inserted = $wpdb->query($wpdb->prepare(
+            "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')",
+            self::claimName($id),
+            (string) ($now + self::TTL + 60)
+        ));
+        return $inserted === 1;
+    }
+
+    /** Ações protegidas e a área de configuração de cada uma. O início do Google e o envio da nova senha seguem o interruptor de "login". */
+    private const ACTION_AREA = [
+        'login' => 'login',
+        'google' => 'login',
+        'register' => 'register',
+        'recover' => 'login',
+        'reset' => 'login',
+        'checkout' => 'checkout',
+        'pay' => 'checkout',
+        'newsletter' => 'forms',
+        'lead' => 'forms',
+    ];
+
+    /** A ação exige desafio agora? Usado por quem desenha o botão (ex.: início do Google) e por quem confere. */
+    public static function required(string $action): bool {
+        $area = self::ACTION_AREA[$action] ?? '';
+        return $area !== '' && self::enabled($area);
     }
     private static function fail(string $why, string $message, array $codes = []): \WP_Error {
         do_action('mundom_turnstile_failed', $why, array_map('sanitize_key', $codes)); // nunca leva token nem segredo
@@ -49,7 +97,9 @@ final class Turnstile {
     }
 
     public static function widget(string $action): void {
-        printf('<div class="ag-turnstile" data-action="%s" data-sitekey="%s"></div>', esc_attr($action), esc_attr(self::siteKey()));
+        // Início do Google: o botão que ele libera é o irmão anterior (não há formulário próprio).
+        $target = $action === 'google' ? ' data-ag-target=".mm-gbtn"' : '';
+        printf('<div class="ag-turnstile" data-action="%s" data-sitekey="%s"%s></div>', esc_attr($action), esc_attr(self::siteKey()), $target);
         self::script();
     }
     /** Render explícito e bloqueio do botão em arquivos versionados; o api.js da Cloudflare é pedido pelo próprio script. */
@@ -71,6 +121,14 @@ final class Turnstile {
         add_action('woocommerce_login_form', $draw('login', 'login'));
         add_action('woocommerce_register_form', $draw('register', 'register'));
         add_action('woocommerce_lostpassword_form', $draw('login', 'recover'));
+        add_action('woocommerce_resetpassword_form', $draw('login', 'reset'));
+        add_action('validate_password_reset', static function ($errors) { // envio da nova senha (formulário da loja); wp-login.php e a equipe seguem como antes
+            if (self::enabled('login') && isset($_POST['wc_reset_password']) && $errors instanceof \WP_Error) self::showError($errors, 'reset');
+        }, 5);
+        // Outros módulos (Account Manager: início do Google) perguntam e conferem pelo mesmo serviço.
+        add_action('mundom_turnstile_widget', static function (string $action) { if (self::required($action)) self::widget($action); });
+        add_filter('mundom_turnstile_required', static fn($on, string $action) => $on || self::required($action), 10, 2);
+        add_filter('mundom_turnstile_check', static fn($ok, string $action) => self::required($action) ? self::check($action) : $ok, 10, 2);
         add_filter('woocommerce_process_login_errors', static fn($e) => self::enabled('login') ? self::showError($e, 'login') : $e, 5);
         add_filter('woocommerce_process_registration_errors', static fn($e) => self::enabled('register') ? self::showError($e, 'register') : $e, 5);
         add_action('lostpassword_post', static function ($errors) { // só o formulário da loja; wp-login e a equipe seguem como antes

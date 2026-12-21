@@ -8,6 +8,7 @@
     function ready(el) { var i = el.querySelector('[name="cf-turnstile-response"]'); return !!(i && i.value); }
     function buttons(el) {
         var action = el.dataset.action, form = el.closest('form');
+        if (el.dataset.agTarget && el.parentElement) return el.parentElement.querySelectorAll(el.dataset.agTarget);
         if (action === 'checkout' || action === 'pay') return document.querySelectorAll('[name="woocommerce_checkout_place_order"],#place_order');
         return form ? form.querySelectorAll('button[type="submit"],input[type="submit"],button:not([type])') : [];
     }
@@ -22,8 +23,8 @@
             var text = ok ? '' : (failed || el.dataset.agError
                 ? 'Não foi possível carregar a verificação de segurança. Atualize a página ou desative o bloqueador de anúncios.'
                 : 'Aguardando a verificação de segurança para liberar o envio.');
-            if (n.textContent !== text) n.textContent = text;
-            n.hidden = ok;
+            if (!ok && n.textContent !== text) n.textContent = text; // pronto: o texto fica (invisível) para a altura não mudar
+            n.classList.toggle('is-ready', ok); // visibility, não hidden: o espaço do aviso fica reservado e nada pula quando o desafio conclui
             buttons(el).forEach(function (b) {
                 if (ok) { b.removeAttribute('data-ag-locked'); b.removeAttribute('aria-disabled'); }
                 else { b.setAttribute('data-ag-locked', ''); b.setAttribute('aria-disabled', 'true'); }
@@ -59,11 +60,58 @@
         var b = e.target.closest && e.target.closest('[data-ag-locked]');
         if (b) { e.preventDefault(); e.stopImmediatePropagation(); }
     }, true);
+    // Início do Google: POST de mesma origem com a resposta do desafio, só com o botão liberado. A resposta é de uso único: o botão fica travado até a página sair.
+    document.addEventListener('click', function (e) {
+        var b = e.target.closest && e.target.closest('[data-ag-post]');
+        if (!b || b.hasAttribute('data-ag-locked')) return;
+        var box = b.parentElement && b.parentElement.querySelector('.ag-turnstile');
+        var field = box && box.querySelector('[name="cf-turnstile-response"]');
+        if (!field || !field.value) return;
+        e.preventDefault();
+        var form = document.createElement('form');
+        form.method = 'post';
+        form.action = b.dataset.agPost;
+        var fields = {};
+        try { fields = JSON.parse(b.dataset.agFields || '{}'); } catch (err) { fields = {}; }
+        fields['cf-turnstile-response'] = field.value;
+        Object.keys(fields).forEach(function (name) {
+            var input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = name;
+            input.value = fields[name];
+            form.appendChild(input);
+        });
+        b.setAttribute('data-ag-locked', '');
+        b.setAttribute('aria-disabled', 'true');
+        b.setAttribute('aria-busy', 'true');
+        document.body.appendChild(form);
+        form.submit();
+    });
+    // Voltar do provedor pelo histórico: a resposta usada não vale mais; pede outra.
+    window.addEventListener('pageshow', function (e) {
+        if (!e.persisted) return;
+        document.querySelectorAll('[data-ag-post]').forEach(function (b) { b.removeAttribute('aria-busy'); });
+        reset();
+    });
     document.addEventListener('submit', function (e) {
         var el = e.target.querySelector && e.target.querySelector('.ag-turnstile');
         if (el && !ready(el)) { e.preventDefault(); e.stopImmediatePropagation(); sync(); }
     }, true);
     window.agTurnstileReady = run;
+    window.agTurnstileReset = reset;
+    // Formulário que chega depois (janela modal, troca por AJAX, etapa do cadastro): desenha o desafio dele sem refazer os que já valem.
+    if (window.MutationObserver) {
+        var pending = 0;
+        new MutationObserver(function (list) {
+            var added = list.some(function (m) {
+                return [].some.call(m.addedNodes, function (node) {
+                    return node.nodeType === 1 && (node.matches('.ag-turnstile') || node.querySelector('.ag-turnstile'));
+                });
+            });
+            if (!added || pending) return;
+            pending = setTimeout(function () { pending = 0; run(); }, 50);
+        }).observe(document.documentElement, { childList: true, subtree: true });
+    }
     if (window.jQuery) jQuery(document.body).on('updated_checkout', run).on('checkout_error', reset);
     sync();
     var s = document.createElement('script');

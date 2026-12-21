@@ -142,12 +142,75 @@ final class External {
         if ($purpose !== 'login') { if ($row === '' || ($forced === '' && (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !wp_verify_nonce((string)($_POST['_mm_nonce'] ?? ''), 'mm_sec_' . $row)))) { status_header(403); exit; } }
         elseif (is_user_logged_in()) self::back('already');
         if (!in_array($purpose, ['login', 'link', 'reauth'], true)) { status_header(400); exit; }
+        if ($purpose === 'login') self::guardLoginStart();
         $p = self::provider(); if (!$p) { status_header(404); exit; }
         $state = bin2hex(random_bytes(32)); $nonce = bin2hex(random_bytes(24)); $to = self::safeTarget(isset($_REQUEST['redirect_to']) ? (string)wp_unslash($_REQUEST['redirect_to']) : '');
         if (!self::putState($state, ['n' => $nonce, 'p' => $purpose, 'row' => $row, 'to' => $to, 'exp' => time() + self::STATE_TTL])) { status_header(503); exit; }
         setcookie(self::cookie($state), $state, ['expires' => time() + self::STATE_TTL, 'path' => COOKIEPATH ?: '/', 'domain' => COOKIE_DOMAIN ?: '', 'secure' => is_ssl(), 'httponly' => true, 'samesite' => 'Lax']); /* Lax: Strict não voltaria do Google. Um cookie por estado: abas paralelas não se atrapalham. */
         wp_redirect($p->authorizationUrl($state, $nonce, self::redirectUri())); exit; /* host fixo do Google, montado no provedor */
     }
+    /** O desafio anti-robô é exigido para iniciar o OAuth do cliente? (serviço único do Core; sem o Core nada é exigido) */
+    public static function startNeedsChallenge(): bool {
+        return (bool) apply_filters('mundom_turnstile_required', false, 'google');
+    }
+
+    /** Início do login com o Google: ação explícita do cliente (POST, mesma origem) e desafio verificado no servidor.
+     *  O desafio é consumido AQUI e só aqui; o retorno do Google não pede outro, porque o estado de uso único já nasceu depois dele. */
+    private static function guardLoginStart(): void {
+        if (!self::startNeedsChallenge()) {
+            return;
+        }
+
+        $isPost = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
+        if (!$isPost) {
+            self::back('challenge');
+        }
+
+        if (!self::sameOrigin()) {
+            status_header(403);
+            exit;
+        }
+
+        if (!self::startRateAllowed()) {
+            status_header(429);
+            header('Retry-After: 60');
+            exit;
+        }
+
+        $verdict = apply_filters('mundom_turnstile_check', new \WP_Error('mundom_turnstile_unavailable', 'indisponível'), 'google');
+        if ($verdict !== true) {
+            self::back('challenge');
+        }
+    }
+
+    /** Origem do navegador: quando enviada, tem de ser a própria loja. Pedido de outro site não inicia o fluxo. */
+    private static function sameOrigin(): bool {
+        $site = (string) wp_parse_url(home_url('/'), PHP_URL_HOST);
+        $fetchSite = strtolower((string) ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? ''));
+        if ($fetchSite !== '' && !in_array($fetchSite, ['same-origin', 'same-site'], true)) {
+            return false;
+        }
+
+        $origin = (string) ($_SERVER['HTTP_ORIGIN'] ?? '');
+        if ($origin === '') {
+            $origin = (string) ($_SERVER['HTTP_REFERER'] ?? '');
+        }
+
+        return $origin !== '' && strcasecmp((string) wp_parse_url($origin, PHP_URL_HOST), $site) === 0;
+    }
+
+    /** Limite simples por IP para o início do fluxo: 20 por 10 minutos. */
+    private static function startRateAllowed(): bool {
+        $key = 'mm_gs_' . substr(hash('sha256', (string) Connector::ip()), 0, 24);
+        $count = (int) get_transient($key);
+        if ($count >= 20) {
+            return false;
+        }
+
+        set_transient($key, $count + 1, 600);
+        return true;
+    }
+
     /** Cookie de um estado específico (nome derivado do próprio estado). */
     private static function cookie(string $state): string { return 'mm_g_' . substr(hash('sha256', $state), 0, 16); }
     private static function clear(string $state): void { setcookie(self::cookie($state), '', ['expires' => time() - 3600, 'path' => COOKIEPATH ?: '/', 'domain' => COOKIE_DOMAIN ?: '', 'secure' => is_ssl(), 'httponly' => true, 'samesite' => 'Lax']); }
@@ -224,10 +287,72 @@ final class External {
         if (!self::enabled() || is_user_logged_in()) return '';
         $label = $mode === 'register' ? 'Cadastrar-se com o Google' : 'Fazer login com o Google'; /* localização permitida pelas diretrizes do Google; texto oficial em inglês: Sign in/Sign up with Google */
         $to = isset($_REQUEST['redirect_to']) ? esc_url((string)wp_unslash($_REQUEST['redirect_to'])) : '';
-        $u = add_query_arg(array_filter(['mm-google' => 'start', 'purpose' => 'login', 'redirect_to' => $to]), home_url('/'));
-        $a = '<a class="mm-gbtn" rel="nofollow" href="' . esc_url($u) . '">' . self::g() . '<span>' . esc_html($label) . '</span></a>';
+        if (self::startNeedsChallenge()) {
+            $a = self::challengedButton($label, $to);
+        } else {
+            $u = add_query_arg(array_filter(['mm-google' => 'start', 'purpose' => 'login', 'redirect_to' => $to]), home_url('/'));
+            $a = '<a class="mm-gbtn" rel="nofollow" href="' . esc_url($u) . '">' . self::g() . '<span>' . esc_html($label) . '</span></a>';
+        }
+        $a .= self::intentScript();
         if ($bare) return $a; /* dentro da moldura nativa do Core: o divisor "ou com e-mail" é dela */
         return self::css() . '<div class="mm-alt"><div class="mm-or" aria-hidden="true">ou</div>' . $a . '</div>';
+    }
+    private static bool $intentPrinted = false;
+
+    /** MUNDO-238: só com gesto real sobre o botão do Google (mouse, toque ou teclado), prepara a conexão com o Google (DNS + TCP + TLS medidos em ~120 ms).
+     *  Nada é pedido ao servidor da loja, nada é lido dos campos, nenhum OAuth nem desafio é iniciado. Respeita economia de dados e rede lenta. Desligar: MM_AUTH_INTENT_OFF ou o filtro mm_identity_auth_intent. */
+    private static function intentScript(): string {
+        if (self::$intentPrinted || (defined('MM_AUTH_INTENT_OFF') && MM_AUTH_INTENT_OFF) || !apply_filters('mm_identity_auth_intent', true)) {
+            return '';
+        }
+
+        self::$intentPrinted = true;
+
+        return '<script>(function () {
+    var done = false;
+    function constrained() {
+        var c = navigator.connection;
+        return !!(c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || "")));
+    }
+    function prepare(event) {
+        var target = event.target && event.target.closest ? event.target.closest(".mm-gbtn") : null;
+        if (!target || done || constrained() || document.visibilityState !== "visible") return;
+        done = true;
+        var link = document.createElement("link");
+        link.rel = "preconnect";
+        link.href = "https://accounts.google.com";
+        link.crossOrigin = "";
+        document.head.appendChild(link);
+    }
+    document.addEventListener("pointerover", function (e) { if (e.pointerType === "mouse") prepare(e); }, { passive: true });
+    document.addEventListener("touchstart", prepare, { passive: true });
+    document.addEventListener("keyup", function (e) { if (e.key === "Tab") prepare({ target: document.activeElement }); }, { passive: true });
+})();</script>';
+    }
+
+    /** Botão com desafio: o botão fica DENTRO do formulário de login do WooCommerce, então não pode ser outro <form> (HTML inválido).
+     *  O script do Core monta o POST (com a resposta do desafio) só com o botão liberado; a trava real é do servidor. */
+    private static function challengedButton(string $label, string $to): string {
+        ob_start();
+        do_action('mundom_turnstile_widget', 'google');
+        $widget = (string) ob_get_clean();
+
+        $attributes = [
+            'type' => 'button',
+            'class' => 'mm-gbtn',
+            'aria-disabled' => 'true',
+            'data-ag-locked' => '',
+            'data-ag-post' => esc_url(add_query_arg('mm-google', 'start', home_url('/'))),
+            'data-ag-fields' => wp_json_encode(array_filter(['purpose' => 'login', 'redirect_to' => $to])),
+        ];
+
+        $html = '<div class="mm-gwrap"><button';
+        foreach ($attributes as $name => $value) {
+            $html .= ' ' . $name . '="' . esc_attr((string) $value) . '"';
+        }
+        $html .= '>' . self::g() . '<span>' . esc_html($label) . '</span></button>' . $widget . '</div>';
+
+        return $html;
     }
     /** Moldura de acesso do Core (filtro archgti_mundom/auth/google): o botão ocupa o lugar do marcador "em breve" e o fallback abaixo do formulário não repete. */
     public static function coreSlot($html, $mode = 'login') { $b = self::button($mode === 'register' ? 'register' : 'login', 'login', true); if ($b === '') return $html; self::$slotUsed = true; self::css(); return $b; }
@@ -236,7 +361,7 @@ final class External {
     public static function css(): string { if (function_exists('wp_enqueue_style') && wp_style_is('archgti-mundom-auth', 'registered')) wp_enqueue_style('archgti-mundom-auth'); return ''; }
     public static function loginButtons(): void { if (!self::$slotUsed) echo self::button('login'); echo self::passkeyButton(); }
     public static function notice(): void {
-        $m = ['exists' => 'Já existe uma conta com este e-mail. Entre com sua senha e vincule o Google na página Segurança da sua conta.', 'fail' => 'Não foi possível entrar com o Google. Tente de novo ou use seu e-mail e senha.', 'cancel' => 'Entrada com o Google cancelada. Você pode usar seu e-mail e senha.'];
+        $m = ['exists' => 'Já existe uma conta com este e-mail. Entre com sua senha e vincule o Google na página Segurança da sua conta.', 'fail' => 'Não foi possível entrar com o Google. Tente de novo ou use seu e-mail e senha.', 'cancel' => 'Entrada com o Google cancelada. Você pode usar seu e-mail e senha.', 'challenge' => 'Confirme a verificação de segurança e toque em Google de novo.'];
         $c = isset($_GET['mm-g']) ? sanitize_key((string)$_GET['mm-g']) : ''; if (isset($m[$c])) echo '<div class="woocommerce-error" role="alert">' . esc_html($m[$c]) . '</div>';
     }
     // ---- passkeys
