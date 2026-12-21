@@ -2,14 +2,14 @@
 /**
  * Plugin Name: ArchGTi Marketing Engine
  * Description: Contatos, consentimento, supressão, fila de envio e descadastro próprios, com migração do Mail Mint.
- * Version: 0.16.1
+ * Version: 0.16.2
  * Author: Cainhooow
  * Text Domain: archgti-marketing-engine
  */
 
 defined('ABSPATH') || exit;
 
-define('AGME_VERSION', '0.16.1');
+define('AGME_VERSION', '0.16.2');
 define('AGME_DB', '9');
 
 require __DIR__ . '/includes/brand.php';
