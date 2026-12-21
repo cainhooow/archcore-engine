@@ -40,9 +40,9 @@ await c.close();
 [c, p] = await open();
 await p.locator('.mm-gbtn').filter({ visible: true }).first().focus();
 ck('foco programático (sem Tab) não conta como gesto', (await hints(p)) === 0);
-await p.locator('#username').focus();
+await p.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });
 let reached = false;
-for (let i = 0; i < 14 && !reached; i++) {
+for (let i = 0; i < 40 && !reached; i++) {
     await p.keyboard.press('Tab');
     reached = await p.evaluate(() => !!document.activeElement?.closest('.mm-gbtn'));
 }
