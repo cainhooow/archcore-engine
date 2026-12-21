@@ -21,40 +21,40 @@ ck('GET direto, sem desafio, não inicia o OAuth', refused(r), `${r.status} ${wh
 r = await post({});
 ck('POST sem resposta do desafio é recusado', refused(r), `${r.status} ${where(r)}`);
 
-r = await post({ 'cf-turnstile-response': 'lixo' });
+r = await post({ 'cf-turnstile-google': 'lixo' });
 ck('POST com resposta inválida é recusado', refused(r), `${r.status} ${where(r)}`);
 
-r = await post({ 'cf-turnstile-response': `ok-login-${uniq()}` });
+r = await post({ 'cf-turnstile-google': `ok-login-${uniq()}` });
 ck('resposta gerada para OUTRA ação (login) é recusada', refused(r), `${r.status} ${where(r)}`);
 
-r = await post({ 'cf-turnstile-response': 'x'.repeat(3000) });
+r = await post({ 'cf-turnstile-google': 'x'.repeat(3000) });
 ck('resposta gigante é recusada', refused(r), `${r.status} ${where(r)}`);
 
-r = await post({ 'cf-turnstile-response': `ok-google-${uniq()}` }, { origin: 'https://evil.example' });
+r = await post({ 'cf-turnstile-google': `ok-google-${uniq()}` }, { origin: 'https://evil.example' });
 ck('origem de outro site é recusada (403)', r.status === 403, `${r.status}`);
 
-r = await post({ 'cf-turnstile-response': `ok-google-${uniq()}` }, { 'sec-fetch-site': 'cross-site' });
+r = await post({ 'cf-turnstile-google': `ok-google-${uniq()}` }, { 'sec-fetch-site': 'cross-site' });
 ck('Sec-Fetch-Site cross-site é recusado (403)', r.status === 403, `${r.status}`);
 
-r = await post({ 'cf-turnstile-response': `ok-google-${uniq()}` }, { 'sec-purpose': 'prefetch' });
+r = await post({ 'cf-turnstile-google': `ok-google-${uniq()}` }, { 'sec-purpose': 'prefetch' });
 ck('prefetch/prerender é negado (403), sem consumir a resposta', r.status === 403, `${r.status}`);
 
 const token = `ok-google-${uniq()}`;
-r = await post({ 'cf-turnstile-response': token });
+r = await post({ 'cf-turnstile-google': token });
 ck('POST com desafio válido inicia o OAuth (302 para o Google)', toGoogle(r), `${r.status} ${where(r).slice(0, 80)}`);
 const loc = where(r);
 ck('redirect_uri exato, escopo mínimo e state/nonce presentes', loc.includes('redirect_uri=' + encodeURIComponent(`${base}/?mm-google=callback`)) && /scope=openid(\+|%20)email/.test(loc) && /state=[a-f0-9]{64}/.test(loc) && /nonce=/.test(loc), loc.slice(0, 200));
 ck('estado único vai em cookie httpOnly', /mm_g_[a-f0-9]{16}=.*HttpOnly/i.test(r.headers.get('set-cookie') || ''));
 
-r = await post({ 'cf-turnstile-response': token });
+r = await post({ 'cf-turnstile-google': token });
 ck('a mesma resposta não vale duas vezes (replay)', refused(r), `${r.status} ${where(r)}`);
 
 const shared = `ok-google-${uniq()}`;
-const rs = await Promise.all([post({ 'cf-turnstile-response': shared }), post({ 'cf-turnstile-response': shared }), post({ 'cf-turnstile-response': shared }), post({ 'cf-turnstile-response': shared })]);
+const rs = await Promise.all([post({ 'cf-turnstile-google': shared }), post({ 'cf-turnstile-google': shared }), post({ 'cf-turnstile-google': shared }), post({ 'cf-turnstile-google': shared })]);
 const won = rs.filter(toGoogle).length;
 ck('4 envios simultâneos com a mesma resposta: exatamente 1 inicia', won === 1, `${won}`);
 
-r = await post({ 'cf-turnstile-response': `ok-google-${uniq()}`, redirect_to: 'https://evil.example/x' });
+r = await post({ 'cf-turnstile-google': `ok-google-${uniq()}`, redirect_to: 'https://evil.example/x' });
 ck('destino de retorno externo é descartado (OAuth segue)', toGoogle(r), `${r.status}`);
 
 const cb = await fetch(`${base}/?mm-google=callback&code=x&state=${'a'.repeat(64)}`, { redirect: 'manual' });

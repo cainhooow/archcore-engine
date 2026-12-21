@@ -199,11 +199,12 @@ final class External {
         return $origin !== '' && strcasecmp((string) wp_parse_url($origin, PHP_URL_HOST), $site) === 0;
     }
 
-    /** Limite simples por IP para o início do fluxo: 20 por 10 minutos. */
+    /** Limite por IP para o início do fluxo: só barra inundação (o desafio é o controle real); alto de propósito, porque lojas atrás de proxy podem dividir endereço. */
     private static function startRateAllowed(): bool {
-        $key = 'mm_gs_' . substr(hash('sha256', (string) Connector::ip()), 0, 24);
+        $ip = (string) apply_filters('mundom_client_ip', Connector::ip());
+        $key = 'mm_gs_' . substr(hash('sha256', $ip), 0, 24);
         $count = (int) get_transient($key);
-        if ($count >= 20) {
+        if ($count >= self::START_RATE_MAX) {
             return false;
         }
 
@@ -297,6 +298,8 @@ final class External {
         if ($bare) return $a; /* dentro da moldura nativa do Core: o divisor "ou com e-mail" é dela */
         return self::css() . '<div class="mm-alt"><div class="mm-or" aria-hidden="true">ou</div>' . $a . '</div>';
     }
+    private const START_RATE_MAX = 60;
+
     private static bool $intentPrinted = false;
 
     /** MUNDO-238: só com gesto real sobre o botão do Google (mouse, toque ou teclado), prepara a conexão com o Google (DNS + TCP + TLS medidos em ~120 ms).

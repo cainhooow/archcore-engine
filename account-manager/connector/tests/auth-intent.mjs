@@ -5,7 +5,7 @@ const base = process.env.LAB_URL;
 if (!/^http:\/\/(10|172\.(1[6-9]|2\d|3[01])|192\.168)\./.test(base || '')) { console.error('FAIL somente laboratório'); process.exit(1); }
 let n = 0, fail = 0;
 const ck = (name, ok, extra = '') => { n++; if (!ok) fail++; console.log((ok ? 'ok   ' : 'FAIL ') + name + (ok || !extra ? '' : ' ' + extra)); };
-const PENDING = `window.turnstile={render(el){el.innerHTML='<input type="hidden" name="cf-turnstile-response" value="">';return 'w'},reset(){}};window.agTurnstileReady&&window.agTurnstileReady();`;
+const PENDING = `window.turnstile={render(el,o){el.innerHTML='<input type="hidden" name="'+(o['response-field-name']||'cf-turnstile-response')+'" value="">';return 'w'},reset(){}};window.agTurnstileReady&&window.agTurnstileReady();`;
 const hints = (p) => p.locator('link[rel=preconnect][href*="accounts.google.com"]').count();
 const browser = await chromium.launch();
 const open = async (init) => {

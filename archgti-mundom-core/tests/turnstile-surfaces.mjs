@@ -71,4 +71,20 @@ ck('nova senha com desafio válido é aceita e a senha muda', hash() !== before)
 ck('a senha nova entra (WordPress confere)', wp(`echo wp_check_password("${newPass}", get_userdata(${uid})->user_pass, ${uid}) ? "valid" : "invalid";`) === 'valid');
 await c.close(); await browser.close();
 wp(`require_once ABSPATH."wp-admin/includes/user.php"; wp_delete_user(${uid}); echo 1;`);
+// ---- carregamento sob demanda: a folha de avisos de produto só puxa o Cloudflare quando abre
+{
+    const b2 = await chromium.launch();
+    const c2 = await b2.newContext({ locale: 'pt-BR', viewport: { width: 1200, height: 900 } });
+    let apiHits = 0;
+    await c2.route('**/challenges.cloudflare.com/**', (rt) => { apiHits++; return rt.fulfill({ contentType: 'application/javascript', body: STUB }); });
+    const pg = await c2.newPage();
+    await pg.goto(`${base}/product/produto-de-teste-19/`, { waitUntil: 'networkidle' });
+    ck('página de produto com a folha de avisos fechada: nenhuma requisição ao Cloudflare', apiHits === 0, `(${apiHits})`);
+    const trigger = pg.locator('.agce-trigger, .agce-trigger-plain').first();
+    if (await trigger.count()) {
+        await trigger.click(); await pg.waitForTimeout(800);
+        ck('ao abrir a folha, o desafio de avisos é carregado e desenhado', apiHits >= 1 && (await pg.locator('.ag-turnstile[data-action="lead"] input[name="cf-turnstile-response"]').count()) === 1, `(${apiHits})`);
+    } else ck('há um botão que abre a folha de avisos no produto de teste', false);
+    await b2.close();
+}
 console.log(`\n${n} verificações, ${fail} falhas`); process.exit(fail ? 1 : 0);

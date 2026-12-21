@@ -5,7 +5,8 @@
  */
 (function () {
     var failed = false;
-    function ready(el) { var i = el.querySelector('[name="cf-turnstile-response"]'); return !!(i && i.value); }
+    function fieldOf(el) { return el.dataset.field || 'cf-turnstile-response'; }
+    function ready(el) { var i = el.querySelector('[name="' + fieldOf(el) + '"]'); return !!(i && i.value); }
     function buttons(el) {
         var action = el.dataset.action, form = el.closest('form');
         if (el.dataset.agTarget && el.parentElement) return el.parentElement.querySelectorAll(el.dataset.agTarget);
@@ -39,12 +40,27 @@
         if (!m || (m.length > 3 && +m[3] === 0)) return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'auto';
         return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) < 128 ? 'dark' : 'light';
     }
+    // Formulário escondido de newsletter/avisos (folha que só abre por clique) não gasta desafio nem baixa o script da Cloudflare antes de ser aberto.
+    function lazyHidden(el) { return (el.dataset.action === 'lead' || el.dataset.action === 'newsletter') && !!el.closest('[hidden]'); }
+    function wanted() { return [].some.call(document.querySelectorAll('.ag-turnstile'), function (el) { return !lazyHidden(el); }); }
+    var apiRequested = false;
+    function loadApi() {
+        if (apiRequested) return;
+        apiRequested = true;
+        var s = document.createElement('script');
+        s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=agTurnstileReady';
+        s.async = true; s.defer = true;
+        s.onerror = function () { failed = true; sync(); };
+        document.head.appendChild(s);
+    }
     function run() {
-        if (window.turnstile) document.querySelectorAll('.ag-turnstile').forEach(function (el) {
+        if (!window.turnstile) { if (wanted()) loadApi(); sync(); return; }
+        document.querySelectorAll('.ag-turnstile').forEach(function (el) {
+            if (lazyHidden(el)) return;
             if (el.dataset.agId && el.querySelector('iframe,input')) return;
             el.innerHTML = '';
             el.dataset.agId = turnstile.render(el, {
-                sitekey: el.dataset.sitekey, action: el.dataset.action, size: 'flexible', language: 'pt-br', 'refresh-expired': 'auto', theme: theme(),
+                sitekey: el.dataset.sitekey, action: el.dataset.action, 'response-field-name': fieldOf(el), appearance: el.dataset.appearance || 'always', size: 'flexible', language: 'pt-br', 'refresh-expired': 'auto', theme: theme(),
                 callback: function () { delete el.dataset.agError; soon(); },
                 'expired-callback': soon, 'timeout-callback': soon,
                 'error-callback': function () { el.dataset.agError = '1'; soon(); }
@@ -65,7 +81,7 @@
         var b = e.target.closest && e.target.closest('[data-ag-post]');
         if (!b || b.hasAttribute('data-ag-locked')) return;
         var box = b.parentElement && b.parentElement.querySelector('.ag-turnstile');
-        var field = box && box.querySelector('[name="cf-turnstile-response"]');
+        var field = box && box.querySelector('[name="' + fieldOf(box) + '"]');
         if (!field || !field.value) return;
         e.preventDefault();
         var form = document.createElement('form');
@@ -73,7 +89,7 @@
         form.action = b.dataset.agPost;
         var fields = {};
         try { fields = JSON.parse(b.dataset.agFields || '{}'); } catch (err) { fields = {}; }
-        fields['cf-turnstile-response'] = field.value;
+        fields[fieldOf(box)] = field.value;
         Object.keys(fields).forEach(function (name) {
             var input = document.createElement('input');
             input.type = 'hidden';
@@ -94,8 +110,9 @@
         reset();
     });
     document.addEventListener('submit', function (e) {
-        var el = e.target.querySelector && e.target.querySelector('.ag-turnstile');
-        if (el && !ready(el)) { e.preventDefault(); e.stopImmediatePropagation(); sync(); }
+        // Só os desafios do próprio formulário contam; o do botão do Google (data-ag-target) tem o seu envio.
+        var own = e.target.querySelectorAll ? [].filter.call(e.target.querySelectorAll('.ag-turnstile'), function (w) { return !w.dataset.agTarget; }) : [];
+        if (own.some(function (w) { return !ready(w); })) { e.preventDefault(); e.stopImmediatePropagation(); sync(); }
     }, true);
     window.agTurnstileReady = run;
     window.agTurnstileReset = reset;
@@ -104,19 +121,16 @@
         var pending = 0;
         new MutationObserver(function (list) {
             var added = list.some(function (m) {
+                if (m.type === 'attributes') return !!(m.target.querySelector && m.target.querySelector('.ag-turnstile'));
                 return [].some.call(m.addedNodes, function (node) {
                     return node.nodeType === 1 && (node.matches('.ag-turnstile') || node.querySelector('.ag-turnstile'));
                 });
             });
             if (!added || pending) return;
             pending = setTimeout(function () { pending = 0; run(); }, 50);
-        }).observe(document.documentElement, { childList: true, subtree: true });
+        }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
     }
     if (window.jQuery) jQuery(document.body).on('updated_checkout', run).on('checkout_error', reset);
     sync();
-    var s = document.createElement('script');
-    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=agTurnstileReady';
-    s.async = true; s.defer = true;
-    s.onerror = function () { failed = true; sync(); };
-    document.head.appendChild(s);
+    if (wanted()) loadApi();
 })();

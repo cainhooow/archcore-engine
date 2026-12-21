@@ -9,6 +9,8 @@ defined('ABSPATH') || exit;
 final class Turnstile {
     public const OPTION = 'mundom_turnstile';          // ['login'=>bool,'register'=>bool,'checkout'=>bool]
     public const FIELD = 'cf-turnstile-response';
+    /** O botão do Google vive dentro do formulário de login/cadastro do WooCommerce: campo próprio, para não disputar o nome com o desafio do formulário. */
+    public const GOOGLE_FIELD = 'cf-turnstile-google';
     private const VERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
     private const TTL = 300;
     /** @var array<string,true> tokens já aceitos nesta requisição (vários ganchos conferem o mesmo envio) */
@@ -25,7 +27,8 @@ final class Turnstile {
 
     /** Confere o token do envio atual. true | WP_Error. Falha fechada: sem resposta válida do Cloudflare, o envio não passa. */
     public static function check(string $action, ?string $token = null): true|\WP_Error {
-        $token ??= isset($_POST[self::FIELD]) && is_string($_POST[self::FIELD]) ? wp_unslash($_POST[self::FIELD]) : (string) ($_SERVER['HTTP_X_TURNSTILE_TOKEN'] ?? '');
+        $field = self::fieldFor($action);
+        $token ??= isset($_POST[$field]) && is_string($_POST[$field]) ? wp_unslash($_POST[$field]) : (string) ($_SERVER['HTTP_X_TURNSTILE_TOKEN'] ?? '');
         $token = trim($token);
         if ($token === '' || strlen($token) > 2048) return self::fail('missing', 'Confirme que você não é um robô e envie novamente.');
         $id = 'ag_ts_' . substr(hash('sha256', $action . '|' . $token), 0, 40);
@@ -43,6 +46,10 @@ final class Turnstile {
         if (!self::claim($id)) return self::fail('replay', 'A verificação de segurança já foi usada. Aguarde a nova e envie novamente.');
         self::$passed[$id] = true;
         return true;
+    }
+
+    public static function fieldFor(string $action): string {
+        return $action === 'google' ? self::GOOGLE_FIELD : self::FIELD;
     }
 
     private static function claimName(string $id): string {
@@ -98,8 +105,9 @@ final class Turnstile {
 
     public static function widget(string $action): void {
         // Início do Google: o botão que ele libera é o irmão anterior (não há formulário próprio).
-        $target = $action === 'google' ? ' data-ag-target=".mm-gbtn"' : '';
-        printf('<div class="ag-turnstile" data-action="%s" data-sitekey="%s"%s></div>', esc_attr($action), esc_attr(self::siteKey()), $target);
+        // O desafio do botão do Google só aparece se o Cloudflare precisar de um gesto: sem caixa extra na tela no caso comum.
+        $target = $action === 'google' ? ' data-ag-target=".mm-gbtn" data-appearance="interaction-only"' : '';
+        printf('<div class="ag-turnstile" data-action="%s" data-field="%s" data-sitekey="%s"%s></div>', esc_attr($action), esc_attr(self::fieldFor($action)), esc_attr(self::siteKey()), $target);
         self::script();
     }
     /** Render explícito e bloqueio do botão em arquivos versionados; o api.js da Cloudflare é pedido pelo próprio script. */
@@ -126,6 +134,7 @@ final class Turnstile {
             if (self::enabled('login') && isset($_POST['wc_reset_password']) && $errors instanceof \WP_Error) self::showError($errors, 'reset');
         }, 5);
         // Outros módulos (Account Manager: início do Google) perguntam e conferem pelo mesmo serviço.
+        add_filter('mundom_client_ip', static fn($ip) => class_exists(\ArchGTi\Panel2\Risk::class) ? \ArchGTi\Panel2\Risk::clientIp() : $ip);
         add_action('mundom_turnstile_widget', static function (string $action) { if (self::required($action)) self::widget($action); });
         add_filter('mundom_turnstile_required', static fn($on, string $action) => $on || self::required($action), 10, 2);
         add_filter('mundom_turnstile_check', static fn($ok, string $action) => self::required($action) ? self::check($action) : $ok, 10, 2);
