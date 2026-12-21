@@ -157,6 +157,11 @@ final class External {
     /** Início do login com o Google: ação explícita do cliente (POST, mesma origem) e desafio verificado no servidor.
      *  O desafio é consumido AQUI e só aqui; o retorno do Google não pede outro, porque o estado de uso único já nasceu depois dele. */
     private static function guardLoginStart(): void {
+        /* Sem o serviço de desafio do Core (versão antiga) não há como verificar nada: falha fechada, nunca o início aberto. */
+        if (!has_filter('mundom_turnstile_required')) {
+            self::back('challenge');
+        }
+
         if (!self::startNeedsChallenge()) {
             return;
         }
