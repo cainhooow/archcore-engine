@@ -162,12 +162,8 @@ final class External {
             self::back('challenge');
         }
 
-        if (!self::startNeedsChallenge()) {
-            return;
-        }
-
-        $isPost = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
-        if (!$isPost) {
+        /* POST, mesma origem e limite valem SEMPRE: o lojista pode desligar o desafio, mas o início nunca é um link. */
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
             self::back('challenge');
         }
 
@@ -182,6 +178,10 @@ final class External {
             exit;
         }
 
+        if (!self::startNeedsChallenge()) {
+            return;
+        }
+
         $verdict = apply_filters('mundom_turnstile_check', new \WP_Error('mundom_turnstile_unavailable', 'indisponível'), 'google');
         if ($verdict !== true) {
             self::back('challenge');
@@ -190,7 +190,7 @@ final class External {
 
     /** Origem do navegador: quando enviada, tem de ser a própria loja. Pedido de outro site não inicia o fluxo. */
     private static function sameOrigin(): bool {
-        $site = (string) wp_parse_url(home_url('/'), PHP_URL_HOST);
+        $site = wp_parse_url(home_url('/'));
         $fetchSite = strtolower((string) ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? ''));
         if ($fetchSite !== '' && !in_array($fetchSite, ['same-origin', 'same-site'], true)) {
             return false;
@@ -201,20 +201,31 @@ final class External {
             $origin = (string) ($_SERVER['HTTP_REFERER'] ?? '');
         }
 
-        return $origin !== '' && strcasecmp((string) wp_parse_url($origin, PHP_URL_HOST), $site) === 0;
+        $got = $origin !== '' ? wp_parse_url($origin) : false;
+        if (!is_array($got) || empty($site['host']) || empty($got['host']) || empty($got['scheme'])) {
+            return false;
+        }
+
+        $scheme = strtolower((string) ($site['scheme'] ?? 'https'));
+        $port = static fn(array $u, string $sc): int => (int) ($u['port'] ?? ($sc === 'https' ? 443 : 80));
+
+        return strtolower($got['scheme']) === $scheme
+            && strcasecmp($got['host'], $site['host']) === 0
+            && $port($got, strtolower($got['scheme'])) === $port($site, $scheme);
     }
 
     /** Limite por IP para o início do fluxo: só barra inundação (o desafio é o controle real); alto de propósito, porque lojas atrás de proxy podem dividir endereço. */
     private static function startRateAllowed(): bool {
+        global $wpdb;
         $ip = (string) apply_filters('mundom_client_ip', Connector::ip());
-        $key = 'mm_gs_' . substr(hash('sha256', $ip), 0, 24);
-        $count = (int) get_transient($key);
-        if ($count >= self::START_RATE_MAX) {
-            return false;
-        }
+        $bucket = (int) floor(time() / 600);
+        $name = '_mm_gs_' . $bucket . '_' . substr(hash('sha256', $ip), 0, 24);
+        $wpdb->query($wpdb->prepare("INSERT INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, '1', 'no') ON DUPLICATE KEY UPDATE option_value = CAST(option_value AS UNSIGNED) + 1", $name));
+        $count = (int) $wpdb->get_var($wpdb->prepare("SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $name));
+        /* Baldes antigos saem aos poucos: um lote pequeno por início. */
+        $wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->options} WHERE option_name LIKE %s AND option_name < %s LIMIT 20", $wpdb->esc_like('_mm_gs_') . '%', '_mm_gs_' . ($bucket - 1) . '_'));
 
-        set_transient($key, $count + 1, 600);
-        return true;
+        return $count <= self::START_RATE_MAX;
     }
 
     /** Cookie de um estado específico (nome derivado do próprio estado). */
@@ -293,12 +304,7 @@ final class External {
         if (!self::enabled() || is_user_logged_in()) return '';
         $label = $mode === 'register' ? 'Cadastrar-se com o Google' : 'Fazer login com o Google'; /* localização permitida pelas diretrizes do Google; texto oficial em inglês: Sign in/Sign up with Google */
         $to = isset($_REQUEST['redirect_to']) ? esc_url((string)wp_unslash($_REQUEST['redirect_to'])) : '';
-        if (self::startNeedsChallenge()) {
-            $a = self::challengedButton($label, $to);
-        } else {
-            $u = add_query_arg(array_filter(['mm-google' => 'start', 'purpose' => 'login', 'redirect_to' => $to]), home_url('/'));
-            $a = '<a class="mm-gbtn" rel="nofollow" href="' . esc_url($u) . '">' . self::g() . '<span>' . esc_html($label) . '</span></a>';
-        }
+        $a = self::startNeedsChallenge() ? self::challengedButton($label, $to) : self::plainButton($label, $to);
         $a .= self::intentScript();
         if ($bare) return $a; /* dentro da moldura nativa do Core: o divisor "ou com e-mail" é dela */
         return self::css() . '<div class="mm-alt"><div class="mm-or" aria-hidden="true">ou</div>' . $a . '</div>';
@@ -336,6 +342,15 @@ final class External {
     document.addEventListener("touchstart", prepare, { passive: true });
     document.addEventListener("keyup", function (e) { if (e.key === "Tab") prepare({ target: document.activeElement }); }, { passive: true });
 })();</script>';
+    }
+
+    /** Botão sem desafio (lojista desligou a proteção): continua sendo um POST de mesma origem, nunca um link. O botão fica dentro do formulário de login, então o POST é montado por script. */
+    private static function plainButton(string $label, string $to): string {
+        $fields = wp_json_encode(array_filter(['purpose' => 'login', 'redirect_to' => $to]));
+        $url = esc_url(add_query_arg('mm-google', 'start', home_url('/')));
+        $js = '(function(){if(window.__mmgPost)return;window.__mmgPost=1;document.addEventListener("click",function(e){var b=e.target&&e.target.closest?e.target.closest("[data-mm-post]"):null;if(!b)return;e.preventDefault();if(b.getAttribute("aria-busy")==="true")return;b.setAttribute("aria-busy","true");var f=document.createElement("form");f.method="post";f.action=b.getAttribute("data-mm-post");var d={};try{d=JSON.parse(b.getAttribute("data-mm-fields")||"{}")}catch(x){}Object.keys(d).forEach(function(k){var i=document.createElement("input");i.type="hidden";i.name=k;i.value=d[k];f.appendChild(i)});document.body.appendChild(f);f.submit()})})();';
+
+        return '<button type="button" class="mm-gbtn" data-mm-post="' . esc_attr($url) . '" data-mm-fields="' . esc_attr((string) $fields) . '">' . self::g() . '<span>' . esc_html($label) . '</span></button><script>' . $js . '</script>';
     }
 
     /** Botão com desafio: o botão fica DENTRO do formulário de login do WooCommerce, então não pode ser outro <form> (HTML inválido).
