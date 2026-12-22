@@ -13,8 +13,12 @@ B0=$(rows)
 c=$(curl -s -o /dev/null -w '%{http_code}' -H 'Sec-Purpose: prefetch;prerender' "$U/?mm-google=start"); ck "Sec-Purpose prefetch/prerender -> 403 ($c)" $([ "$c" = 403 ] && echo 1 || echo 0)
 c=$(curl -s -o /dev/null -w '%{http_code}' -H 'Purpose: prefetch' "$U/?mm-google=start"); ck "Purpose: prefetch -> 403 ($c)" $([ "$c" = 403 ] && echo 1 || echo 0)
 ck "speculative negado não cria estado" $([ "$(rows)" = "$B0" ] && echo 1 || echo 0)
+# início só por POST da própria loja: o link GET não redireciona nem cria estado
+curl -s -D $J/get.h -o /dev/null "$U/?mm-google=start"; ck "GET não inicia o fluxo" $(grep -qi accounts.google.com $J/get.h && echo 0 || echo 1)
+ck "GET recusado não cria estado" $([ "$(rows)" = "$B0" ] && echo 1 || echo 0)
+start(){ curl -s -X POST -H "Origin: $U" -d purpose=login -o /dev/null "$@"; }
 # início normal: 302, cookie por estado, no-store, sem referrer
-curl -s -D $J/start.h -o /dev/null "$U/?mm-google=start&redirect_to=https://evil.example.test/x"
+start -D $J/start.h "$U/?mm-google=start&redirect_to=https://evil.example.test/x"
 loc=$(grep -i '^location:' $J/start.h | tr -d '\r'); ck "início redireciona para o Google (host fixo)" $(echo "$loc" | grep -q 'accounts.google.com' && echo 1 || echo 0)
 ck "início: Cache-Control no-store" $(grep -qi '^cache-control:.*no-store' $J/start.h && echo 1 || echo 0)
 ck "início: Referrer-Policy no-referrer" $(grep -qi '^referrer-policy: no-referrer' $J/start.h && echo 1 || echo 0)
@@ -38,20 +42,20 @@ curl -s -o /dev/null -D $J/rep.h -b "$CK" "$U/?mm-google=callback&state=$ST&erro
 ck "repetição do mesmo retorno é recusada (uso único)" $(echo "$loc" | grep -q 'mm-g=fail' && echo 1 || echo 0)
 ck "estado consumido não sobra no banco" $(dbq "SELECT COUNT(*) FROM wp_options WHERE option_name = 'mm_g_$(printf %s "$ST" | sha256sum | cut -d' ' -f1)'" | grep -qx 0 && echo 1 || echo 0)
 # multi-aba: dois inícios geram cookies independentes; o segundo não quebra o primeiro
-curl -s -D $J/a.h -o /dev/null "$U/?mm-google=start"; curl -s -D $J/b.h -o /dev/null "$U/?mm-google=start"
+start -D $J/a.h "$U/?mm-google=start"; start -D $J/b.h "$U/?mm-google=start"
 SA=$(grep -i 'location:' $J/a.h | sed -n 's/.*state=\([a-f0-9]*\).*/\1/p'); CA=$(grep -i '^set-cookie: mm_g_' $J/a.h | sed 's/^[^:]*: //; s/;.*//' | tr -d '\r')
 SB=$(grep -i 'location:' $J/b.h | sed -n 's/.*state=\([a-f0-9]*\).*/\1/p'); CB=$(grep -i '^set-cookie: mm_g_' $J/b.h | sed 's/^[^:]*: //; s/;.*//' | tr -d '\r')
 ck "duas abas: cookies diferentes" $([ "$CA" != "$CB" ] && echo 1 || echo 0)
 curl -s -o /dev/null -D $J/ta.h -b "$CA" "$U/?mm-google=callback&state=$SA&error=access_denied"; ck "a primeira aba ainda conclui depois do segundo início" $(grep -i location: $J/ta.h | grep -q 'mm-g=cancel' && echo 1 || echo 0)
 # retorno em paralelo com o mesmo cookie: uma só consome
-curl -s -D $J/c.h -o /dev/null "$U/?mm-google=start"; SC=$(grep -i 'location:' $J/c.h | sed -n 's/.*state=\([a-f0-9]*\).*/\1/p'); CC=$(grep -i '^set-cookie: mm_g_' $J/c.h | sed 's/^[^:]*: //; s/;.*//' | tr -d '\r')
+start -D $J/c.h "$U/?mm-google=start"; SC=$(grep -i 'location:' $J/c.h | sed -n 's/.*state=\([a-f0-9]*\).*/\1/p'); CC=$(grep -i '^set-cookie: mm_g_' $J/c.h | sed 's/^[^:]*: //; s/;.*//' | tr -d '\r')
 for i in 1 2 3 4 5 6; do curl -s -o /dev/null -w '%{redirect_url}\n' -b "$CC" "$U/?mm-google=callback&state=$SC&error=access_denied" >> $J/par.txt & done; wait
 ck "retornos paralelos: exatamente um consome (cancel), os demais falham" $([ "$(grep -c 'mm-g=cancel' $J/par.txt)" = 1 ] && [ "$(grep -c 'mm-g=fail' $J/par.txt)" = 5 ] && echo 1 || echo 0); rm -f $J/par.txt
 # S2 headers em falha também
 ck "falha de identidade também sem cache" $(curl -s -D - -o /dev/null "$U/?mm-google=callback&state=bad" | grep -qi '^cache-control:.*no-store' && echo 1 || echo 0)
 # modo desligado: as rotas nem são registradas (nenhum OAuth, nenhum estado, nenhum redirecionamento ao Google)
 echo "== desligado"; docker exec -u www-data "${LAB}-web" php -r 'define("WP_USE_THEMES",false); require "/var/www/html/wp-load.php"; update_option("mm_identity_mode","off");' >/dev/null 2>&1
-B1=$(rows); curl -s -D $J/off.h -o /dev/null "$U/?mm-google=start"; ck "modo off: início não redireciona ao Google" $(grep -qi 'accounts.google.com' $J/off.h && echo 0 || echo 1)
+B1=$(rows); curl -s -X POST -H "Origin: $U" -d purpose=login -D $J/off.h -o /dev/null "$U/?mm-google=start"; ck "modo off: início não redireciona ao Google" $(grep -qi 'accounts.google.com' $J/off.h && echo 0 || echo 1)
 ck "modo off: nenhum estado criado" $([ "$(rows)" = "$B1" ] && echo 1 || echo 0)
 docker exec -u www-data "${LAB}-web" php -r 'define("WP_USE_THEMES",false); require "/var/www/html/wp-load.php"; update_option("mm_identity_mode","off");' >/dev/null 2>&1
 exit $rc

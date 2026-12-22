@@ -29,5 +29,13 @@ $_POST = []; $res = rest_do_request(new WP_REST_Request('POST', '/wc/store/v1/ch
 $d = apply_filters('rest_pre_dispatch', null, rest_get_server(), new WP_REST_Request('POST', '/wc/v3/webhooks')); $t('webhooks e outras rotas livres', $d === null);
 $t('formulário próprio: recuperação usa a proteção de login', is_wp_error(apply_filters('mundom_auth_human_check', true, 'forgot_password')) && apply_filters('mundom_auth_human_check', true, 'reset_password') === true);
 ob_start(); T::widget('login'); do_action('wp_footer'); $html = ob_get_clean(); $t('segredo nunca vai para a página', str_contains($html, T::siteKey()) && !str_contains($html, 'secret-only-in-this-test'));
+// Recuperação uniforme (MUNDO-166 + MUNDO-237): sem desafio válido, conta inexistente não pode receber a resposta de sucesso.
+add_filter('pre_option_archcore_routes', static fn() => ['account' => ['on' => true]]);
+add_filter('wp_redirect', static function ($url) { throw new RuntimeException((string) $url); });
+$forgot = static function (string $token): string { $_POST = ['wc_reset_password' => 'true', 'user_login' => 'nao-existe@example.invalid', 'woocommerce-lost-password-nonce' => wp_create_nonce('lost_password')] + ($token !== '' ? [T::FIELD => $token] : []);
+    try { \ArchGTi\MundoM\Core\Layout\Isolation::uniformForgot(); } catch (RuntimeException $e) { return $e->getMessage(); } return ''; };
+$t('recuperação sem desafio: nada de sucesso uniforme', $forgot('') === '');
+$reply = $ok('recover'); $t('recuperação com desafio válido: resposta uniforme', str_contains($forgot($tk()), 'reset-link-sent=true'));
+$_POST = [];
 delete_option(T::OPTION);
 echo $fails ? "$fails falha(s)\n" : "tudo ok\n"; exit($fails ? 1 : 0);

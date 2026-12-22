@@ -65,7 +65,7 @@ DEV_SUFFIXES = ('.log', '.map', '.orig', '.rej', '.bak', '.swp', '.patch')
 DOC_SUFFIXES = ('.md', '.txt', '.json', '.png', '.svg')   # documentação legítima do usuário: só dados estáticos, nunca código executável (docs/ e README)
 BOUNDARY_TOPS = {'archgti-panel2': ('src', 'assets', 'dist', 'archgti-panel2.php'), 'archgti-mundom-core': ('src', 'assets', 'templates', 'archgti-mundom-core.php'),
                  'account-manager': ('assets', 'connector', 'engine', 'includes', 'ui', 'custom-account-shortcodes.php'),
-                 'archgti-conversion-engine': ('assets', 'includes', 'archgti-conversion-engine.php'), 'mundo-m-auth-form': ('assets', 'includes', 'index.php')}
+                 'archgti-conversion-engine': ('assets', 'includes', 'archgti-conversion-engine.php'), 'archgti-marketing-engine': ('assets', 'includes', 'archgti-marketing-engine.php'), 'mundo-m-auth-form': ('assets', 'includes', 'index.php')}
 def package_boundary(fm, plugin):
     allowed = BOUNDARY_TOPS.get(plugin)
     if allowed is None: raise SystemExit(f'sem limite de pacote definido para {plugin}')

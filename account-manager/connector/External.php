@@ -220,12 +220,13 @@ final class External {
         $ip = (string) apply_filters('mundom_client_ip', Connector::ip());
         $bucket = (int) floor(time() / 600);
         $name = '_mm_gs_' . $bucket . '_' . substr(hash('sha256', $ip), 0, 24);
-        $wpdb->query($wpdb->prepare("INSERT INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, '1', 'no') ON DUPLICATE KEY UPDATE option_value = CAST(option_value AS UNSIGNED) + 1", $name));
+        $written = $wpdb->query($wpdb->prepare("INSERT INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, '1', 'no') ON DUPLICATE KEY UPDATE option_value = CAST(option_value AS UNSIGNED) + 1", $name));
         $count = (int) $wpdb->get_var($wpdb->prepare("SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $name));
         /* Baldes antigos saem aos poucos: um lote pequeno por início. */
         $wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->options} WHERE option_name LIKE %s AND option_name < %s LIMIT 20", $wpdb->esc_like('_mm_gs_') . '%', '_mm_gs_' . ($bucket - 1) . '_'));
 
-        return $count <= self::START_RATE_MAX;
+        /* Falha de escrita ou de leitura recusa: um contador ilegível não pode valer zero. */
+        return $written !== false && $count >= 1 && $count <= self::START_RATE_MAX;
     }
 
     /** Cookie de um estado específico (nome derivado do próprio estado). */

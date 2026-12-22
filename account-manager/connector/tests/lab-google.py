@@ -25,7 +25,8 @@ def ck(name,ok,extra=''):
     print(('OK  ' if ok else 'FAIL'),name,extra if not ok else '')
 def b64(d): return base64.urlsafe_b64encode(json.dumps(d).encode()).decode().rstrip('=')
 def start(op,qs='purpose=login'):
-    st,h,b=req(op,'/?mm-google=start&'+qs); return st,h
+    # O início é sempre um POST da própria loja, como o botão faz; link GET é recusado.
+    st,h,b=req(op,'/?mm-google=start',dict(urllib.parse.parse_qsl(qs)),{'Origin':URL}); return st,h
 def parse(h):
     loc=h.get('Location','');q=urllib.parse.parse_qs(urllib.parse.urlparse(loc).query);return loc,{k:v[0] for k,v in q.items()}
 def google_login(op,claims,mut=None,state_override=None,drop_cookie=False):
@@ -103,6 +104,7 @@ st,h,b=req(op,'/?mm-mfa=1',{'_mm_nonce':nn.group(1),'mm_code':'000000'}); ck('c�
 st,h,b=req(op,'/?mm-mfa=1',{'_mm_nonce':nn.group(1),'mm_code':ops('totpnow',sec)}); ck('código certo conclui a entrada',authed(cj) and logged_in(op),st)
 # 8) suspensa
 ops('suspend','cli1'); cj,op=client(); q,st,h=google_login(op,G('g-cli1','cli1@example.test')); ck('conta suspensa não entra pelo Google',not authed(cj)); ops('reset')
+cj,op=client(); st,h,b=req(op,'/?mm-google=start'); ck('início por link GET não redireciona ao Google','accounts.google.com' not in h.get('Location',''),h.get('Location'))
 # 9) shadow desliga
 ops('mode','shadow'); cj,op=client(); st,h,b=req(op,'/?mm-google=start'); ck('fora do modo enforce não há fluxo do Google (sem redirecionar ao Google)','accounts.google.com' not in h.get('Location','')); ops('mode','enforce')
 ops('google','off'); st,h,b=req(op,'/?mm-google=start'); ck('desligar no painel fecha as rotas na hora',st==404)

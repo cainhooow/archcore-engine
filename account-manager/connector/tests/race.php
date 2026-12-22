@@ -17,7 +17,7 @@ while (time() < (int)$start) usleep(2000); /* barreira: todos partem juntos */
 usleep(random_int(0, 40000));
 try {
     if ($mode === 'save') { External::save(false, '123456789-r' . $idx . '.apps.googleusercontent.com', 'GOCSPX-race-secret-' . $idx . '-' . str_repeat('x', 12), 'race'); echo "saved\n"; }
-    elseif ($mode === 'secret') { echo Connector::internalSecret(), "\n"; }
+    elseif ($mode === 'secret') { echo Connector::internalSecret() . "\n"; /* uma única escrita: processos paralelos não intercalam */ }
     elseif ($mode === 'consume') { echo External::consumeState($state) !== null ? "won\n" : "lost\n"; }
     elseif ($mode === 'verify') { echo External::secretState(), "\n"; }
     elseif ($mode === 'mkacct') { /* conta com exatamente dois métodos: vínculo Google e chave de acesso, sem senha */

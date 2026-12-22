@@ -1,12 +1,13 @@
 // Botão do Google no DOM das telas reais. Uso: LAB_URL=http://ip ON=1|0 PRODUCT=id SHOTS=dir node surfaces.mjs
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(new URL('../../../archgti-panel2/web/package.json', import.meta.url))('@playwright/test');
+import { STUB } from './turnstile-stub.mjs';
 const { LAB_URL: base, ON, PRODUCT, SHOTS } = process.env, on = ON === '1';
 let n = 0, fail = 0; const ck = (name, ok, extra = '') => { n++; if (!ok) fail++; console.log((ok ? 'ok   ' : 'FAIL ') + name + (ok || !extra ? '' : ' ' + extra)); };
 const browser = await chromium.launch();
 const gbtn = (p) => p.locator('.mm-gbtn');
 for (const [size, viewport] of [['desktop', { width: 1366, height: 900 }], ['mobile', { width: 375, height: 800 }]]) {
-  const ctx = await browser.newContext({ viewport }); const page = await ctx.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  const ctx = await browser.newContext({ viewport }); await ctx.route('**/challenges.cloudflare.com/**', (r) => r.fulfill({ contentType: 'application/javascript', body: STUB })); const page = await ctx.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   const tag = `${size} ${on ? 'ligado' : 'desligado'}`;
   await page.goto(base + '/my-account/');
   const visible = async () => (await gbtn(page).filter({ visible: true }).count());
@@ -29,7 +30,7 @@ for (const [size, viewport] of [['desktop', { width: 1366, height: 900 }], ['mob
     await page.screenshot({ path: `${SHOTS}/checkout-${size}-on.png`, fullPage: true });
   }
   await ctx.clearCookies(); await page.goto(base + '/my-account/');
-  await page.locator('#username').fill('telas'); await page.locator('#password').fill('Senha-Telas-1!x'); await page.locator('button[name=login]').click(); await page.waitForLoadState('load');
+  await page.locator('#username').fill('telas'); await page.locator('#password').fill('Senha-Telas-1!x'); await page.waitForFunction(() => !window.turnstile || document.querySelector('.ag-turnstile input'), null, { timeout: 8000 }).catch(() => {}); await page.evaluate(() => window.__release && window.__release()); await page.locator('button[name=login]').click(); await page.waitForLoadState('load');
   ck(`${tag}: entrada com senha continua funcionando`, (await ctx.cookies()).some((c) => c.name.startsWith('wordpress_logged_in')));
   ck(`${tag}: conta conectada não mostra o botão de entrada`, (await visible()) === 0);
   ck(`${tag}: sem erro de JavaScript`, errors.length === 0, errors.slice(0, 2).join(' | '));

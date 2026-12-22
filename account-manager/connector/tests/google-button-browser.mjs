@@ -4,18 +4,11 @@ const { chromium, webkit } = createRequire(new URL('../../../archgti-panel2/web/
 const { LAB_URL: base, SHOTS } = process.env;
 if (!/^http:\/\/(10|172\.(1[6-9]|2\d|3[01])|192\.168)\./.test(base || '')) { console.error('FAIL somente laboratório'); process.exit(1); }
 import { execFileSync } from 'node:child_process';
+import { STUB } from './turnstile-stub.mjs';
 // O motor limita tentativas de login por endereço (comportamento esperado); entre os casos do teste o contador é zerado no laboratório.
 const clearRate = () => { if (process.env.LAB_WEB) execFileSync('docker', ['exec', '-u', 'www-data', process.env.LAB_WEB, 'php', '/tmp/ops.php', 'reset'], { stdio: 'ignore' }); };
 let n = 0, fail = 0;
 const ck = (name, ok, extra = '') => { n++; if (!ok) fail++; console.log((ok ? 'ok   ' : 'FAIL ') + name + (ok || !extra ? '' : ' ' + extra)); };
-// Simulação do api.js: o campo só recebe valor quando o teste libera (window.__release) e perde ao expirar (window.__expire).
-const STUB = `(()=>{let n=0;const els={};
-const val=(o)=>'ok-'+o.action+'-'+Date.now()+'-'+(++n);
-window.__release=()=>{for(const id in els){const {el,o}=els[id];el.querySelector('input').value=val(o);o.callback&&o.callback()}};
-window.__expire=()=>{for(const id in els){const {el,o}=els[id];el.querySelector('input').value='';o['expired-callback']&&o['expired-callback']()}};
-window.__fail=()=>{for(const id in els){const {el,o}=els[id];o['error-callback']&&o['error-callback']()}};
-window.turnstile={render(el,o){const id='w'+(++n);els[id]={el,o};el.innerHTML='<input type="hidden" name="'+(o['response-field-name']||'cf-turnstile-response')+'" value="">';return id},reset(id){if(els[id]){els[id].el.querySelector('input').value=''}}};
-window.agTurnstileReady&&window.agTurnstileReady();})();`;
 for (const [engineName, engine] of [['chromium', chromium], ['webkit', webkit]]) {
   const browser = await engine.launch();
   for (const [size, viewport] of [['desktop', { width: 1366, height: 900 }], ['mobile', { width: 375, height: 800 }]]) {

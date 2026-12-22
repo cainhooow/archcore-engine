@@ -70,6 +70,9 @@ final class Isolation {
         $r=Router::routes();if(empty($r['account']['on']))return;
         $n=isset($_POST['woocommerce-lost-password-nonce'])?(string)wp_unslash($_POST['woocommerce-lost-password-nonce']):'';
         if(!wp_verify_nonce($n,'lost_password'))return;
+        /* O desafio vale antes da resposta uniforme: sem isto, conta inexistente dizia "enviado" e conta existente pedia o desafio, revelando quem tem cadastro.
+           Sem resposta válida o pedido segue o fluxo do WooCommerce, onde o erro do desafio é o mesmo para os dois casos. */
+        if(apply_filters('mundom_turnstile_required',false,'recover')&&true!==apply_filters('mundom_turnstile_check',true,'recover'))return;
         $l=trim(wp_unslash($_POST['user_login']));
         $u=is_email($l)?get_user_by('email',$l):get_user_by('login',$l);
         if($u)return;
