@@ -11,7 +11,8 @@ const wp = (code) => execFileSync('docker', ['exec', '-u', 'www-data', web, 'php
 const mu = '/var/www/html/wp-content/mu-plugins/zz-qa-turnstile.php';
 const MOCK = `<?php define('MUNDOM_TURNSTILE_SITE_KEY','1x00000000000000000000AA'); define('MUNDOM_TURNSTILE_SECRET','lab-only');
 add_filter('pre_http_request', static function ($r, $a, $url) { if (!str_contains($url, 'turnstile/v0/siteverify')) return $r; $t = (string) ($a['body']['response'] ?? ''); $ok = preg_match('/^ok-([a-z]+)-/', $t, $m) === 1;
-  return ['response' => ['code' => 200], 'headers' => [], 'body' => wp_json_encode(['success' => $ok, 'hostname' => wp_parse_url(home_url(), PHP_URL_HOST), 'action' => $m[1] ?? '', 'challenge_ts' => gmdate('c')])]; }, PHP_INT_MAX, 3);`;
+  return ['response' => ['code' => 200], 'headers' => [], 'body' => wp_json_encode(['success' => $ok, 'hostname' => wp_parse_url(home_url(), PHP_URL_HOST), 'action' => $m[1] ?? '', 'challenge_ts' => gmdate('c')])]; }, PHP_INT_MAX, 3);
+if (!empty($_COOKIE['qa_google'])) add_filter('archgti_mundom/auth/google', static function () { ob_start(); echo '<div class="mm-gwrap"><button type="button" class="mm-gbtn" aria-disabled="true" data-ag-locked data-ag-post="/?qa-google=1" data-ag-fields="{}">Google</button>'; \\ArchGTi\\MundoM\\Core\\Security\\Turnstile::widget('google'); echo '</div>'; return ob_get_clean(); }, 99);`;
 const mock = (on) => execFileSync('docker', ['exec', '-i', web, 'sh', '-c', on ? `cat > ${mu}` : `rm -f ${mu}`], { input: on ? MOCK : '' });
 const enable = (areas) => wp(`update_option("mundom_turnstile",json_decode('${JSON.stringify(areas)}',true)); echo 1;`);
 // Simulação mínima do api.js: desenha um campo com token e gera outro a cada reset. window.__bad força token reprovado.
@@ -82,6 +83,32 @@ try {
     const btn = c.p.locator('button[name=woocommerce_checkout_place_order]:visible').first(); assert.ok(await locked(btn), 'finalizar liberado antes da verificação');
     const before = orders(); await btn.click({ force: true }); await c.p.waitForTimeout(3000); assert.equal(orders(), before, 'pedido criado antes da verificação');
     await c.p.evaluate(() => window.__release()); await c.p.waitForTimeout(800); assert.ok(!(await locked(btn)), 'finalizar continuou bloqueado'); await c.c.close();
+  });
+  await step('cadastro em etapas: um desafio por tela, visível na etapa 1; Continuar e Google travados até concluir', async () => {
+    for (const viewport of [{ width: 375, height: 800 }, { width: 1366, height: 900 }]) {
+      const s = await open(); await s.p.setViewportSize(viewport); await s.c.addCookies([{ name: 'qa_google', value: '1', url: base }]); await s.p.addInitScript(() => { sessionStorage.qaHold = '1'; });
+      const starts = []; await s.c.route('**/?qa-google=1', (r) => { starts.push(r.request().postData() || ''); return r.fulfill({ contentType: 'text/html', body: 'ok' }); });
+      await s.p.goto(base + '/my-account/#criar-conta', { waitUntil: 'networkidle' });
+      const form = s.p.locator('form.woocommerce-form-register'), next = form.locator('.ac-steps__next'), g = form.locator('.mm-gbtn');
+      await next.waitFor(); await s.p.waitForTimeout(500);
+      assert.equal(await s.p.locator('.ag-turnstile:visible').count(), 1, 'um desafio visível');
+      assert.ok(await form.locator('.ag-turnstile[data-action=register]').isVisible(), 'desafio do cadastro escondido');
+      for (const b of [next, g]) assert.equal(await b.getAttribute('aria-disabled'), 'true', 'botão liberado antes da verificação');
+      await form.locator('#reg_ac_first_name, input[type=text]').first().fill('Teste');
+      await next.click({ force: true }); await form.locator('input[type=text]').first().press('Enter'); await g.click({ force: true });
+      assert.match(await form.locator('.ac-steps__lbl').textContent(), /Etapa 1/, 'avançou sem verificação'); assert.equal(starts.length, 0);
+      await s.p.evaluate(() => window.__release()); await s.p.waitForTimeout(600);
+      for (const b of [next, g]) assert.equal(await b.getAttribute('aria-disabled'), null, 'botão continuou travado');
+      await next.click(); assert.match(await form.locator('.ac-steps__lbl').textContent(), /Etapa 2/);
+      assert.ok(await form.locator('.ag-turnstile[data-action=register]').isVisible(), 'desafio sumiu na etapa 2');
+      await form.locator('.ac-steps__back').click(); await g.click(); await s.p.waitForTimeout(800);
+      assert.equal(starts.length, 1, 'Google não iniciou'); assert.match(starts[0], /cf-turnstile-google=ok-register-/, 'resposta do formulário não foi enviada ao Google: ' + starts[0].slice(0, 300));
+      await s.p.goto(base + '/my-account/', { waitUntil: 'networkidle' }); await s.p.evaluate(() => window.__release()); await s.p.waitForTimeout(600);
+      assert.equal(await s.p.locator('form.woocommerce-form-login .mm-gbtn').getAttribute('aria-disabled'), null, 'Google da aba Entrar travado');
+      await s.p.locator('.ac-auth__tabs [data-ac-auth=register]').click(); await s.p.waitForTimeout(600);
+      assert.equal(await s.p.locator('form.woocommerce-form-register .ag-turnstile[data-action=register] input').count(), 1, 'trocar de aba não desenhou o desafio');
+      await s.c.close();
+    }
   });
   await step('API da loja sem token: 403', async () => {
     const r = await fetch(base + '/wp-json/wc/store/v1/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });

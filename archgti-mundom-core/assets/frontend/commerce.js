@@ -1,4 +1,4 @@
-window.agmRelease="1.2.0-alpha.42";/* release marker (MUNDO-234), see commerce.css */
+window.agmRelease="1.2.0-alpha.43";/* release marker (MUNDO-234), see commerce.css */
 /* ArchCore — interações da vitrine. Carrinho somente pela Store API do WooCommerce (preços, totais e estoque
    vêm do servidor; aqui só se exibe). Sem dependências; jQuery é usado apenas se existir, para avisar o WooCommerce. */
 (function(){
@@ -158,7 +158,7 @@ window.agmRelease="1.2.0-alpha.42";/* release marker (MUNDO-234), see commerce.c
          {r:row('#reg_email'),t:'Seu e-mail',h:'Você entra com ele e recebe por ele a confirmação e o rastreio dos pedidos.'},
          {r:row('#reg_password'),t:'Sua senha',h:'Use pelo menos 8 caracteres, misturando letras e números.'}].filter(function(x){return x.r;});
     if(S.length>1&&subRow){
-      var last=S[S.length-1];[].slice.call(rf.children).forEach(function(c){if(c===subRow||c.classList.contains('ac-auth__google')||c.classList.contains('ac-auth__social')||c.classList.contains('ac-auth__or')||c.tagName==='INPUT'||S.some(function(x){return x.r===c;}))return;(last.extra=last.extra||[]).push(c);});
+      var last=S[S.length-1];[].slice.call(rf.children).forEach(function(c){if(c===subRow||c.classList.contains('ag-turnstile')||c.classList.contains('ag-turnstile-msg')||c.classList.contains('ac-auth__google')||c.classList.contains('ac-auth__social')||c.classList.contains('ac-auth__or')||c.tagName==='INPUT'||S.some(function(x){return x.r===c;}))return;(last.extra=last.extra||[]).push(c);});
       var bar=d.createElement('div');bar.className='ac-steps';bar.innerHTML='<div class="ac-steps__bar">'+S.map(function(){return '<i></i>';}).join('')+'</div><p class="ac-steps__lbl" aria-live="polite"></p>';
       var hint=d.createElement('p');hint.className='ac-steps__hint';
       var nav=d.createElement('div');nav.className='ac-steps__nav';nav.innerHTML='<button type="button" class="ac-steps__back">Voltar</button><button type="button" class="ac-steps__next">Continuar</button>';
@@ -169,13 +169,13 @@ window.agmRelease="1.2.0-alpha.42";/* release marker (MUNDO-234), see commerce.c
         $$('.ac-auth__google,.ac-auth__social,.ac-auth__or',rf).forEach(function(g){g.hidden=n>0;});
         $('.ac-steps__back',nav).hidden=n===0;$('.ac-steps__next',nav).hidden=n===S.length-1;subRow.hidden=n!==S.length-1;
         if(focus){var i=$('input',x.r);if(i)i.focus();}},x;
-      var next=function(){var i=$('input',S[cur].r);if(i&&!i.checkValidity()){i.reportValidity();return;}if(cur<S.length-1)goStep(cur+1,true);};
+      var next=function(){if($('.ac-steps__next',nav).hasAttribute('data-ag-locked'))return;var i=$('input',S[cur].r);if(i&&!i.checkValidity()){i.reportValidity();return;}if(cur<S.length-1)goStep(cur+1,true);};
       $('.ac-steps__next',nav).addEventListener('click',next);$('.ac-steps__back',nav).addEventListener('click',function(){goStep(cur-1,true);});
       rf.addEventListener('keydown',function(e){if(e.key==='Enter'&&cur<S.length-1&&e.target.tagName==='INPUT'){e.preventDefault();next();}});
       // 1.2.0-alpha.15: o medidor de senha do WooCommerce só reage a keyup/change; com preenchimento automático ele surgia no blur,
       // empurrava o botão e o primeiro toque em "Cadastre-se" caía fora. Atualiza o medidor já na digitação/preenchimento.
       var pw=$('#reg_password',rf);if(pw&&window.jQuery)['input','change'].forEach(function(t){pw.addEventListener(t,function(){window.jQuery(pw).trigger('keyup');});}); // digitação, colagem e preenchimento automático (alpha.16: também change)
-      goStep(0,false);rf.classList.add('is-guided');}
+      goStep(0,false);rf.classList.add('is-guided');d.dispatchEvent(new CustomEvent('agm:steps'));}
   }
 
   /* rastreio: exemplos curtos no lugar dos textos longos do WooCommerce */

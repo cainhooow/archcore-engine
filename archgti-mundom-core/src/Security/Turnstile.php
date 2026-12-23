@@ -33,17 +33,20 @@ final class Turnstile {
         if ($token === '' || strlen($token) > 2048) return self::fail('missing', 'Confirme que você não é um robô e envie novamente.');
         $id = 'ag_ts_' . substr(hash('sha256', $action . '|' . $token), 0, 40);
         if (isset(self::$passed[$id])) return true;
-        if (self::alreadyUsed($id)) return self::fail('replay', 'A verificação de segurança já foi usada. Aguarde a nova e envie novamente.');
+        $claim = 'ag_ts_' . substr(hash('sha256', $token), 0, 40); // uso único por resposta, seja qual for a ação
+        if (self::alreadyUsed($claim)) return self::fail('replay', 'A verificação de segurança já foi usada. Aguarde a nova e envie novamente.');
         $res = wp_remote_post(self::VERIFY, ['timeout' => 8, 'redirection' => 0, 'body' => array_filter(['secret' => self::secret(), 'response' => $token, 'remoteip' => (string) apply_filters('mundom_client_ip', (string) ($_SERVER['REMOTE_ADDR'] ?? ''))])]);
         $body = is_wp_error($res) || (int) wp_remote_retrieve_response_code($res) !== 200 ? null : json_decode((string) wp_remote_retrieve_body($res), true);
         if (!is_array($body)) return self::fail('unavailable', 'Não foi possível concluir a verificação de segurança agora. Tente novamente em instantes.');
         if (empty($body['success'])) return self::fail('rejected', 'A verificação de segurança expirou ou falhou. Refaça e envie novamente.', (array) ($body['error-codes'] ?? []));
         $hosts = (array) apply_filters('mundom_turnstile_hostnames', [strtolower((string) wp_parse_url(home_url(), PHP_URL_HOST))]);
         if (!in_array(strtolower((string) ($body['hostname'] ?? '')), $hosts, true)) return self::fail('hostname', 'A verificação de segurança não corresponde a esta loja. Atualize a página.');
-        if ((string) ($body['action'] ?? '') !== $action) return self::fail('action', 'A verificação de segurança não corresponde a este formulário. Atualize a página.');
+        // O início do Google também aceita o desafio do formulário onde o botão está (entrar ou criar conta).
+        $accepted = $action === 'google' ? ['google', 'login', 'register'] : [$action];
+        if (!in_array((string) ($body['action'] ?? ''), $accepted, true)) return self::fail('action', 'A verificação de segurança não corresponde a este formulário. Atualize a página.');
         $age = time() - (int) strtotime((string) ($body['challenge_ts'] ?? ''));
         if ($age > self::TTL || $age < -60) return self::fail('expired', 'A verificação de segurança expirou. Refaça e envie novamente.');
-        if (!self::claim($id)) return self::fail('replay', 'A verificação de segurança já foi usada. Aguarde a nova e envie novamente.');
+        if (!self::claim($claim)) return self::fail('replay', 'A verificação de segurança já foi usada. Aguarde a nova e envie novamente.');
         self::$passed[$id] = true;
         return true;
     }
@@ -105,8 +108,8 @@ final class Turnstile {
 
     public static function widget(string $action): void {
         // Início do Google: o botão que ele libera é o irmão anterior (não há formulário próprio).
-        // O desafio do botão do Google só aparece se o Cloudflare precisar de um gesto: sem caixa extra na tela no caso comum.
-        $target = $action === 'google' ? ' data-ag-target=".mm-gbtn" data-appearance="interaction-only"' : '';
+        // Dentro de um formulário com desafio próprio, a tela usa o do formulário e este fica oculto (um só por tela).
+        $target = $action === 'google' ? ' data-ag-target=".mm-gbtn"' : '';
         printf('<div class="ag-turnstile" data-action="%s" data-field="%s" data-sitekey="%s"%s></div>', esc_attr($action), esc_attr(self::fieldFor($action)), esc_attr(self::siteKey()), $target);
         self::script();
     }

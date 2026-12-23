@@ -20,6 +20,10 @@ foreach ([['hostname', ['hostname' => 'outro.example'], 'hostname'], ['ação', 
 $reply = null; $t('Cloudflare fora do ar: não passa', $code(T::check('login', $tk())) === 'mundom_turnstile_unavailable');
 update_option(T::OPTION, ['login' => true, 'register' => false, 'checkout' => true]);
 $t('interruptores independentes', T::enabled('login') && !T::enabled('register') && T::enabled('checkout'));
+update_option(T::OPTION, ['login' => true, 'register' => false, 'checkout' => true]);
+foreach (['google', 'login', 'register'] as $a) { $reply = $ok($a); $t("Google aceita o desafio do formulário ($a)", $code(T::check('google', $tk())) === 'ok'); }
+$reply = $ok('checkout'); $t('Google recusa desafio de outra tela', $code(T::check('google', $tk())) === 'mundom_turnstile_action');
+$reply = $ok('login'); $x = $tk(); $t('resposta usada no login', $code(T::check('login', $x)) === 'ok'); $t('a mesma resposta não vale de novo no Google', $code(T::check('google', $x)) === 'mundom_turnstile_replay');
 $_POST = []; $e = apply_filters('woocommerce_process_login_errors', new WP_Error(), 'u', 'p'); $t('login Woo sem token é barrado', $e->has_errors());
 $e = apply_filters('woocommerce_process_registration_errors', new WP_Error(), 'u', 'p', 'a@example.invalid'); $t('cadastro desligado segue livre', !in_array('mundom_turnstile_missing', $e->get_error_codes(), true));
 $e = new WP_Error(); do_action('woocommerce_after_checkout_validation', [], $e); $t('checkout sem token é barrado', in_array('mundom_turnstile_missing', $e->get_error_codes(), true));
