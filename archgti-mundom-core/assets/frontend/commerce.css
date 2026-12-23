@@ -68,7 +68,7 @@ body.archcore *,body.archcore *::before,body.archcore *::after{box-sizing:border
 .ac-hero__in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;gap:24px;min-height:clamp(520px,64vh,640px)}
 .ac-hero__copy{display:flex;flex-direction:column;gap:22px;padding-block:56px;position:relative;z-index:2}
 .ac-hero__title{margin:0;font:800 clamp(42px,5.4vw,78px)/1 var(--ac-font-head)!important;letter-spacing:-.035em!important}
-.ac-hero__title em{font-style:normal;color:var(--ac-accent,#3b7bff);background:linear-gradient(90deg,var(--ac-accent,#3b7bff),var(--ac-accent2,#7ea8ff));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.ac-hero__title em{font-style:normal;color:var(--ac-accent2,#7ea8ff)}
 .ac-hero__text{margin:0;max-width:520px;color:#c7cdd9;font-size:17px;line-height:1.65}
 .ac-hero__ctas{display:flex;flex-wrap:wrap;gap:12px}
 .ac-hero__trust{list-style:none;display:flex;flex-wrap:wrap;gap:8px 20px;margin:4px 0 0;padding:0;color:var(--ac-muted);font-size:13px}.ac-hero__trust li{display:flex;align-items:center;gap:6px}.ac-hero__trust .ac-i{color:var(--ac-accent2)}
@@ -125,7 +125,7 @@ html[data-ag-theme="light"] :is(.ac-hdr__act,.ac-hdr__burger,.ac-nav__list>li>a)
 .ac-card__img{width:100%;height:100%!important;object-fit:cover;transition:transform .7s var(--ac-ease)}
 .ac-card:hover .ac-card__img{transform:scale(1.05)}
 .ac-badge{position:absolute;top:12px;left:12px;z-index:2;padding:5px 10px;border-radius:999px;font:700 12px/1 var(--ac-font-body);color:#fff}
-.ac-badge--sale{background:var(--ac-sale,#ff5a5f)}.ac-badge--new{background:var(--ac-accent,#3b7bff)}
+.ac-badge--sale{background:color-mix(in srgb,var(--ac-sale,#ff5a5f) 80%,#000)}.ac-badge--new{background:color-mix(in srgb,var(--ac-accent,#3b7bff) 80%,#000)}
 .ac-card__wish{position:absolute;top:10px;right:10px;z-index:2}
 .ac-card__wish .agw{margin:0}.ac-card__wish .agw p{position:absolute;right:0;top:44px;margin:0;white-space:nowrap;font-size:11px;background:#000;color:#fff;border-radius:8px;padding:0 6px}.ac-card__wish .agw p:empty{display:none}
 .ac-card__wish [data-agw-add]{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:transparent;font-size:0;cursor:pointer;position:relative;box-shadow:0 4px 14px rgba(0,0,0,.18)}
@@ -259,7 +259,7 @@ body.ac-lock{overflow:hidden}body.ac-lock .ac-wafloat,body.ac-lock .ac-mnav{opac
 .archcore select.orderby,.archcore .woocommerce-ordering select{height:42px;border-radius:999px;border:1px solid var(--ac-line);background:var(--ac-surface);color:var(--ac-text);padding:0 36px 0 16px;font:600 13px var(--ac-font-body)}
 .archcore .navigation.pagination{margin-top:32px}.archcore .nav-links{display:flex;gap:8px;justify-content:center}.archcore .page-numbers{display:grid;place-items:center;min-width:44px;height:44px;border-radius:999px;border:1px solid var(--ac-line);text-decoration:none}.archcore .page-numbers.current{background:var(--ac-text);color:var(--ac-ink)}
 .ac-error{text-align:center;padding:clamp(40px,8vw,96px) 0 16px;display:flex;flex-direction:column;align-items:center;gap:14px;background:radial-gradient(500px 260px at 50% 30%,rgba(var(--ac-accent-rgb,59,123,255),.22),transparent 70%)}
-.ac-error__code{margin:0;font:800 clamp(90px,16vw,180px)/.9 var(--ac-font-head);letter-spacing:-.05em;background:linear-gradient(180deg,#fff,rgba(var(--ac-accent2-rgb,126,168,255),.3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ac-error__code{margin:0;font:800 clamp(90px,16vw,180px)/.9 var(--ac-font-head);letter-spacing:-.05em;color:var(--ac-accent2,#7ea8ff)}
 .ac-error p{color:var(--ac-muted);max-width:460px;margin:0}
 .ac-page{font-size:16px;line-height:1.8;color:#d5dbe6;text-align:left}.ac-page>*:first-child{margin-top:0}.ac-page h2,.ac-page h3{margin:1.6em 0 .5em}.ac-page a{color:var(--ac-accent2)}
 .ac-post{padding:20px;border:1px solid var(--ac-line);border-radius:20px;background:var(--ac-surface)}
@@ -440,7 +440,7 @@ body.ac-lock{overflow:hidden}body.ac-lock .ac-wafloat,body.ac-lock .ac-mnav{opac
 .archcore div.product p.stock.in-stock{display:flex;align-items:center;gap:8px;margin:4px 0 12px;font:500 14px/1.4 var(--ac-font-body);color:var(--ac-text);font-variant-numeric:tabular-nums}
 .archcore div.product p.stock.in-stock::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--ac-accent)}
 .archcore div.product .product_meta{font-size:13px;color:var(--ac-muted);display:flex;flex-direction:column;gap:4px;padding-top:12px;border-top:1px solid var(--ac-line)}.archcore div.product .product_meta a{color:#c7cdd9}
-.archcore div.product .onsale{position:absolute;z-index:3;top:calc(clamp(16px,3vw,32px) + 16px);left:16px;padding:6px 12px;border-radius:999px;background:var(--ac-sale);color:#fff;font:700 13px var(--ac-font-body)}
+.archcore div.product .onsale{position:absolute;z-index:3;top:calc(clamp(16px,3vw,32px) + 16px);left:16px;padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--ac-sale,#ff5a5f) 80%,#000);color:#fff;font:700 13px var(--ac-font-body)}
 .archcore div.product .woocommerce-tabs,.archcore div.product .related,.archcore div.product .upsells{grid-column:1/-1}
 /* 1.2.0-alpha.15 — adaptadores do produto (plugins ativos): swatches (variation-swatches-woo), botão animado,
    abas e simulador de frete (shipping-simulator-for-woocommerce). Só aparência; regras e cálculos continuam nos plugins. */
@@ -543,7 +543,7 @@ body.ac-lock{overflow:hidden}body.ac-lock .ac-wafloat,body.ac-lock .ac-mnav{opac
 @media(max-width:640px){
   .ac-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ac-tile{border-radius:18px}.ac-tile__txt{left:10px;right:8px;bottom:9px}.ac-tile__txt strong{font-size:14px}.ac-tile__txt small{display:none}
   .ac-products{--c:2!important;gap:10px}
-  .ac-card{border-radius:20px}.ac-card__body{padding:10px 12px 12px;gap:4px}.ac-card__title{font-size:13px!important}.ac-card__price{font-size:16px}.ac-sizes button{height:30px;min-width:32px;padding:0 8px}.ac-add{height:40px;font-size:13px}
+  .ac-card{border-radius:20px}.ac-card__body{padding:10px 12px 12px;gap:4px}.ac-card__title{font-size:13px!important}.ac-card__price{font-size:16px}.ac-sizes button{height:36px;min-width:36px;padding:0 8px}.ac-add{height:40px;font-size:13px}
   .ac-card__wish [data-agw-add]{width:34px;height:34px}
   .ac-chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1 * var(--ac-gutter));padding-inline:var(--ac-gutter);scrollbar-width:none}.ac-chips button{flex:none}
   .ac-shead{align-items:flex-start;flex-direction:column;gap:8px}
@@ -763,4 +763,4 @@ body:has(.agce-hub) .ac-phero[data-width=narrow] .ac-wrap{max-width:var(--ac-max
 .ac-tl{background-color:var(--ac-surface,#0f131c);color:var(--ac-text,#f4f6fb);border-color:var(--ac-line,rgba(255,255,255,.12))}.ac-tl__item:not(:last-child)::before{background:var(--ac-line,rgba(255,255,255,.18))}.ac-tl__dot{border-color:var(--ac-line,rgba(255,255,255,.3))}
 .ac-track__form input{width:100%;box-sizing:border-box}
 /* release marker (MUNDO-234): verified against served content after a deploy; must equal ARCHGTI_MUNDOM_VERSION (tests/cache-scope.php) */
-:root{--agm-release:"1.2.0-alpha.44"}
+:root{--agm-release:"1.2.0-alpha.45"}

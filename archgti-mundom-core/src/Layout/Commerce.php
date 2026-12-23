@@ -225,6 +225,8 @@ final class Commerce {
         // página: cards .ac-card da vitrine e um único título (o do cabeçalho da página). Produtos, ordem, campanhas e cupons seguem do CE.
         // Rótulo acessível do seletor de ordenação: a tradução do WooCommerce para "Shop order" é "Pedido da loja".
         add_filter('gettext_woocommerce',static fn($t,$x)=>$x==='Shop order'?'Ordenar produtos':$t,10,2);
+        // Atributo cadastrado com ":" no nome ("tamanhos:") virava "TAMANHOS: : 38" junto da opção escolhida.
+        add_filter('woocommerce_attribute_label',static fn($l)=>rtrim((string)$l,' :'),20);
         // Produto (pedido do operador 06/12): no lugar do card único, carrossel com os cupons e campanhas ativos que valem para este produto
         // (locais do produto primeiro, depois os gerais da loja). agce_eligible() aplica datas, pausa, público e alvo; nada é recalculado aqui.
         add_filter('agce_product_offers_html',static function($h,$product){

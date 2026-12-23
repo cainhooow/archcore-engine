@@ -120,7 +120,7 @@ body.ac-flow #ac-main .button:active{transform:translateY(1px)}
 body.ac-flow #ac-main .checkout-actions{display:none}
 
 /* Notificações */
-body.ac-flow #ac-main .woocommerce-error,body.ac-flow #ac-main .woocommerce-message,body.ac-flow #ac-main .woocommerce-info{margin:0 0 16px;padding:14px 18px;border:1px solid var(--f-line);border-left:3px solid var(--f-acc);border-radius:12px;background:var(--ac-surface);color:var(--ac-text);list-style:none}
+body.ac-flow #ac-main .woocommerce-error,body.ac-flow #ac-main .woocommerce-message,body.ac-flow #ac-main .woocommerce-info{margin:0 0 16px;padding:14px 18px;border:1px solid color-mix(in srgb,var(--f-acc) 55%,var(--f-line));border-radius:12px;background:var(--ac-surface);color:var(--ac-text);list-style:none}
 body.ac-flow #ac-main .woocommerce-error{border-left-color:#ff4d6d}
 body.ac-flow #ac-main .woocommerce-error::before,body.ac-flow #ac-main .woocommerce-message::before,body.ac-flow #ac-main .woocommerce-info::before{display:none}
 

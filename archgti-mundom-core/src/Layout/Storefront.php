@@ -152,7 +152,7 @@ final class Storefront {
                     .'<a class="ac-hdr__logo" href="'.esc_url(home_url('/')).'" aria-label="'.esc_attr(get_bloginfo('name')).' – início">'.$logo.'</a>'
                     .self::searchForm($p['placeholder'])
                     .'<div class="ac-hdr__actions">'
-                    .($p['account']?'<a class="ac-hdr__act ac-hdr__acc" href="'.esc_url($acc).'">'.self::icon('user',22).'<span>'.(is_user_logged_in()?'Conta':'Entrar').'</span></a>':'')
+                    .($p['account']?'<a class="ac-hdr__act ac-hdr__acc" href="'.esc_url($acc).'" aria-label="'.(is_user_logged_in()?'Conta':'Entrar').'">'.self::icon('user',22).'<span>'.(is_user_logged_in()?'Conta':'Entrar').'</span></a>':'')
                     .($p['wishlist']!==''?'<a class="ac-hdr__act ac-hdr__fav" href="'.esc_url($p['wishlist']).'" aria-label="Favoritos">'.self::icon('heart',22).'</a>':'')
                     .'<button type="button" class="ac-hdr__act ac-hdr__bag" data-ac-sheet="ac-bag" aria-controls="ac-bag">'.self::icon('bag',22).'<span class="ac-hdr__baglbl">Sacola</span><span class="ac-count" data-ac-count'.($n?'':' hidden').'>'.(int)$n.'</span><span class="screen-reader-text"> itens</span></button>'
                     .'</div></div>'.($menu?'<nav class="ac-nav" aria-label="Principal"><div class="ac-wrap">'.$menu.'</div></nav>':'').'</div>'
