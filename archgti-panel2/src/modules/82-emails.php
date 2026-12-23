@@ -83,7 +83,7 @@ archpanel2_resource([
     'actions' => [
         'ativar' => ['label' => 'Ativar', 'bulk' => true, 'cap' => 'manage_woocommerce', 'run' => static fn(string $id) => ap2_mail_toggle($id, 'yes')],
         'desativar' => ['label' => 'Desativar', 'bulk' => true, 'cap' => 'manage_woocommerce', 'danger' => true, 'confirm' => 'Este e-mail deixará de ser enviado. Continuar?', 'run' => static fn(string $id) => ap2_mail_toggle($id, 'no')],
-        'testar' => ['label' => 'Enviar teste', 'cap' => 'manage_woocommerce', 'fields' => [['key' => 'to', 'label' => 'Enviar para', 'type' => 'email', 'required' => true]],
+        'testar' => ['label' => 'Enviar teste', 'featured' => true, 'cap' => 'manage_woocommerce', 'fields' => [['key' => 'to', 'label' => 'Enviar para', 'type' => 'email', 'required' => true]],
             'run' => static function (string $id, array $d) {
                 $e = ap2_mail_get($id);
                 if (is_wp_error($e)) return $e;

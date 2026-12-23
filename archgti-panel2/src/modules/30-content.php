@@ -226,11 +226,11 @@ archpanel2_resource([
     },
     'update' => static fn(string $id, array $data) => is_wp_error(wp_update_comment(['comment_ID' => (int) $id, 'comment_content' => $data['content'] ?? get_comment((int) $id)->comment_content], true)) ? archpanel2_error('Não foi possível salvar.') : true,
     'actions' => [
-        'aprovar' => $ap2_comment_status('approve', 'Aprovar'),
+        'aprovar' => ['featured' => true] + $ap2_comment_status('approve', 'Aprovar'),
         'reter' => $ap2_comment_status('hold', 'Tornar pendente'),
         'spam' => $ap2_comment_status('spam', 'Marcar como spam'),
         'lixeira' => $ap2_comment_status('trash', 'Mover para a lixeira', ['danger' => true, 'confirm' => 'Mover para a lixeira?']),
-        'responder' => ['label' => 'Responder', 'cap' => 'moderate_comments', 'fields' => [['key' => 'reply', 'label' => 'Resposta pública', 'type' => 'textarea', 'required' => true]],
+        'responder' => ['label' => 'Responder', 'featured' => true, 'cap' => 'moderate_comments', 'fields' => [['key' => 'reply', 'label' => 'Resposta pública', 'type' => 'textarea', 'required' => true]],
             'run' => static function (string $id, array $data) {
                 $c = get_comment((int) $id);
                 $user = wp_get_current_user();

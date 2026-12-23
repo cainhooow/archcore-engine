@@ -126,7 +126,7 @@ final class Api {
             if (!current_user_can($action['cap'] ?? $def['caps']['update'] ?? $def['cap'] ?? 'manage_options')) continue;
             if ($values !== null && isset($action['visible']) && !($action['visible'])($values)) continue;
             $fields = $action['fields'] ?? [];
-            $out[] = ['id' => $key, 'label' => $action['label'], 'confirm' => $action['confirm'] ?? '', 'danger' => !empty($action['danger']), 'bulk' => !empty($action['bulk']),
+            $out[] = ['id' => $key, 'label' => $action['label'], 'confirm' => $action['confirm'] ?? '', 'danger' => !empty($action['danger']), 'bulk' => !empty($action['bulk']), 'featured' => !empty($action['featured']),
                 'fields' => is_callable($fields) ? $fields($values) : $fields];
         }
         return $out;

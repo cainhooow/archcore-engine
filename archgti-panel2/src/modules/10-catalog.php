@@ -395,7 +395,7 @@ archpanel2_resource([
                 $p = ap2_product($id);
                 return is_wp_error($p) ? $p : ap2_ship_simulate($p, (string) ($data['postcode'] ?? ''));
             }],
-        'publicar' => ['label' => 'Aprovar e publicar', 'cap' => 'publish_products', 'bulk' => true, 'visible' => static fn($v) => in_array($v['status'], ['draft', 'pending'], true),
+        'publicar' => ['label' => 'Aprovar e publicar', 'featured' => true, 'cap' => 'publish_products', 'bulk' => true, 'visible' => static fn($v) => in_array($v['status'], ['draft', 'pending'], true),
             'run' => static function (string $id) {
                 $p = ap2_product($id);
                 if (is_wp_error($p)) return $p;
@@ -405,7 +405,7 @@ archpanel2_resource([
                 $p->save();
                 return true;
             }],
-        'rascunho' => ['label' => 'Mudar para rascunho', 'cap' => 'edit_products', 'bulk' => true, 'visible' => static fn($v) => !in_array($v['status'], ['draft', 'trash'], true),
+        'rascunho' => ['label' => 'Mudar para rascunho', 'featured' => true, 'cap' => 'edit_products', 'bulk' => true, 'visible' => static fn($v) => !in_array($v['status'], ['draft', 'trash'], true),
             'run' => static function (string $id) { $p = ap2_product($id); if (is_wp_error($p)) return $p; $p->set_status('draft'); $p->save(); return true; }],
         'reverter' => ['label' => 'Reverter última alteração', 'cap' => 'edit_products', 'confirm' => 'Restaurar nome, textos, preços, situação e categorias anteriores?', 'visible' => static fn($v) => !empty($v['_has_previous']),
             'run' => static function (string $id) {
@@ -429,7 +429,7 @@ archpanel2_resource([
                 WC_Product_Variable::sync($p->get_id());
                 return ['message' => $count . ' variação(ões) criada(s).'];
             }],
-        'estoque' => ['label' => 'Ajustar estoque', 'cap' => 'edit_products', 'bulk' => true, 'visible' => static fn($v) => $v['type'] === 'simple',
+        'estoque' => ['label' => 'Ajustar estoque', 'featured' => true, 'cap' => 'edit_products', 'bulk' => true, 'visible' => static fn($v) => $v['type'] === 'simple',
             'fields' => [['key' => 'quantity', 'label' => 'Quantidade em estoque', 'type' => 'integer', 'required' => true, 'min' => 0]],
             'run' => static function (string $id, array $data) {
                 $p = ap2_product($id);

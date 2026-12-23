@@ -178,7 +178,7 @@ archpanel2_resource([
                 $r = \ArchGTi\Panel2\Tracking::add($o, 'read', 'store', get_current_user_id(), '', 'read');
                 return is_wp_error($r) ? $r : true;
             }],
-        'nota' => ['label' => 'Adicionar nota', 'fields' => [
+        'nota' => ['label' => 'Adicionar nota', 'featured' => true, 'fields' => [
                 ['key' => 'note', 'label' => 'Nota', 'type' => 'textarea', 'required' => true, 'max' => 2000],
                 ['key' => 'customer', 'label' => 'Enviar ao cliente por e-mail', 'type' => 'boolean'],
             ],
@@ -188,7 +188,7 @@ archpanel2_resource([
                 $o->add_order_note($data['note'], !empty($data['customer']), true);
                 return true;
             }],
-        'situacao' => ['label' => 'Mudar situação', 'confirm' => 'A mudança pode enviar e-mail ao cliente e movimentar estoque.', 'fields' => static function (?array $values) {
+        'situacao' => ['label' => 'Mudar situação', 'featured' => true, 'confirm' => 'A mudança pode enviar e-mail ao cliente e movimentar estoque.', 'fields' => static function (?array $values) {
                 $allowed = ['pending' => ['processing', 'on-hold', 'cancelled'], 'on-hold' => ['processing', 'cancelled', 'pending'], 'processing' => ['completed', 'on-hold', 'cancelled'], 'completed' => ['processing'], 'failed' => ['pending', 'cancelled'], 'cancelled' => ['pending'], 'checkout-draft' => ['pending', 'cancelled']];
                 $labels = ap2_statuses();
                 $next = $values ? ($allowed[$values['_status']] ?? []) : [];

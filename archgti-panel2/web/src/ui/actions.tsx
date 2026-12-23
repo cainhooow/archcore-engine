@@ -12,7 +12,7 @@ type Result = { message?: string; secretLink?: string; secret?: string; download
 
 export type ExtraAction = { label: string; onSelect: () => void; danger?: boolean };
 
-export function Actions({ actions, run, after, extra = [] }: { actions: Action[]; run: (action: Action, values: Values, confirm: boolean) => Promise<Result>; after: () => void; extra?: ExtraAction[] }) {
+export function Actions({ actions, run, after, extra = [], collapse = false }: { actions: Action[]; run: (action: Action, values: Values, confirm: boolean) => Promise<Result>; after: () => void; extra?: ExtraAction[]; collapse?: boolean }) {
   const [open, setOpen] = useState<Action | null>(null);
   const [values, setValues] = useState<Values>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -55,10 +55,10 @@ export function Actions({ actions, run, after, extra = [] }: { actions: Action[]
   };
   return (
     <>
-      {/* Até três ações ficam à vista; acima disso, as duas primeiras seguras e o restante num menu só. */}
+      {/* No registro: até três ações ficam à vista; acima disso, as duas principais (featured) e o restante num menu só. */}
       {(() => {
-        const overflow = actions.length + extra.length > 3;
-        const shown = overflow ? actions.filter((a) => !a.danger).slice(0, 2) : actions;
+        const overflow = collapse && actions.length + extra.length > 3;
+        const shown = overflow ? actions.filter((a) => !a.danger).sort((a, b) => Number(!!b.featured) - Number(!!a.featured)).slice(0, 2) : actions;
         const rest = actions.filter((a) => !shown.includes(a));
         const items = [...rest.map((a) => ({ label: a.label, danger: !!a.danger, onSelect: () => start(a) })), ...extra];
         const menu = [...items.filter((i) => !i.danger), ...items.filter((i) => i.danger)];

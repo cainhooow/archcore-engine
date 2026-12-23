@@ -56,6 +56,12 @@ const value = async (key, root = scope()) => (await reveal(key, root)).locator('
 const submit = (label = 'Salvar') => scope().locator('button[type=submit]', { hasText: label }).click();
 const saved = async () => { await submit(); await toast(/salv/i); };
 const created = async (screen, label = screen === 'produtos' ? 'Salvar rascunho' : 'Criar') => { await submit(label); await page.waitForURL(new RegExp(`${screen}/(?!novo)[^/]+$`)); await page.locator('main h1').filter({ hasNotText: /^Nov[oa] / }).waitFor(); await idle(); return page.url().split('/').pop(); };
+// "Excluir" fica à vista ou, em telas com muitos comandos, dentro de "Mais ações".
+async function removeRecord() {
+  const direct = scope().getByRole('button', { name: 'Excluir', exact: true }).first();
+  if (await direct.waitFor({ timeout: 900 }).then(() => true, () => false)) return direct.click();
+  await scope().getByRole('button', { name: 'Mais ações' }).click(); await page.getByRole('menuitem', { name: 'Excluir', exact: true }).click();
+}
 async function action(label, values = {}, expect = /Conclu|criad|Teste|Cache|removid|recalcul|Verifica|Link/i) {
   const direct = scope().getByRole('button', { name: label, exact: true }).first();
   if (await direct.waitFor({ timeout: 900 }).then(() => true, () => false)) await direct.click();
@@ -125,7 +131,7 @@ let product, variable;
 await t('G02', 'enviar mídia', async () => { await go('midia'); await upload('navegador.png'); await scope().locator('input[type=file]').setInputFiles({ name: 'ruim.exe', mimeType: 'application/octet-stream', buffer: Buffer.from('MZ') }); await toast(/não permitido/i); });
 await t('G01', 'listar e buscar mídia', async () => { await go('midia'); await page.getByRole('search').locator('input[type=search]').fill('camisa'); await page.waitForURL(/search=camisa/); await page.locator('tbody').getByRole('link', { name: 'Foto camisa' }).waitFor(); });
 await t('G03', 'texto alternativo', async () => { await openFirst('midia', 'camisa'); await fill('alt', 'Camisa azul'); await saved(); await page.reload(); await field('alt').waitFor(); assert.equal(await value('alt'), 'Camisa azul'); });
-await t('G04', 'excluir mídia', async () => { await openFirst('midia', 'navegador'); await scope().getByRole('button', { name: 'Excluir' }).click(); await page.getByRole('button', { name: 'Excluir definitivamente' }).click(); await toast(/Exclu/); await page.waitForURL(/midia(\?[^/]*)?$/); await page.getByText('0 registro(s)').waitFor(); });
+await t('G04', 'excluir mídia', async () => { await openFirst('midia', 'navegador'); await removeRecord(); await page.getByRole('button', { name: 'Excluir definitivamente' }).click(); await toast(/Exclu/); await page.waitForURL(/midia(\?[^/]*)?$/); await page.getByText('0 registro(s)').waitFor(); });
 await t('P06', 'categoria', async () => { await go('categorias-de-produto/novo'); await fill('name', 'Bermudas UI'); await created('categorias-de-produto'); await fill('description', 'via navegador'); await saved(); });
 await t('P07', 'tag', async () => { await go('tags-de-produto/novo'); await fill('name', 'Verão UI'); await created('tags-de-produto'); await fill('name', 'Verão UI 2'); await saved(); });
 await t('P02', 'criar simples', async () => { await go('produtos'); await page.getByRole('button', { name: 'Novo produto', exact: true }).click(); await page.getByRole('link', { name: 'Usar formulário completo' }).click(); await field('name').waitFor(); await fill('name', 'Bermuda UI'); await tab('Preço e estoque'); await fill('regular_price', '89,90'); await tab('Informações'); await field('categories').getByLabel('Bermudas UI').check(); await field('tags').getByLabel('Camisas').count(); product = await created('produtos'); await tab('Preço e estoque'); assert.equal(await value('regular_price'), '89,90'); });
@@ -177,7 +183,7 @@ await t('V10', 'vendas: filtros, comparação, exportação e origem', async () 
   assert.match(download.suggestedFilename(), /\.csv$/);
   for (const id of ['vendas-origem', 'vendas-produtos', 'vendas-clientes', 'vendas-pagamento', 'vendas-horarios']) { await go(id); await page.locator('main h1').waitFor(); await page.getByLabel('Período').waitFor(); await page.screenshot({ path: SHOTS + '/' + id + '.png', fullPage: true }); }
 });
-await t('P13', 'lixeira e restauração', async () => { await go('produtos/novo?completo=1'); await fill('name', 'Descartar UI'); const id = await created('produtos'); await action('Mover para a lixeira'); await action('Restaurar da lixeira'); await action('Mover para a lixeira'); await scope().getByRole('button', { name: 'Excluir' }).click(); await page.getByRole('button', { name: 'Excluir definitivamente' }).click(); await toast(/Exclu/); await go('produtos/' + id); await page.getByRole('alert').getByText('não encontrado').waitFor(); });
+await t('P13', 'lixeira e restauração', async () => { await go('produtos/novo?completo=1'); await fill('name', 'Descartar UI'); const id = await created('produtos'); await action('Mover para a lixeira'); await action('Restaurar da lixeira'); await action('Mover para a lixeira'); await removeRecord(); await page.getByRole('button', { name: 'Excluir definitivamente' }).click(); await toast(/Exclu/); await go('produtos/' + id); await page.getByRole('alert').getByText('não encontrado').waitFor(); });
 await t('P14', 'qualidade', async () => { await go('qualidade-do-catalogo'); await sectionTable('Para corrigir').locator('tbody a').first().click(); await page.waitForURL(/produtos\/\d+/); });
 
 /* Vendas */
@@ -194,7 +200,7 @@ await t('C04', 'criar cliente', async () => { await go('clientes/novo'); await f
 await t('C03', 'editar contato', async () => { await openFirst('clientes', 'ui.cliente'); await fill('billing_phone', '13988887777'); await saved(); await page.reload(); await field('billing_phone').waitFor(); assert.equal(await value('billing_phone'), '13988887777'); });
 await t('U01', 'criar usuário', async () => { await go('usuarios/novo'); await fill('login', 'ui_equipe'); await fill('email', 'ui.equipe@example.invalid'); await fill('role', 'editor'); await created('usuarios'); });
 await t('U02', 'alterar papel', async () => { await openFirst('usuarios', 'ui_equipe'); await fill('role', 'author'); await saved(); await go('usuarios/1'); await fill('role', 'editor'); await submit(); await toast(/própria função/); });
-await t('U03', 'excluir usuário', async () => { await openFirst('usuarios', 'ui_equipe'); await scope().getByRole('button', { name: 'Excluir' }).click(); await page.getByRole('button', { name: 'Excluir definitivamente' }).click(); await toast(/Exclu/); });
+await t('U03', 'excluir usuário', async () => { await openFirst('usuarios', 'ui_equipe'); await removeRecord(); await page.getByRole('button', { name: 'Excluir definitivamente' }).click(); await toast(/Exclu/); });
 await t('K01', 'cupom', async () => { await go('cupons/novo'); await fill('code', 'UI15'); await fill('amount', '15'); await fill('status', 'publish'); await created('cupons'); await fill('amount', '12'); await saved(); });
 await t('K02', 'restrições', async () => { await openFirst('cupons', 'UI15'); await fill('minimum_amount', '80'); await fill('usage_limit', '3'); await fill('date_expires', '2027-10-10'); await fill('individual_use', true); await tags('email_restrictions', ['x@example.invalid']); await saved(); await page.reload(); await field('usage_limit').waitFor(); assert.equal(await value('date_expires'), '2027-10-10'); });
 await t('K03', 'uso', async () => { await openFirst('cupons', 'UI15'); await page.getByText('Usos registrados').waitFor(); });
@@ -203,7 +209,7 @@ await t('K03', 'uso', async () => { await openFirst('cupons', 'UI15'); await pag
 for (const [cap, screen, singular] of [['T01', 'paginas', 'página'], ['T02', 'posts', 'post']]) await t(cap, screen + ' CRUD', async () => {
   await go(screen + '/novo'); await fill('title', 'UI ' + singular); await fill('content', '<p>conteúdo</p>'); const id = await created(screen);
   await fill('status', 'publish'); await saved();
-  await scope().getByRole('button', { name: 'Excluir' }).click(); await page.getByRole('button', { name: 'Excluir definitivamente' }).click(); await toast(/Exclu/);
+  await removeRecord(); await page.getByRole('button', { name: 'Excluir definitivamente' }).click(); await toast(/Exclu/);
   await go(`${screen}/${id}`); await action('Restaurar da lixeira');
 });
 await t('T03', 'taxonomias de posts', async () => { await go('categorias-de-posts/novo'); await fill('name', 'Estilo UI'); await created('categorias-de-posts'); await go('tags-de-posts/novo'); await fill('name', 'moda ui'); await created('tags-de-posts'); await go('posts/novo'); await fill('title', 'Post com termos UI'); await field('categories').getByLabel('Estilo UI').check(); await created('posts'); assert(await field('categories').getByLabel('Estilo UI').isChecked()); });

@@ -5,7 +5,7 @@ export type Field = {
   source?: string; multiple?: boolean; storage?: string; illustration?: string; max?: number; min?: number; default?: unknown;
   rule?: import('./ui/rules').RuleOptions; flow?: import('./ui/flow').FlowOptions;
 };
-export type Action = { id: string; label: string; confirm: string; danger: boolean; bulk: boolean; fields: Field[] };
+export type Action = { id: string; label: string; confirm: string; danger: boolean; bulk: boolean; featured?: boolean; fields: Field[] };
 export type Screen = { href?: string; component?: string; id: string; type: 'resource' | 'settings' | 'view'; label: string; module: string; icon: string; nav: boolean; help: string; workspace?: string; group?: string; create?: boolean; singular?: string };
 export type Favorite = { id: string; label?: string };
 export type Preferences = { theme?: string; favorites?: Favorite[]; recent?: string[]; widgets?: { id: string; on: boolean; size?: string }[] };

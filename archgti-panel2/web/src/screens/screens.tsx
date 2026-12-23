@@ -195,7 +195,7 @@ export function RecordScreen({ screen }: { screen: Screen }) {
           : <a key={l.label} className={s.linkButton} href={l.url} target="_blank" rel="noopener noreferrer">{l.label} ↗</a>)}
         {data.can?.delete && !crowded && <Button variant="danger" onClick={() => setRemoving(true)}>Excluir</Button>}
       </Head>
-      {!guided && !creating && <Actions actions={data.actions} extra={extra} after={() => { client.invalidateQueries({ queryKey: ['record', screen.id, item] }); client.invalidateQueries({ queryKey: ['list'] }); }}
+      {!guided && !creating && <Actions collapse actions={data.actions} extra={extra} after={() => { client.invalidateQueries({ queryKey: ['record', screen.id, item] }); client.invalidateQueries({ queryKey: ['list'] }); }}
         run={(a, values, confirm) => api(`${path}/actions/${a.id}`, 'POST', { values, confirm })} />}
       {!guided && !creating && !data.panelsLast && <Blocks blocks={data.panels as Block[]} />}
       {guided && <Wizard key={item + (params.get('guiado') ?? '')} fields={data.fields} values={data.values} creating={creating} def={data.wizard!} startId={params.get('guiado') || undefined} onSave={saveGuided} onDone={() => navigate(`/${screen.id}/${item}`)} />}

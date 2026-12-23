@@ -68,9 +68,9 @@ if (function_exists('agr_table')) {
         },
         'fields' => [],
         'actions' => [
-            'aprovar' => $moderate('approve', 'Aprovar'), 'reter' => $moderate('hold', 'Tornar pendente'), 'spam' => $moderate('spam', 'Marcar spam'),
+            'aprovar' => $moderate('approve', 'Aprovar', ['featured' => true]), 'reter' => $moderate('hold', 'Tornar pendente'), 'spam' => $moderate('spam', 'Marcar spam'),
             'lixeira' => $moderate('trash', 'Mover para a lixeira', ['danger' => true, 'confirm' => 'Mover para a lixeira?']),
-            'responder' => ['label' => 'Responder', 'cap' => 'moderate_comments', 'fields' => [['key' => 'reply', 'label' => 'Resposta pública', 'type' => 'textarea', 'required' => true, 'max' => 10000]],
+            'responder' => ['label' => 'Responder', 'featured' => true, 'cap' => 'moderate_comments', 'fields' => [['key' => 'reply', 'label' => 'Resposta pública', 'type' => 'textarea', 'required' => true, 'max' => 10000]],
                 'run' => static function (string $id, array $d) use ($can) {
                     $c = $can($id);
                     if (is_wp_error($c)) return $c;
