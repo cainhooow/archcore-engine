@@ -10,6 +10,10 @@ $ok('uma unidade no singular', ($one->get_availability()['availability'] ?? '') 
 $ok('várias no plural', ($many->get_availability()['availability'] ?? '') === '7 unidades disponíveis');
 $ok('sem controle de estoque não inventa número', !preg_match('/\d/', (string) $free->get_availability()['availability']));
 $ok('esgotado não mostra quantidade', null === agce_stock_qty_text($gone));
+$purged = []; add_action('litespeed_purge_post', static function ($id) use (&$purged) { $purged[] = (int) $id; });
+wc_update_product_stock($many, 6);
+$ok('mudar só a quantidade limpa o cache da página', in_array($many->get_id(), $purged, true));
+wc_update_product_stock($many, 7);
 $ok('a linha impressa traz o texto', str_contains(wc_get_stock_html($many), '7 unidades disponíveis'));
 update_option(AGCE_STOCK_QTY_OPTION, '0');
 $ok('desligado pelo lojista: nada é impresso', wc_get_stock_html($many) === '');

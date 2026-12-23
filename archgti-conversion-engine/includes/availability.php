@@ -237,6 +237,17 @@ function agce_availability_changed($id)
 add_action('woocommerce_product_set_stock_status', 'agce_availability_changed', 50);
 add_action('woocommerce_variation_set_stock_status', 'agce_availability_changed', 50);
 
+// A página mostra quantas unidades restam (MUNDO-38): mudar só a quantidade também precisa limpar o cache dela.
+function agce_stock_quantity_changed($product)
+{
+    if (!is_object($product) || get_option('agce_stock_qty', '1') !== '1') return;
+    $page = $product->get_parent_id() ?: $product->get_id();
+    clean_post_cache($page);
+    do_action('litespeed_purge_post', $page);
+}
+add_action('woocommerce_product_set_stock', 'agce_stock_quantity_changed', 50);
+add_action('woocommerce_variation_set_stock', 'agce_stock_quantity_changed', 50);
+
 add_filter('woocommerce_inventory_settings', static function ($settings) {
     $field = ['title' => 'Mostrar só o que dá para comprar', 'desc' => 'Esgotado não volta: oculta esgotados e tamanhos ou cores indisponíveis, bloqueia encomendas e desliga avisos de volta ao estoque. Nada é apagado.', 'id' => AGCE_SELLABLE_OPTION, 'type' => 'checkbox', 'default' => 'no'];
     $last = array_key_last($settings);

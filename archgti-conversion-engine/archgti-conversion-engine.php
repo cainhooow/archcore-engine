@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ArchGTi Conversion Engine
  * Description: Campanhas dinâmicas, captura voluntária de interesse e medição por campanha para WooCommerce.
- * Version: 0.14.0
+ * Version: 0.14.1
  * Author: Cainhooow
  * Requires Plugins: woocommerce
  * Text Domain: archgti-conversion-engine
@@ -10,7 +10,7 @@
 
 defined('ABSPATH') || exit;
 
-define('AGCE_VERSION', '0.14.0');
+define('AGCE_VERSION', '0.14.1');
 define('AGCE_URL', plugin_dir_url(__FILE__));
 
 require __DIR__ . '/includes/campaigns.php';
