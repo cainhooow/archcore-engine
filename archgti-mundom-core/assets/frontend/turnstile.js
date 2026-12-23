@@ -8,7 +8,7 @@
     function fieldOf(el) { return el.dataset.field || 'cf-turnstile-response'; }
     function ready(el) { var i = el.querySelector('[name="' + fieldOf(el) + '"]'); return !!(i && i.value); }
     // Um desafio por formulário: havendo o do próprio formulário, ele libera também o Google e o "Continuar".
-    function formWidget(node) { var f = node.closest('form'); return f ? f.querySelector('.ag-turnstile:not([data-ag-target])') : null; }
+    function formWidget(node) { var f = node.closest('form'); return f ? f.querySelector('.ag-turnstile[data-action="login"],.ag-turnstile[data-action="register"]') : null; }
     function covered(el) { return !!(el.dataset.agTarget && formWidget(el)); }
     function buttons(el) {
         var action = el.dataset.action, form = el.closest('form');
@@ -50,9 +50,10 @@
             var ok = ready(el), n = note(el), broken = failed || el.dataset.agError;
             var text = ok ? '' : (broken
                 ? 'Não foi possível carregar a verificação de segurança. Tente de novo ou desative o bloqueador de anúncios.'
+                : el.dataset.agAsk ? 'Marque a caixa de verificação para continuar.'
                 : el.dataset.agSlow ? 'A verificação está demorando mais que o normal.' : 'Aguardando a verificação de segurança para liberar o envio.');
             if (!ok && n.firstChild.textContent !== text) n.firstChild.textContent = text; // pronto: o texto fica (invisível) para a altura não mudar
-            var offer = !ok && !!(broken || el.dataset.agSlow);
+            var offer = !ok && !!(broken || (el.dataset.agSlow && !el.dataset.agAsk));
             if (n.lastChild.hidden === offer) n.lastChild.hidden = !offer;
             n.classList.toggle('is-ready', ok); // visibility, não hidden: o espaço do aviso fica reservado e nada pula quando o desafio conclui
             buttons(el).forEach(function (b) {
@@ -92,7 +93,9 @@
             el.innerHTML = '';
             el.dataset.agId = turnstile.render(el, {
                 sitekey: el.dataset.sitekey, action: el.dataset.action, 'response-field-name': fieldOf(el), appearance: el.dataset.appearance || 'always', size: 'flexible', language: 'pt-br', 'refresh-expired': 'auto', theme: theme(),
-                callback: function () { delete el.dataset.agError; delete el.dataset.agSlow; soon(); },
+                callback: function () { delete el.dataset.agError; delete el.dataset.agSlow; delete el.dataset.agAsk; soon(); },
+                'before-interactive-callback': function () { el.dataset.agAsk = '1'; soon(); },
+                'after-interactive-callback': function () { delete el.dataset.agAsk; soon(); },
                 'expired-callback': soon, 'timeout-callback': soon,
                 'error-callback': function () { el.dataset.agError = '1'; soon(); }
             });

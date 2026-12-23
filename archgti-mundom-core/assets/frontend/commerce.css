@@ -437,6 +437,8 @@ body.ac-lock{overflow:hidden}body.ac-lock .ac-wafloat,body.ac-lock .ac-mnav{opac
 .archcore .reset_variations{font-size:13px;color:var(--ac-muted)}.archcore .woocommerce-variation-price .price{font:800 24px var(--ac-font-head)}
 .archcore div.product .summary .agw{margin:0}.archcore div.product .summary [data-agw-add]{height:46px;padding:0 20px;border-radius:999px;border:1px solid var(--ac-line);background:transparent;color:var(--ac-text);font:600 14px var(--ac-font-body);cursor:pointer}.archcore div.product .summary [data-agw-add]:hover{border-color:var(--ac-text)}
 .archcore div.product .stock{font-size:13px;color:var(--ac-accent2)}
+.archcore div.product p.stock.in-stock{display:flex;align-items:center;gap:8px;margin:4px 0 12px;font:500 14px/1.4 var(--ac-font-body);color:var(--ac-text);font-variant-numeric:tabular-nums}
+.archcore div.product p.stock.in-stock::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--ac-accent)}
 .archcore div.product .product_meta{font-size:13px;color:var(--ac-muted);display:flex;flex-direction:column;gap:4px;padding-top:12px;border-top:1px solid var(--ac-line)}.archcore div.product .product_meta a{color:#c7cdd9}
 .archcore div.product .onsale{position:absolute;z-index:3;top:calc(clamp(16px,3vw,32px) + 16px);left:16px;padding:6px 12px;border-radius:999px;background:var(--ac-sale);color:#fff;font:700 13px var(--ac-font-body)}
 .archcore div.product .woocommerce-tabs,.archcore div.product .related,.archcore div.product .upsells{grid-column:1/-1}
@@ -761,4 +763,4 @@ body:has(.agce-hub) .ac-phero[data-width=narrow] .ac-wrap{max-width:var(--ac-max
 .ac-tl{background-color:var(--ac-surface,#0f131c);color:var(--ac-text,#f4f6fb);border-color:var(--ac-line,rgba(255,255,255,.12))}.ac-tl__item:not(:last-child)::before{background:var(--ac-line,rgba(255,255,255,.18))}.ac-tl__dot{border-color:var(--ac-line,rgba(255,255,255,.3))}
 .ac-track__form input{width:100%;box-sizing:border-box}
 /* release marker (MUNDO-234): verified against served content after a deploy; must equal ARCHGTI_MUNDOM_VERSION (tests/cache-scope.php) */
-:root{--agm-release:"1.2.0-alpha.43"}
+:root{--agm-release:"1.2.0-alpha.44"}
