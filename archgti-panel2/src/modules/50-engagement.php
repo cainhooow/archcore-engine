@@ -61,7 +61,7 @@ if (function_exists('agr_table')) {
             if (is_wp_error($c)) return $c;
             $replies = get_comments(['parent' => $c->comment_ID, 'status' => 'all', 'number' => 50]);
             return ['_title' => 'Avaliação de ' . $c->comment_author, '_panels' => [
-                ['type' => 'stats', 'items' => [['label' => 'Produto', 'value' => get_the_title($c->comment_post_ID)], ['label' => 'Nota', 'value' => (int) get_comment_meta($c->comment_ID, 'rating', true) . '/5'], ['label' => 'Situação', 'value' => wp_get_comment_status($c)]]],
+                ['type' => 'stats', 'items' => [['label' => 'Produto', 'value' => get_the_title($c->comment_post_ID)], ['label' => 'Nota', 'value' => (int) get_comment_meta($c->comment_ID, 'rating', true) . '/5'], ['label' => 'Situação', 'value' => ['approved' => 'Aprovado', 'unapproved' => 'Pendente', 'spam' => 'Spam', 'trash' => 'Lixeira'][wp_get_comment_status($c)] ?? '—']]],
                 ['type' => 'text', 'title' => 'Comentário do cliente', 'text' => $c->comment_content],
                 ['type' => 'table', 'title' => 'Respostas da loja', 'columns' => ['Autor', 'Resposta'], 'rows' => array_map(static fn($r) => ['cells' => [$r->comment_author, $r->comment_content]], $replies), 'empty' => 'Sem resposta.'],
             ]];

@@ -192,7 +192,7 @@ function Control(props: Props) {
   const common = { id, 'aria-invalid': invalid || undefined };
   switch (field.type) {
     case 'weight': case 'length': return <Measure {...props} />;
-    case 'readonly': return <output id={id} className={s.readonly}>{String(value ?? '')}</output>;
+    case 'readonly': return <output id={id} className={s.readonly}>{field.options?.find((o) => o.value === String(value))?.label ?? String(value ?? '')}</output>;
     case 'boolean': return <input {...common} type="checkbox" role="switch" checked={!!value} onChange={(e) => onChange(e.target.checked)} />;
     case 'textarea': return <textarea {...common} rows={4} value={value ?? ''} onChange={(e) => onChange(e.target.value)} />;
     case 'html': case 'json': return <textarea {...common} rows={8} className={s.code} value={value ?? ''} onChange={(e) => onChange(e.target.value)} />;

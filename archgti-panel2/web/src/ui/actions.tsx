@@ -4,11 +4,15 @@ import { defaults, validate } from '../schema';
 import type { Action, Values } from '../types';
 import { Button, Dialog, useToast } from './core';
 import { FieldList } from './fields';
+import { Ellipsis } from 'lucide-react';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from './kit/dropdown-menu';
 import s from './ui.module.css';
 
 type Result = { message?: string; secretLink?: string; secret?: string; download?: { name: string; mime: string; base64: string }; done?: number; failed?: string[] };
 
-export function Actions({ actions, run, after }: { actions: Action[]; run: (action: Action, values: Values, confirm: boolean) => Promise<Result>; after: () => void }) {
+export type ExtraAction = { label: string; onSelect: () => void; danger?: boolean };
+
+export function Actions({ actions, run, after, extra = [] }: { actions: Action[]; run: (action: Action, values: Values, confirm: boolean) => Promise<Result>; after: () => void; extra?: ExtraAction[] }) {
   const [open, setOpen] = useState<Action | null>(null);
   const [values, setValues] = useState<Values>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -51,7 +55,24 @@ export function Actions({ actions, run, after }: { actions: Action[]; run: (acti
   };
   return (
     <>
-      {actions.length > 0 && <div className={s.actions}>{actions.map((a) => <Button key={a.id} variant={a.danger ? 'danger' : 'secondary'} busy={busy === a.id} onClick={() => start(a)}>{a.label}</Button>)}</div>}
+      {/* Até três ações ficam à vista; acima disso, as duas primeiras seguras e o restante num menu só. */}
+      {(() => {
+        const overflow = actions.length + extra.length > 3;
+        const shown = overflow ? actions.filter((a) => !a.danger).slice(0, 2) : actions;
+        const rest = actions.filter((a) => !shown.includes(a));
+        const items = [...rest.map((a) => ({ label: a.label, danger: !!a.danger, onSelect: () => start(a) })), ...extra];
+        const menu = [...items.filter((i) => !i.danger), ...items.filter((i) => i.danger)];
+        return (shown.length > 0 || menu.length > 0) && <div className={s.actions}>
+          {shown.map((a) => <Button key={a.id} variant={a.danger ? 'danger' : 'secondary'} busy={busy === a.id} onClick={() => start(a)}>{a.label}</Button>)}
+          {menu.length > 0 && <DropdownMenu>
+            <DropdownMenuTrigger asChild><Button busy={!!busy && rest.some((a) => a.id === busy)}><Ellipsis className="mr-1 inline size-4" aria-hidden="true" />Mais ações</Button></DropdownMenuTrigger>
+            <DropdownMenuContent>{menu.map((i, n) => <span key={i.label} className="contents">
+              {i.danger && n > 0 && !menu[n - 1]!.danger && <DropdownMenuSeparator />}
+              <DropdownMenuItem className={i.danger ? 'text-bad' : undefined} onSelect={i.onSelect}>{i.label}</DropdownMenuItem>
+            </span>)}</DropdownMenuContent>
+          </DropdownMenu>}
+        </div>;
+      })()}
       {open && (
         <Dialog title={open.label} onClose={() => setOpen(null)} footer={<><Button onClick={() => setOpen(null)}>Cancelar</Button><Button variant={open.danger ? 'danger' : 'primary'} busy={!!busy} onClick={submit}>Confirmar</Button></>}>
           {open.confirm && <p>{open.confirm}</p>}

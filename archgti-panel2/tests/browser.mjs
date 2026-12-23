@@ -57,7 +57,9 @@ const submit = (label = 'Salvar') => scope().locator('button[type=submit]', { ha
 const saved = async () => { await submit(); await toast(/salv/i); };
 const created = async (screen, label = screen === 'produtos' ? 'Salvar rascunho' : 'Criar') => { await submit(label); await page.waitForURL(new RegExp(`${screen}/(?!novo)[^/]+$`)); await page.locator('main h1').filter({ hasNotText: /^Nov[oa] / }).waitFor(); await idle(); return page.url().split('/').pop(); };
 async function action(label, values = {}, expect = /Conclu|criad|Teste|Cache|removid|recalcul|Verifica|Link/i) {
-  await scope().getByRole('button', { name: label, exact: true }).first().click();
+  const direct = scope().getByRole('button', { name: label, exact: true }).first();
+  if (await direct.waitFor({ timeout: 900 }).then(() => true, () => false)) await direct.click();
+  else { await scope().getByRole('button', { name: 'Mais ações' }).click(); await page.getByRole('menuitem', { name: label, exact: true }).click(); }
   const dialog = page.getByRole('dialog', { name: label });
   if (await dialog.waitFor({ timeout: 900 }).then(() => true, () => false)) {
     for (const [k, v] of Object.entries(values)) await fill(k, v, dialog);

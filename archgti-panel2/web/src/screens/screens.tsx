@@ -179,17 +179,23 @@ export function RecordScreen({ screen }: { screen: Screen }) {
   const toggle = data.wizard ? (guided
     ? <Link className={s.linkButton} to={creating ? `/${screen.id}/novo?completo=1` : `/${screen.id}/${item}`}>Usar formulário completo</Link>
     : <Link className={s.linkButton} to={creating ? `/${screen.id}/novo` : `/${screen.id}/${item}?guiado=${data.wizard.steps[0].id}`}>{creating ? 'Cadastro passo a passo' : 'Editar passo a passo'}</Link>) : null;
+  // Muitos comandos juntos viram um menu: à vista ficam o primeiro link e até duas ações.
+  const crowded = !guided && !creating && (data.actions?.length ?? 0) + (data.links?.length ?? 0) + (data.can?.delete ? 1 : 0) > 3;
+  const extra = crowded ? [
+    ...(data.links ?? []).slice(1).map((l) => ({ label: l.label, onSelect: () => { if (l.legacy) openLegacy(l.legacy, toast); else if (l.to) navigate('/' + l.to); else window.open(l.url, '_blank', 'noopener,noreferrer'); } })),
+    ...(data.can?.delete ? [{ label: 'Excluir', danger: true, onSelect: () => setRemoving(true) }] : []),
+  ] : [];
   return (
     <>
       <Head title={creating ? novo(data.singular) : data.title}>
         {toggle}
         {!creating && data.can?.update && ['paginas','posts','padroes-sincronizados','menus-de-blocos'].includes(screen.id) && <Button onClick={()=>setHistory(true)}>Revisões</Button>}
-        {(data.links ?? []).map((l) => l.legacy ? <Button key={l.label} onClick={() => openLegacy(l.legacy!, toast)}>{l.label} ↗</Button>
+        {(data.links ?? []).slice(0, crowded ? 1 : undefined).map((l) => l.legacy ? <Button key={l.label} onClick={() => openLegacy(l.legacy!, toast)}>{l.label} ↗</Button>
           : l.to ? <Link key={l.label} className={s.linkButton} to={'/' + l.to}>{l.label}</Link>
           : <a key={l.label} className={s.linkButton} href={l.url} target="_blank" rel="noopener noreferrer">{l.label} ↗</a>)}
-        {data.can?.delete && <Button variant="danger" onClick={() => setRemoving(true)}>Excluir</Button>}
+        {data.can?.delete && !crowded && <Button variant="danger" onClick={() => setRemoving(true)}>Excluir</Button>}
       </Head>
-      {!guided && !creating && <Actions actions={data.actions} after={() => { client.invalidateQueries({ queryKey: ['record', screen.id, item] }); client.invalidateQueries({ queryKey: ['list'] }); }}
+      {!guided && !creating && <Actions actions={data.actions} extra={extra} after={() => { client.invalidateQueries({ queryKey: ['record', screen.id, item] }); client.invalidateQueries({ queryKey: ['list'] }); }}
         run={(a, values, confirm) => api(`${path}/actions/${a.id}`, 'POST', { values, confirm })} />}
       {!guided && !creating && !data.panelsLast && <Blocks blocks={data.panels as Block[]} />}
       {guided && <Wizard key={item + (params.get('guiado') ?? '')} fields={data.fields} values={data.values} creating={creating} def={data.wizard!} startId={params.get('guiado') || undefined} onSave={saveGuided} onDone={() => navigate(`/${screen.id}/${item}`)} />}

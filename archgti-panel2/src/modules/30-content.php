@@ -222,7 +222,7 @@ archpanel2_resource([
         $c = get_comment((int) $id);
         if (!$c || $c->comment_type !== 'comment') return archpanel2_error('Comentário não encontrado.', 404);
         return ['content' => $c->comment_content, '_title' => 'Comentário de ' . $c->comment_author, '_status' => wp_get_comment_status($c),
-            '_panels' => [['type' => 'stats', 'items' => [['label' => 'Autor', 'value' => $c->comment_author], ['label' => 'E-mail', 'value' => $c->comment_author_email], ['label' => 'Em', 'value' => get_the_title($c->comment_post_ID)], ['label' => 'Situação', 'value' => wp_get_comment_status($c)]]]]];
+            '_panels' => [['type' => 'stats', 'items' => [['label' => 'Autor', 'value' => $c->comment_author], ['label' => 'E-mail', 'value' => $c->comment_author_email], ['label' => 'Em', 'value' => get_the_title($c->comment_post_ID)], ['label' => 'Situação', 'value' => ['approved' => 'Aprovado', 'unapproved' => 'Pendente', 'spam' => 'Spam', 'trash' => 'Lixeira'][wp_get_comment_status($c)] ?? '—']]]]];
     },
     'update' => static fn(string $id, array $data) => is_wp_error(wp_update_comment(['comment_ID' => (int) $id, 'comment_content' => $data['content'] ?? get_comment((int) $id)->comment_content], true)) ? archpanel2_error('Não foi possível salvar.') : true,
     'actions' => [
