@@ -28,7 +28,7 @@ archpanel2_resource(['id' => 'risco', 'label' => 'Risco comercial', 'singular' =
         $total = (int) $wpdb->get_var("SELECT COUNT(*) FROM $t WHERE $where");
         $rows = (array) $wpdb->get_results($wpdb->prepare("SELECT * FROM $t WHERE $where ORDER BY id DESC LIMIT %d OFFSET %d", $q['per_page'], ($q['page'] - 1) * $q['per_page']), ARRAY_A);
         return ['total' => $total, 'items' => array_map(static fn($r) => ['id' => $r['id'], 'when' => wp_date('d/m H:i', (int) $r['ts']), 'kind' => AP2_RISK_KINDS[$r['kind']] ?? $r['kind'], 'order' => $r['order_id'] ? '#' . $r['order_id'] : '—',
-            'amount' => wp_strip_all_tags(wc_price((float) $r['amount'])), 'flags' => ap2_risk_flags($r['flags']), 'review' => ['legit' => 'Legítimo', 'suspect' => 'Suspeito'][$r['review']] ?? '—'], $rows)];
+            'amount' => html_entity_decode(wp_strip_all_tags(wc_price((float) $r['amount'])), ENT_QUOTES, 'UTF-8'), 'flags' => ap2_risk_flags($r['flags']), 'review' => ['legit' => 'Legítimo', 'suspect' => 'Suspeito'][$r['review']] ?? '—'], $rows)];
     },
     'fields' => [],
     'get' => static function (string $id): array|WP_Error {

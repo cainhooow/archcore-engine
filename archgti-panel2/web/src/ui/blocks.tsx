@@ -58,11 +58,11 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
           <tbody>{block.rows!.map((row, r) => <tr key={r}>{row.cells.map((cell, c) => <td key={c} data-label={block.columns![c]}>{c === 0 && row.to ? <Link to={'/' + row.to}>{cell}</Link> : cell}</td>)}</tr>)}</tbody>
         </table></div>
       ) : <Empty>{block.empty ?? 'Nada para mostrar.'}</Empty>)}
-      {block.type === 'chart' && (
+      {block.type === 'chart' && (block.points!.every((p) => !p.value) ? <Empty>{block.empty ?? 'Nada no período.'}</Empty> : (
         <figure className={s.chart} role="img" aria-label={`${block.title}: ${block.points!.reduce((t, p) => t + p.value, 0)} no total`}>
           {block.points!.map((p) => <span key={p.label} title={`${p.label}: ${p.value}`}><i style={{ height: `${(p.value / Math.max(1, ...block.points!.map((x) => x.value))) * 100}%` }} /><small>{p.label}</small></span>)}
         </figure>
-      )}
+      ))}
       {block.type === 'text' && <p className={s.pre}>{block.text}</p>}
       {block.type === 'image' && <img className={s.preview} src={block.url} alt="Pré-visualização" />}
       {block.type === 'preview' && <Preview block={block} />}

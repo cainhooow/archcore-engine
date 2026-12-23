@@ -70,8 +70,10 @@ export function ListScreen({ screen }: { screen: Screen }) {
     <>
       <Head title={data.label} help={data.help}>
         {data.upload && <label className={s.upload}>{uploading ? 'Enviando…' : 'Enviar arquivo'}<input type="file" multiple disabled={uploading} onChange={(e) => { send(e.target.files); e.target.value = ''; }} /></label>}
-        {data.can.create && <ActionStar id={`${screen.id}/novo`} label={novo(data.singular)} />}
-        {data.can.create && <Button variant="primary" onClick={() => navigate(`/${screen.id}/novo`)}>{novo(data.singular)}</Button>}
+        {data.can.create && <div className="flex items-center gap-1">
+          <Button variant="primary" onClick={() => navigate(`/${screen.id}/novo`)}>{novo(data.singular)}</Button>
+          <ActionStar id={`${screen.id}/novo`} label={novo(data.singular)} />
+        </div>}
       </Head>
       {!!data.summary?.length && (
         <div className="mb-3 grid grid-cols-2 gap-2 md:grid-cols-4" aria-label="Resumo">

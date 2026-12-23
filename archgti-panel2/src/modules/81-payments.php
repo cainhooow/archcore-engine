@@ -107,7 +107,7 @@ archpanel2_resource([
     'id' => 'pagamentos', 'label' => 'Formas de pagamento', 'singular' => 'Forma de pagamento', 'module' => 'Pagamentos', 'icon' => 'tag', 'order' => 45,
     'help' => 'Ative, ordene e configure como seus clientes pagam. As regras de cada gateway (PagBank, Pix, cartão) continuam as do plugin dono; aqui nada cobra, estorna ou chama o banco.',
     'caps' => ['list' => 'manage_woocommerce', 'update' => 'manage_woocommerce'],
-    'columns' => [['key' => 'order', 'label' => 'Ordem'], ['key' => 'title', 'label' => 'Forma'], ['key' => 'env', 'label' => 'Ambiente'], ['key' => 'enabled', 'label' => 'Situação', 'type' => 'status']],
+    'columns' => [['key' => 'title', 'label' => 'Forma'], ['key' => 'order', 'label' => 'Ordem'], ['key' => 'env', 'label' => 'Ambiente'], ['key' => 'enabled', 'label' => 'Situação', 'type' => 'status']],
     'list' => static function (array $q): array {
         $items = [];
         foreach (WC()->payment_gateways()->payment_gateways() as $id => $g) {

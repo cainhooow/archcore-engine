@@ -44,7 +44,7 @@ export function AgendaCard() {
               <b className="text-sm" aria-live="polite">{monthLabel(shown)}</b>
               <button type="button" aria-label="Próximo mês" className="inline-flex size-11 items-center justify-center rounded-lg border border-line bg-surface text-ink shadow-none hover:bg-line" onClick={() => { setMonth(shiftMonth(shown, 1)); setPicked(null); }}><ChevronRight className="size-4" /></button>
             </div>
-            <div className="overflow-x-auto" role="region" aria-label="Calendário do mês, role para ver todos os dias" tabIndex={0}><div role="grid" aria-label={monthLabel(shown)} className="grid min-w-[356px] grid-cols-7 gap-2 text-center text-sm">
+            <div className="overflow-x-auto" role="region" aria-label="Calendário do mês, role para ver todos os dias" tabIndex={0}><div role="grid" aria-label={monthLabel(shown)} className="grid min-w-[300px] grid-cols-7 gap-1 text-center text-sm">
               {WEEK.map((w, i) => <span key={i} role="columnheader" aria-hidden="true" className="text-xs text-muted">{w}</span>)}
               {monthCells(shown).map((d, i) => {
                 if (!d) return <span key={'x' + i} />;

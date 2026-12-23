@@ -454,6 +454,10 @@ function ap2_revisions(int $id): array {
 }
 
 /* ---------- Bloqueios, fila e desempenho ---------- */
+/** Estado de uma mensagem da fila em linguagem da loja. */
+function ap2_msg_state(string $state): string {
+    return ['queued' => 'na fila', 'sending' => 'enviando', 'sent' => 'enviadas', 'failed' => 'com falha', 'cancelled' => 'canceladas', 'held' => 'retidas', 'suppressed' => 'bloqueadas'][$state] ?? $state;
+}
 archpanel2_view([
     'id' => 'entregas', 'label' => 'Entregas e bloqueios', 'module' => 'Marketing', 'icon' => 'shield', 'order' => 45, 'cap' => $cap,
     'blocks' => static function () use ($when): array {
@@ -462,9 +466,9 @@ archpanel2_view([
         $messages = (array) $wpdb->get_results('SELECT * FROM ' . agme_table('messages') . ' ORDER BY id DESC LIMIT 50', ARRAY_A);
         $suppressions = (array) $wpdb->get_results('SELECT reason,source,created_at FROM ' . agme_table('suppressions') . ' ORDER BY created_at DESC LIMIT 50', ARRAY_A);
         return [
-            ['type' => 'stats', 'items' => array_map(static fn($s) => ['label' => 'Mensagens: ' . $s['status'], 'value' => (string) $s['n']], $states) ?: [['label' => 'Mensagens na fila', 'value' => '0']]],
-            ['type' => 'table', 'title' => 'Fila e retornos recentes', 'columns' => ['Criada', 'Situação', 'Detalhe'], 'rows' => array_map(static fn($m) => ['cells' => [$when($m['created_at'] ?? ''), (string) $m['status'], (string) ($m['detail'] ?? '')]], $messages), 'empty' => 'Fila vazia.'],
-            ['type' => 'table', 'title' => 'Lista de bloqueio', 'columns' => ['Quando', 'Motivo', 'Origem'], 'rows' => array_map(static fn($s) => ['cells' => [$when($s['created_at']), $s['reason'], $s['source']]], $suppressions), 'empty' => 'Nenhum bloqueio.', 'note' => 'Endereços são guardados apenas como código; consulte pelo cadastro do contato.'],
+            ['type' => 'stats', 'items' => array_map(static fn($s) => ['label' => 'Mensagens ' . ap2_msg_state((string) $s['status']), 'value' => (string) $s['n']], $states) ?: [['label' => 'Mensagens na fila', 'value' => '0']]],
+            ['type' => 'table', 'title' => 'Fila e retornos recentes', 'columns' => ['Criada', 'Situação', 'Detalhe'], 'rows' => array_map(static fn($m) => ['cells' => [$when($m['created_at'] ?? ''), ap2_msg_state((string) $m['status']), (string) ($m['detail'] ?? '')]], $messages), 'empty' => 'Fila vazia.'],
+            ['type' => 'table', 'title' => 'Lista de bloqueio', 'columns' => ['Quando', 'Motivo', 'Origem'], 'rows' => array_map(static fn($s) => ['cells' => [$when($s['created_at']), ['unsubscribed' => 'Pediu para sair', 'bounce' => 'E-mail devolvido', 'complaint' => 'Marcou como spam'][$s['reason']] ?? $s['reason'], $s['source']]], $suppressions), 'empty' => 'Nenhum bloqueio.', 'note' => 'Endereços são guardados apenas como código; consulte pelo cadastro do contato.'],
         ];
     },
     'actions' => ['bloquear' => ['label' => 'Bloquear um endereço', 'cap' => $cap, 'confirm' => 'Este endereço não receberá campanhas.', 'fields' => [['key' => 'email', 'label' => 'E-mail', 'type' => 'email', 'required' => true]],
@@ -479,7 +483,7 @@ archpanel2_view([
         foreach ((array) $wpdb->get_col('SELECT id FROM ' . agme_table('campaigns') . ' ORDER BY id DESC LIMIT 20') as $id) {
             $r = agme_campaign_get($id);
             $counts = (array) $wpdb->get_results($wpdb->prepare('SELECT status,COUNT(*) n FROM ' . agme_table('messages') . ' WHERE idempotency_key LIKE %s GROUP BY status', 'camp:' . (int) $id . ':%'), ARRAY_A);
-            $rows[] = ['cells' => [$r['name'], $r['status'], implode(', ', array_map(static fn($c) => $c['status'] . ': ' . $c['n'], $counts)) ?: '—'], 'to' => 'campanhas/' . $id];
+            $rows[] = ['cells' => [$r['name'], $r['status'], implode(', ', array_map(static fn($c) => ap2_msg_state((string) $c['status']) . ': ' . $c['n'], $counts)) ?: '—'], 'to' => 'campanhas/' . $id];
         }
         return [
             ['type' => 'stats', 'items' => [['label' => 'Contatos', 'value' => (string) $contacts], ['label' => 'Alcançáveis no modo atual', 'value' => (string) agme_campaign_count(['type' => 'all', 'name' => ''])['eligible']]]],

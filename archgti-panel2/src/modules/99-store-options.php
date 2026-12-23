@@ -34,7 +34,7 @@ foreach ([
         'fields' => static function () use ($options) {
             $fields = [];
             foreach (ap2_wc_defs($options) as $key => $f) {
-                $field = ['key' => $key, 'label' => wp_strip_all_tags((string) (($f['title'] ?? '') ?: ($f['desc'] ?? $key))), 'type' => ['checkbox' => 'boolean', 'email' => 'email', 'textarea' => 'textarea', 'select' => 'select'][$f['type']] ?? 'text'];
+                $field = ['key' => $key, 'label' => wp_strip_all_tags((string) (($f['title'] ?? '') ?: ($f['name'] ?? '') ?: ($f['desc'] ?? $key))), 'type' => ['checkbox' => 'boolean', 'email' => 'email', 'textarea' => 'textarea', 'select' => 'select'][$f['type']] ?? 'text'];
                 if ($f['type'] === 'select') $field['options'] = archpanel2_options((array) $f['options']);
                 $fields[] = $field;
             }
