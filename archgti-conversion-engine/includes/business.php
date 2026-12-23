@@ -301,7 +301,7 @@ function agce_business_schema()
         }
         $schema[] = $node;
     }
-    return ['@context' => 'https://schema.org', '@graph' => $schema];
+    return ['@context' => 'https://schema.org', '@graph' => agce_identity_graph($schema, is_front_page())];
 }
 add_action('wp_head', static function () {
     if (is_front_page() || is_page('sobre-nos')) echo '<script type="application/ld+json">' . wp_json_encode(agce_business_schema(), JSON_HEX_TAG | JSON_UNESCAPED_UNICODE) . '</script>' . "\n";

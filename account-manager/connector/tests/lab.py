@@ -92,10 +92,10 @@ def step(op,code):
     st,h,b=req(op,MFA,{'_mm_nonce':nn.group(1),'mm_code':code}); return st,h.get('Location',''),b
 cj,op,st,loc=login_mfa('cli2','Senha-Cli-2!x'); ck('com 2FA, a senha sozinha NÃO entra e leva ao segundo passo',not has_auth(cj) and st==302 and 'mm-mfa' in loc,(st,loc))
 st,loc,b=step(op,'000000'); ck('código errado no segundo passo não entra e a página volta',not has_auth(cj) and 'Código inválido' in b)
-st,loc,b=step(op,totp(secret,1)); ck('código TOTP certo entra (passo seguinte; o atual foi usado na ativação)',has_auth(cj) and logged_in(op),(st,loc))
+used_totp=totp(secret,1); st,loc,b=step(op,used_totp); ck('código TOTP certo entra (passo seguinte; o atual foi usado na ativação)',has_auth(cj) and logged_in(op),(st,loc))
 cj,op,st,loc=login_mfa('cli2','Senha-Cli-2!x'); st,loc,b=step(op,rec[0]); ck('código de recuperação entra',has_auth(cj) and logged_in(op))
 cj,op,st,loc=login_mfa('cli2','Senha-Cli-2!x'); st,loc,b=step(op,rec[0]); ck('código de recuperação não vale duas vezes',not has_auth(cj))
-cj,op,st,loc=login_mfa('cli2','Senha-Cli-2!x'); st,loc,b=step(op,totp(secret,1)); ck('o mesmo código TOTP não vale duas vezes',not has_auth(cj))
+cj,op,st,loc=login_mfa('cli2','Senha-Cli-2!x'); st,loc,b=step(op,used_totp); ck('o mesmo código TOTP não vale duas vezes',not has_auth(cj))
 cj,op=client(); st,h,b=req(op,MFA); ck('a página do segundo passo sem desafio não abre (volta à conta)',st==302 and 'mm-mfa-expired' in h.get('Location',''))
 cj,op,st,loc=login_mfa('cli2','Senha-Cli-2!x'); cj3,op3,st3,loc3=login_mfa('cli3','Senha-Cli-3!x'); ck('conta sem 2FA entra direto mesmo ao lado de uma com 2FA',has_auth(cj3))
 ops('reset'); cj,op,st,loc=login_mfa('cli2','Senha-Cli-2!x')

@@ -24,7 +24,7 @@ def mounted_tree(c, plugin):
         src, _, dst = line.partition('|')
         if dst == f'/var/www/html/wp-content/plugins/{plugin}': return pathlib.Path(src)
     return None
-PHP = {'archgti-conversion-engine': ['checkout-recovery.php', 'search-attribution.php'], 'archgti-marketing-engine': ['checkout-recovery.php', 'search-attribution.php'], 'delirevey': ['shipping-eligibility.php'], 'mundo-m-header': ['header-search.php'], 'mundo-m-auth-form': ['auth-suite.php']}
+PHP = {'archgti-conversion-engine': ['checkout-recovery.php', 'search-attribution.php', 'identity.php'], 'archgti-marketing-engine': ['checkout-recovery.php', 'search-attribution.php'], 'delirevey': ['shipping-eligibility.php'], 'mundo-m-header': ['header-search.php'], 'mundo-m-auth-form': ['auth-suite.php']}
 BROWSER = {'archgti-conversion-engine': [('node', str(TESTS / 'checkout-abandonment.mjs')), ('node', str(ROOT / 'archgti-conversion-engine/tests/core-autocomplete-click.mjs'))], 'archgti-marketing-engine': [('node', str(TESTS / 'marketing-flow-editor.mjs'))],
            'delirevey': [('node', str(DTESTS / 'browser-simulator.mjs'))],
            'mundo-m-header': [('node', str(ROOT / 'mundo-m-header/tests/autocomplete-click.mjs'))],
@@ -38,7 +38,7 @@ def run(cmd, env=None, timeout=900):
 
 
 def php_suite(lab, name):
-    own = {'header-search.php': ROOT / 'mundo-m-header/tests', 'auth-suite.php': ROOT / 'mundo-m-auth-form/tests'}
+    own = {'identity.php': ROOT / 'archgti-conversion-engine/tests', 'header-search.php': ROOT / 'mundo-m-header/tests', 'auth-suite.php': ROOT / 'mundo-m-auth-form/tests'}
     src = (own.get(name, TESTS) / name).read_text().replace('172.25.0.3', lab['ip'])
     if name == 'search-attribution.php': src = src.replace('118', lab['product']).replace(',119,', ',0,')
     with tempfile.NamedTemporaryFile('w', suffix='.php', delete=False) as t: t.write(src)
