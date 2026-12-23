@@ -253,6 +253,10 @@ final class Commerce {
         // A página /track/ publicada contém o shortcode nativo: com o rastreio público ligado no ArchPanel 2, ele passa a mostrar o formulário e a linha do tempo do tema.
         add_filter('pre_do_shortcode_tag',static function($out,$tag){return $tag==='woocommerce_order_tracking'&&class_exists('\\ArchGTi\\Panel2\\Tracking')&&\ArchGTi\Panel2\Tracking::publicOn()?self::trackingPage():$out;},10,2);
         add_filter('woocommerce_account_menu_items',static function($m){if(isset($m['downloads'])&&function_exists('wc_get_products')&&!wc_get_products(['downloadable'=>true,'limit'=>1,'return'=>'ids']))unset($m['downloads']);return $m;},20);
+        // Favoritos abre sobre a página inicial da conta: sem isto, "Painel" ficava marcado junto.
+        add_filter('woocommerce_account_menu_item_classes',static function($c,$endpoint){if(!isset($_GET['archgti-wishlist']))return $c;$c=array_values(array_diff($c,['is-active']));if($endpoint==='archgti-wishlist')$c[]='is-active';return $c;},10,2);
+        // "Sair" é sempre o último item, mesmo quando outro plugin acrescenta páginas depois dele.
+        add_filter('woocommerce_account_menu_items',static function($m){if(isset($m['customer-logout'])){$out=$m['customer-logout'];unset($m['customer-logout']);$m['customer-logout']=$out;}return $m;},99);
         add_action('woocommerce_account_dashboard',[self::class,'dashboard'],5);
         add_action('woocommerce_register_form_start',static function(){$v=isset($_POST['ac_first_name'])?sanitize_text_field(wp_unslash($_POST['ac_first_name'])):'';
             echo '<p class="woocommerce-form-row form-row form-row-wide"><label for="reg_ac_first_name">Seu nome&nbsp;<span class="required" aria-hidden="true">*</span></label><input type="text" class="woocommerce-Input input-text" name="ac_first_name" id="reg_ac_first_name" autocomplete="given-name" maxlength="60" required value="'.esc_attr($v).'"></p>';},20);
