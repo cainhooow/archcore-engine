@@ -199,11 +199,13 @@
  .table.list td[data-role=title] a{display:flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
  .table.list td[data-role=meta]{order:2;font-size:.85rem;color:var(--muted)}
  .table.list td[data-role=meta]:empty{display:none}
- .table.list td[data-role=meta]~td[data-role=meta]::before{content:'·';margin-right:8px}
+ .table.list td[data-role=meta]:not(:empty)~td[data-role=meta]::before{content:'·';margin-right:8px}
  .table.list td[data-role=status]{order:3;width:100%;margin-top:4px}
  .table.list td[data-role=image]{position:absolute;left:12px;top:14px}
  .table.list td:first-child:not([data-role]){position:absolute;right:0;top:8px}
  .crumbs{display:none}.crumbRow{justify-content:flex-end}
+ /* Só a estrela sobra na linha: ela sobe para o lado do título em vez de ocupar uma faixa vazia. */
+ .crumbRow:has(+.head){margin-bottom:-44px;position:relative;z-index:1;pointer-events:none}.crumbRow:has(+.head)>*{pointer-events:auto}.crumbRow+.head>div:first-child{padding-right:52px}
 }
 
 /* Editor em abas, pendências e itens do pedido (blueprint p.9 e p.11). */
